@@ -1,0 +1,33 @@
+# [wip] checks (CLAUDE.md § Checks), on every push to main and on demand:
+# - unit tests of tools/ and the common labels file (.github/labels.json);
+# - links between the Markdown files, offline: a broken relative link fails, external links are not fetched.
+# The link check gives way to the documentation-site generator's own check once it moves here (issue #18).
+name: wip checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests of tools/
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Common labels file
+        run: python3 tools/check_labels.py
+      - name: Links between Markdown files
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress './**/*.md'
+          fail: true
