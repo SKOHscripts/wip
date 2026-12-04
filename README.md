@@ -10,15 +10,16 @@
 This repository is the suite's common ground: what both tools share, and the [wip] portal, to be published at
 `skohscripts.github.io/wip/`. It is empty of code for now: each piece moves here when a second tool needs it.
 
-| Planned content | Status |
+| Planned content | Plan step |
 |---|---|
-| The [wip] portal, in English and French | Not started |
-| The suite theme: palette, typography, logo, as design tokens | Deferred, [#1](https://github.com/SKOHscripts/wip/issues/1) |
-| The exchange contract between HERMES and Kairos | Not started |
-| Shared forecasting and machine-learning code | Not started |
-| Public holidays and working days | Not started |
+| Shared conventions, labels, templates and Claude Code skills | [1. Foundations](https://github.com/SKOHscripts/wip/issues/2) |
+| One code-map generator and one documentation-site generator | [2. Shared tooling](https://github.com/SKOHscripts/wip/issues/3) |
+| The [wip] portal, in English and French, with the suite bar and search | [3. Portal](https://github.com/SKOHscripts/wip/issues/4) |
+| The suite theme: palette, typography, logo, as design tokens | [4. Theme](https://github.com/SKOHscripts/wip/issues/5) |
+| Public holidays and working days, the exchange contract, shared forecasting code | [5. Shared code](https://github.com/SKOHscripts/wip/issues/6) |
 
-Why and how: [decision 0001](docs/decisions/0001-suite-and-common-repository.md).
+Why and how: [decision 0001](docs/decisions/0001-suite-and-common-repository.md). The steps and how they are planned:
+[docs/plan/README.md](docs/plan/README.md).
 
 ## Licence
 

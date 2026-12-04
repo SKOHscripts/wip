@@ -1,0 +1,46 @@
+# [wip] plan
+
+How the suite is planned across its three repositories: SKOHscripts/wip, SKOHscripts/hermes and SKOHscripts/Kairos.
+Founding decision: [0001](../decisions/0001-suite-and-common-repository.md).
+
+## Rules
+
+- **Every action is an issue**, in the repository where the work happens. A choice to make is an issue labelled
+  `decision`; what is postponed on purpose also carries `deferred`, so nothing is left to chance.
+- **Steps**: each step below has an epic in this repository. Its sub-issues are the step's issues in the three
+  repositories, and each carries the step's `suite: N` label. This page never lists them, the epics do.
+- **Order**: "blocked by" links, within a step and across steps. An issue can start when nothing blocks it.
+- **Versions**: the milestones of each tool. Kairos versions its releases, and a suite issue stays in `Backlog` until a
+  version takes it (Kairos `docs/ROADMAP.md`). HERMES milestones are the phases of its
+  [plan](https://github.com/SKOHscripts/hermes/blob/main/docs/plan/README.md). This repository has none.
+- **Dates**: not set yet. A roadmap (Gantt) view needs dates in the GitHub Project
+  ([#15](https://github.com/SKOHscripts/wip/issues/15), deferred).
+- **Decisions to take**: the
+  [open issues labelled `decision` in the three repositories](https://github.com/search?q=repo%3ASKOHscripts%2Fwip+repo%3ASKOHscripts%2Fhermes+repo%3ASKOHscripts%2FKairos+is%3Aissue+is%3Aopen+label%3Adecision&type=issues).
+- **Questions to the owner**: the private register named in [`CLAUDE.md`](../../CLAUDE.md#questions-to-the-owner).
+
+Labels: one type (`bug`, `enhancement`, `documentation`, `infrastructure`, `decision`, `epic`), a state while the
+issue cannot start (`needs-decision`, `needs-spec`, `deferred`), and the step. The exact list is
+[`.github/labels.json`](../../.github/labels.json); domain labels stay local to each repository.
+
+## Steps
+
+| Step | Goal | Exit criterion | Epic |
+|---|---|---|---|
+| 1. Foundations | The three repositories work the same way, with nothing kept twice: labels, templates, Claude Code skills, contributor conventions, planning | HERMES and Kairos use what wip holds; a drifting copy is reported by CI | [#2](https://github.com/SKOHscripts/wip/issues/2) |
+| 2. Shared tooling | One code-map generator and one documentation-site generator, in wip | The HERMES and Kairos copies are gone | [#3](https://github.com/SKOHscripts/wip/issues/3) |
+| 3. Portal | `skohscripts.github.io/wip/` in English and French; suite bar and search across the three sites | Portal online; both tools' sites show the suite bar and take part in the search | [#4](https://github.com/SKOHscripts/wip/issues/4) |
+| 4. Theme | The suite's own identity, then its adoption by the portal and both tools | The three use the theme generated from the wip tokens | [#5](https://github.com/SKOHscripts/wip/issues/5) |
+| 5. Shared code | Kotlin Multiplatform modules used by both tools: holidays and working days, exchange contract, forecasting | Each module used by both tools; each tool still builds and works alone, F-Droid included | [#6](https://github.com/SKOHscripts/wip/issues/6) |
+
+Steps overlap: a step's issues start as soon as nothing blocks them. The theme comes after the portal because it is
+designed on real screens; until then the portal uses a provisional theme.
+
+## Dependencies on the tools' own plans
+
+- **Step 5 waits for the HERMES technical stack** (SKOHscripts/hermes#4): the shared Kotlin modules must build in both
+  tools' toolchains.
+- **HERMES uses the shared holidays** in its vertical slices, after its walking skeleton (SKOHscripts/hermes#27).
+- **The exchange contract serves HERMES phase 8** (SKOHscripts/hermes#29). The analysis of shared forecasting code
+  comes with the machine-learning work of that phase (SKOHscripts/hermes#30), as the owner decided.
+- **Kairos keeps its own release rhythm**: a suite issue in Kairos joins a version when it is planned there.
