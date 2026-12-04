@@ -1,0 +1,16 @@
+[
+  {"name": "bug", "color": "d73a4a", "description": "Something isn't working"},
+  {"name": "enhancement", "color": "a2eeef", "description": "New feature or request"},
+  {"name": "documentation", "color": "0075ca", "description": "Improvements or additions to documentation"},
+  {"name": "infrastructure", "color": "5319e7", "description": "Tooling, CI, packaging, migration"},
+  {"name": "decision", "color": "d93f0b", "description": "A choice to record before building"},
+  {"name": "epic", "color": "3e4b9e", "description": "Tracking issue that groups a whole project, through its sub-issues"},
+  {"name": "needs-decision", "color": "e99695", "description": "A product or design decision is needed before implementing"},
+  {"name": "needs-spec", "color": "fef2c0", "description": "Needs a written spec before coding"},
+  {"name": "deferred", "color": "ededed", "description": "Postponed on purpose; may be picked up later"},
+  {"name": "suite: 1 foundations", "color": "1d3557", "description": "[wip] plan, step 1: shared conventions, labels, templates, skills, planning"},
+  {"name": "suite: 2 shared tooling", "color": "2b4c7e", "description": "[wip] plan, step 2: one code map and one documentation-site generator"},
+  {"name": "suite: 3 portal", "color": "3a6ea5", "description": "[wip] plan, step 3: the portal, the suite bar and the search across the sites"},
+  {"name": "suite: 4 theme", "color": "5a8fc8", "description": "[wip] plan, step 4: the suite theme and its adoption"},
+  {"name": "suite: 5 shared code", "color": "7fb0e0", "description": "[wip] plan, step 5: shared Kotlin modules (holidays, contract, forecasting)"}
+]
