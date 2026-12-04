@@ -1,0 +1,91 @@
+# CLAUDE.md
+
+Guidance for Claude Code, and for any contributor, in the [wip] repository.
+
+## What this repository is
+
+The common repository of **[wip]**, a suite of two tools, [HERMES](https://github.com/SKOHscripts/hermes) and
+[Kairos](https://github.com/SKOHscripts/Kairos), that work together while each stays usable on its own. Why and how:
+[decision 0001](docs/decisions/0001-suite-and-common-repository.md).
+
+It holds what both tools share, and nothing that belongs to only one of them: the portal, the suite theme, the suite
+bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
+days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
+holds decisions, the plan and the common labels.
+
+- `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
+  `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
+  re-decided silently: reopen it explicitly, in a new decision if needed.
+- `docs/plan/README.md`: the steps of the suite, their exit criteria, their epics.
+- `.github/labels.json`: the label families common to the three repositories.
+- `tools/`: standard-library Python scripts used by CI, each with its tests (`tools/test_*.py`).
+
+## Language
+
+Everything is in English: code, comments, documentation, issues, pull requests, commits. The portal's content is in
+English and French. Each tool keeps its own languages (Kairos documentation is in French).
+
+## Public repository
+
+Never commit customer, employer or instance-specific data: no organisation names, server names, internal URLs,
+tokens or real exports. Examples use invented names.
+
+## Workflow
+
+1. **Specify first.** Each shared piece gets a spec in `docs/spec/` before its code, approved by the owner. The format
+   is open ([#13](https://github.com/SKOHscripts/wip/issues/13)); until it is decided, follow the HERMES template
+   (`docs/spec/README.md` in SKOHscripts/hermes).
+2. **Push directly to `main`.** Owner's decision of 2026-12-04, for this repository only. HERMES and Kairos are
+   different: every change reaches their `main` through a pull request.
+3. **Commits**: English conventional commits, `type(scope): description [#n]`, imperative, 72 characters at most,
+   one logical change each. No AI attribution (no `Co-Authored-By` line, no session link), no emojis. An issue of
+   another repository is cited in the body as `SKOHscripts/<repository>#n`.
+   Scopes: `decisions`, `plan`, `labels`, `ci`, `workflow`, `tools`, `readme`, `portal`, `theme`, `skills`,
+   `templates`, `codemap`, `site`, `holidays`, `contract`, `forecast`.
+
+## Planning
+
+- **Every action is an issue**, in the repository where the work happens. A choice to make is an issue labelled
+  `decision`; a choice or a piece of work postponed on purpose also carries `deferred`. Nothing is left implicit: what
+  is postponed still gets its issue.
+- **Order**: the `suite: N` label gives the step of the plan; within and across steps, GitHub "blocked by" links give
+  the order. Each step has an epic in this repository whose sub-issues are the step's issues in all three
+  repositories. The plan points to the epics and never lists their issues.
+- **Versions** are the milestones of each tool: Kairos versions (a suite issue stays in `Backlog` until a version takes
+  it), HERMES phases. This repository has no milestones.
+- **Labels**: the common families (type, state, suite step) come from `.github/labels.json` and are the same in the
+  three repositories; domain labels stay local. Every issue gets one type, a state label while it cannot start
+  (`needs-decision`, `needs-spec`, `deferred`), and its `suite: N` label when it belongs to the plan.
+- **Dates** are not set yet ([#15](https://github.com/SKOHscripts/wip/issues/15)).
+- When an issue is done: tick its "Done when" boxes and close it. Update the plan only when a step's goal or exit
+  criterion changes.
+
+## Questions to the owner
+
+The owner keeps a private register of open questions about the three repositories:
+<https://github.com/SKOHscripts/dotfiles/issues/76>, readable only with access to that private repository.
+
+- Before asking the owner a question, read the register: the answer may be there.
+- Add every question that is not answered in the conversation as a new row (number, date, repository, question,
+  context and options, answer, state). The register is in French, the owner's language.
+- When a question is answered, record the answer where it belongs (decision, issue, spec), then mark the row
+  « appliquée » with the link. Never ask again a question that has an answer.
+- A session that cannot reach the register asks the owner directly and says the question belongs in it.
+
+## Rules for shared code (decision 0001)
+
+- Each tool stays usable alone: shared code is a build dependency, never a service needed at run time, and neither
+  tool reads the other's data or internals.
+- How the tools pin what they take from here is being decided
+  ([#16](https://github.com/SKOHscripts/wip/issues/16)).
+- Licence: GNU Affero General Public License v3.0 or later, like both tools.
+
+## Checks
+
+```bash
+python3 -m unittest discover -s tools -p 'test_*.py'
+python3 tools/check_labels.py
+lychee --offline --no-progress './**/*.md'   # links between Markdown files, when lychee is installed
+```
+
+CI (`.github/workflows/checks.yml`) runs the same checks on every push.
