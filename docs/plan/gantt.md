@@ -5,7 +5,28 @@ The open work of wip, HERMES and Kairos in **waves**, without dates: wave 1 hold
 issue sits in the wave after its last blocker. Blockers are the "blocked by" links and the order of the
 milestones (HERMES phases, Kairos versions). Decisions to take are highlighted; deferred issues are listed apart.
 How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a planning change:
-`python3 tools/make_gantt.py --fetch`.
+`python3 tools/make_gantt.py --fetch` (a workflow does it every day).
+
+| Part | Progress | Closed issues |
+|---|---|---|
+| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██░░░░░░░░ 20 % | 3 / 15 |
+| [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ░░░░░░░░░░ 0 % | 0 / 5 |
+| [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ░░░░░░░░░░ 0 % | 0 / 6 |
+| [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ░░░░░░░░░░ 0 % | 0 / 3 |
+| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ░░░░░░░░░░ 0 % | 0 / 7 |
+| [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | █░░░░░░░░░ 14 % | 1 / 7 |
+| [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ░░░░░░░░░░ 0 % | 0 / 16 |
+| [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
+| [HERMES · Phase 3 - Specifications](https://github.com/SKOHscripts/hermes/milestone/4) | ███░░░░░░░ 33 % | 2 / 6 |
+| [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | ░░░░░░░░░░ 0 % | 0 / 2 |
+| [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ░░░░░░░░░░ 0 % | 0 / 1 |
+| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ░░░░░░░░░░ 0 % | 0 / 1 |
+| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | — | 0 / 0 |
+| [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ░░░░░░░░░░ 0 % | 0 / 2 |
+| [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ░░░░░░░░░░ 0 % | 0 / 2 |
+| [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ░░░░░░░░░░ 0 % | 0 / 2 |
+| [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ░░░░░░░░░░ 0 % | 0 / 1 |
+| [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ░░░░░░░░░░ 0 % | 0 / 1 |
 
 ```mermaid
 gantt
@@ -18,6 +39,7 @@ gantt
     wip№10 Shared Claude Code skills - a plugin marketplace in wip :wip_10, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№13 Decision - one specification format for HERMES and Kairos, o… :crit, wip_13, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№16 Decision - how HERMES and Kairos pin what they take from wip :crit, wip_16, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    wip№30 Suite Gantt - daily refresh and overall progress in the READ… :wip_30, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:02, 2000-01-01 00:00:03
@@ -105,6 +127,7 @@ gantt
 | [wip#13](https://github.com/SKOHscripts/wip/issues/13) | Decision: one specification format for HERMES and Kairos, or two | wip · step 1 foundations | — |
 | [wip#16](https://github.com/SKOHscripts/wip/issues/16) | Decision: how HERMES and Kairos pin what they take from wip | wip · step 1 foundations | — |
 | [wip#19](https://github.com/SKOHscripts/wip/issues/19) | Portal specification | wip · step 3 portal | — |
+| [wip#30](https://github.com/SKOHscripts/wip/issues/30) | Suite Gantt: daily refresh and overall progress in the README | wip · step 1 foundations | — |
 | [hermes#4](https://github.com/SKOHscripts/hermes/issues/4) | Decision: technical stack and module layout | HERMES · Phase 0 - Framing | — |
 | [hermes#5](https://github.com/SKOHscripts/hermes/issues/5) | Domain glossary: a provider-neutral model | HERMES · Phase 0 - Framing | — |
 | [hermes#6](https://github.com/SKOHscripts/hermes/issues/6) | Provider capabilities: what the core may assume from a tracker | HERMES · Phase 0 - Framing | — |

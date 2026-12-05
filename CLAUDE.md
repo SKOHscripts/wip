@@ -57,9 +57,10 @@ tokens or real exports. Examples use invented names.
   three repositories; domain labels stay local. Every issue gets one type, a state label while it cannot start
   (`needs-decision`, `needs-spec`, `deferred`), and its `suite: N` label when it belongs to the plan.
 - **Dates** are not set yet ([#15](https://github.com/SKOHscripts/wip/issues/15)).
-- **Gantt**: after a planning change (labels, milestones, "blocked by" links), refresh the suite Gantt with
-  `python3 tools/make_gantt.py --fetch` and commit `docs/plan/issues.json` and `docs/plan/gantt.md`
-  ([spec](docs/spec/gantt.md)).
+- **Gantt**: a workflow refreshes the suite Gantt and the progress on the README every day
+  (`.github/workflows/gantt.yml`, [spec](docs/spec/gantt.md)). To see a planning change at once, run
+  `python3 tools/make_gantt.py --fetch` and commit `docs/plan/issues.json`, `docs/plan/gantt.md` and `README.md`,
+  or start the workflow from the Actions tab. Never edit the README between its `suite-progress` markers.
 - When an issue is done: tick its "Done when" boxes and close it. Update the plan only when a step's goal or exit
   criterion changes.
 
@@ -88,7 +89,7 @@ The owner keeps a private register of open questions about the three repositorie
 ```bash
 python3 -m unittest discover -s tools -p 'test_*.py'
 python3 tools/check_labels.py
-python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
+python3 tools/make_gantt.py --check   # the suite Gantt and the README progress match their snapshot
 lychee --offline --no-progress './**/*.md'   # links between Markdown files, when lychee is installed
 ```
 

@@ -1,10 +1,12 @@
 # Suite Gantt
 
-_Role: order the open work of the three repositories in waves, without dates, and show it as one Gantt chart. Files
-covered: `tools/make_gantt.py`, `docs/plan/issues.json`, `docs/plan/gantt.md`, `.github/workflows/checks.yml`. Tests:
-`tools/test_make_gantt.py`._
+_Role: order the open work of the three repositories in waves, without dates, show it as one Gantt chart with the
+overall progress, and keep both up to date on the wip README. Files covered: `tools/make_gantt.py`,
+`docs/plan/issues.json`, `docs/plan/gantt.md`, `README.md` (its generated section), `.github/workflows/checks.yml`,
+`.github/workflows/gantt.yml`. Tests: `tools/test_make_gantt.py`._
 
-Status: implemented on 2026-12-05. Ticket: [#28](https://github.com/SKOHscripts/wip/issues/28).
+Status: implemented on 2026-12-05. Tickets: [#28](https://github.com/SKOHscripts/wip/issues/28) (chart),
+[#30](https://github.com/SKOHscripts/wip/issues/30) (progress, README, daily refresh).
 
 ## 1. Business need
 
@@ -20,11 +22,15 @@ The goal is a Gantt chart whose horizontal axis is a **wave** instead of a date.
 an issue sits in the wave after its last blocker. When dates come, a wave becomes a period and the chart gets a
 calendar, without changing the order.
 
+The chart and the overall progress belong where visitors look first: the wip README, which shows how far the whole
+project has come, kept up to date every day without anyone running a command (owner's request of 2026-12-05).
+
 ### Users and roles
 
 - **Owner**: reads the chart to choose what to start, plans the Kairos versions and the HERMES phases from it, and
   refreshes it after changing issues.
 - **Contributor or coding agent**: reads the chart to see where an issue stands and what it waits for.
+- **Visitor**: reads the progress and the chart on the wip README to see how far the suite has come.
 
 ### Requirements
 
@@ -50,7 +56,18 @@ calendar, without changing the order.
 - **R8.** When the "blocked by" links and the milestone order form a cycle, the tool writes nothing, prints the
   issues of the cycle and exits with status 1.
 - **R9.** When run with `--check`, the tool rebuilds the chart from `docs/plan/issues.json` and exits with status 1
-  if `docs/plan/gantt.md` differs, naming the command that refreshes it. CI runs this check on every push.
+  if `docs/plan/gantt.md` or the generated section of `README.md` differs, naming the stale files and the command
+  that refreshes them. CI runs this check on every push.
+- **R10.** The snapshot also holds the progress, and both `docs/plan/gantt.md` and the README show it as a table, one
+  row per part, before the chart: each suite step (the closed and total sub-issues of its epic), each HERMES phase
+  (closed and total issues of its milestone, open or closed), and each Kairos version still open. A row reads a
+  10-character bar, a percentage rounded down, and "closed / total"; a part without issues reads a dash and "0 / 0".
+- **R11.** The tool replaces the text between the markers `<!-- suite-progress:start … -->` and
+  `<!-- suite-progress:end -->` of `README.md` with one sentence, the progress table, the chart and a link to
+  `docs/plan/gantt.md`; the rest of the README is never touched. When a marker is missing, it writes nothing, names
+  the markers and exits with status 1.
+- **R12.** A workflow runs `--fetch` every day and on demand, and commits the snapshot, the chart and the README to
+  `main` only when one of them changed. It needs no secret.
 
 ### Business rules and data
 
@@ -60,12 +77,17 @@ calendar, without changing the order.
 - `docs/plan/issues.json` holds public issue data only: repository, number, title, labels, milestone title and
   blockers as `repository#number`. No body, no author, no date.
 - Rows read `repository#number title`, the title cut at 60 characters with `…`.
+- Progress counts what GitHub counts: an epic's sub-issue summary (`sub_issues_summary`) and a milestone's open and
+  closed issues. A closed Kairos version is history and leaves the table; a closed HERMES phase stays, at 100 %.
+  `Backlog` and any unordered milestone are not progress.
 
 ### Errors and edge cases
 
 - `gh` missing or not authenticated during `--fetch`: the tool prints the `gh` error and exits with status 1 without
   touching the snapshot.
 - An empty snapshot gives a chart with no section and a sentence saying there is no open work.
+- The daily run fails like `--fetch` (gh error, cycle, too many waves): the workflow run is red, GitHub notifies the
+  owner, and nothing is committed.
 - A title containing `:`, `;` or `#`, which Mermaid reads as syntax, is rewritten in the chart (`:` becomes ` -`,
   `;` becomes `,`, `#` becomes `№`, so rows read `wip№8`); the tables keep the exact title, `|` escaped.
 
@@ -83,7 +105,10 @@ calendar, without changing the order.
 - R5: a deferred issue and an issue it blocks are in the Deferred table, with no wave (`tools/test_make_gantt.py::test_deferred_issues_have_no_wave`).
 - R6, R7: the generated Markdown holds the expected sections, rows, decision highlight, version markers and tables (`tools/test_make_gantt.py::test_render_markdown`); an empty snapshot gives a sentence (`tools/test_make_gantt.py::test_empty_snapshot`); 61 waves exit with status 1 (`tools/test_make_gantt.py::test_too_many_waves`).
 - R8: a cycle exits with status 1 and names its issues (`tools/test_make_gantt.py::test_cycle_is_reported`).
-- R9: `--check` passes on a fresh chart and fails on a stale one (`tools/test_make_gantt.py::test_check_detects_stale_chart`), and the committed chart is fresh (`tools/test_make_gantt.py::test_repository_chart_is_fresh`).
+- R9: `--check` passes on a fresh chart and README and fails when either is stale (`tools/test_make_gantt.py::test_check_detects_stale_chart`), and the committed ones are fresh (`tools/test_make_gantt.py::test_repository_chart_is_fresh`).
+- R10: progress is fetched from the epics and the ordered milestones, closed Kairos versions left out (`tools/test_make_gantt.py::test_progress_is_fetched`); bars, rounding and empty parts (`tools/test_make_gantt.py::test_progress_table`).
+- R11: only the section between the markers changes, and twice gives the same README (`tools/test_make_gantt.py::test_readme_section`); missing markers exit with status 1 (`tools/test_make_gantt.py::test_readme_without_markers`).
+- R12: the workflow is scheduled daily and on demand, and commits only on change (`tools/test_make_gantt.py::test_refresh_workflow`).
 
 ### Out of scope / deferred
 
@@ -91,8 +116,8 @@ calendar, without changing the order.
   [#15](https://github.com/SKOHscripts/wip/issues/15).
 - **Writing to the GitHub Project**: its API needs a token this tooling does not have; the Project keeps its own
   views.
-- **Scheduled refresh** by a workflow: the owner refreshes by hand after planning changes. A scheduled run can come
-  later in its own issue.
+- **Refresh on every issue change**: set aside on 2026-12-05 (R12 runs daily). A change in HERMES or Kairos can only
+  start a wip workflow with a personal token stored in the three repositories.
 - **Creating Kairos milestones**: the chart shows the milestones that exist. Kairos plans its versions in its own
   repository (`docs/ROADMAP.md` there).
 
@@ -103,13 +128,18 @@ calendar, without changing the order.
 `tools/make_gantt.py`, one module:
 
 - `fetch()` calls `gh api` for `repos/SKOHscripts/<repo>/issues?state=open` (paged with `per_page=100&page=N`) and
-  `repos/SKOHscripts/<repo>/issues/<n>/dependencies/blocked_by`, and returns the snapshot.
+  `repos/SKOHscripts/<repo>/issues/<n>/dependencies/blocked_by`, and returns the snapshot; `fetch_progress()` adds
+  `progress` from `repos/SKOHscripts/wip/issues?labels=epic&state=all` and `repos/SKOHscripts/<repo>/milestones`.
 - `schedule(snapshot)` builds the blocking graph (links, then the milestone order of R3 through `milestone_order`),
   sets aside epics and deferred issues, and computes waves by a depth-first search; it raises `CycleError` with the
   cycle's issues.
-- `render(snapshot, plan)` returns the Markdown of `docs/plan/gantt.md`, sections from `group_of`; it raises
-  `TooManyWaves` beyond `MAX_WAVES`.
-- `main(argv)` handles `--fetch`, `--check` and the default (generate).
+- `render(snapshot, plan)` returns the Markdown of `docs/plan/gantt.md` from `render_progress` (table and `bar`) and
+  `render_chart` (sections from `group_of`); `render_chart` raises `TooManyWaves` beyond `MAX_WAVES`.
+- `render_readme(readme, snapshot, plan)` replaces the generated section of the README; it raises `MissingMarkers`.
+- `main(argv)` handles `--fetch`, `--check` and the default (generate), and writes nothing when any step fails.
+- `.github/workflows/gantt.yml` runs `--fetch` at 05:23 UTC every day and from the Actions tab, with the built-in
+  token (`GH_TOKEN`, `contents: write`), then commits as `github-actions[bot]` and pushes when `git diff` is not
+  empty.
 
 ### Interfaces
 
@@ -117,8 +147,8 @@ Command line, from the repository root:
 
 ```bash
 python3 tools/make_gantt.py --fetch   # refresh docs/plan/issues.json from GitHub, then regenerate
-python3 tools/make_gantt.py           # regenerate docs/plan/gantt.md from the snapshot
-python3 tools/make_gantt.py --check   # CI: fail if the chart is stale
+python3 tools/make_gantt.py           # regenerate docs/plan/gantt.md and the README section from the snapshot
+python3 tools/make_gantt.py --check   # CI: fail if the chart or the README section is stale
 ```
 
 Mermaid has no dateless axis. Wave *n* spans from second *n* to second *n + 1* of an arbitrary minute
@@ -134,6 +164,9 @@ marker is a zero-length `milestone` task at the end of its last wave.
 | R2, R3, R4, R5, R8 | `tools/make_gantt.py::schedule`, `milestone_order` | `tools/test_make_gantt.py::test_waves_follow_blockers`, `test_milestones_are_ordered`, `test_epics_are_not_rows`, `test_deferred_issues_have_no_wave`, `test_cycle_is_reported` |
 | R6, R7 | `tools/make_gantt.py::render`, `group_of`, `chart_text` | `tools/test_make_gantt.py::test_render_markdown`, `test_empty_snapshot`, `test_too_many_waves` |
 | R9 | `tools/make_gantt.py::main`, `.github/workflows/checks.yml` | `tools/test_make_gantt.py::test_check_detects_stale_chart`, `test_repository_chart_is_fresh` |
+| R10 | `tools/make_gantt.py::fetch_progress`, `render_progress`, `bar` | `tools/test_make_gantt.py::test_progress_is_fetched`, `test_progress_table` |
+| R11 | `tools/make_gantt.py::render_readme`, `README.md` | `tools/test_make_gantt.py::test_readme_section`, `test_readme_without_markers` |
+| R12 | `.github/workflows/gantt.yml` | `tools/test_make_gantt.py::test_refresh_workflow` |
 
 ### Decisions and pitfalls
 
@@ -152,6 +185,16 @@ marker is a zero-length `milestone` task at the end of its last wave.
   time zones. Its cost is the 59-wave limit, far above the 10 waves of the first chart.
 - **Kairos milestones** (2026-12-05): the owner approved versions 4.7.0 to 4.10.0 for the suite issues of Kairos;
   the owner created them the same day, and the chart shows them since the next fetch.
+- **Daily refresh, committed to `main`** (owner, 2026-12-05): a scheduled run needs only the built-in token, because
+  the three repositories are public, and a direct commit follows the repository's rule (decision of 2026-12-04).
+  Rejected: a refresh on every issue change (a personal token in three repositories), a weekly run (up to a week
+  late), a pull request per refresh (the README stays stale until someone merges).
+- **Progress and chart on the README** (owner, 2026-12-05): the progress table says how far the suite has come, the
+  chart what comes next. Rejected: the table alone with a link, and the chart alone.
+- **No refresh date in the README** (2026-12-05): a date would change every day and make the workflow commit daily
+  even when nothing moved; the commit history dates each change.
+- **Percentages rounded down** (2026-12-05): 100 % only when everything is closed. GitHub rounds its own sub-issue
+  percentage, so 3 of 14 reads 21 % in both.
 - **Pitfall**: Mermaid reads `:` in a task name as the separator of its data, `;` as a line end and `#` as the start
   of an entity; `chart_text` rewrites them.
 
