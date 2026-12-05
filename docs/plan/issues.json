@@ -1,0 +1,875 @@
+{
+  "repositories": [
+    "wip",
+    "hermes",
+    "Kairos"
+  ],
+  "issues": [
+    {
+      "repo": "wip",
+      "number": 1,
+      "title": "Suite theme: a visual identity for [wip], shared by the portal and both tools",
+      "labels": [
+        "suite: 4 theme"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#20"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 2,
+      "title": "Suite step 1: foundations (conventions, labels, templates, skills, planning)",
+      "labels": [
+        "epic",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 3,
+      "title": "Suite step 2: shared tooling (code map, documentation site)",
+      "labels": [
+        "epic",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 4,
+      "title": "Suite step 3: the [wip] portal, suite bar and search",
+      "labels": [
+        "epic",
+        "suite: 3 portal"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 5,
+      "title": "Suite step 4: the [wip] theme and its adoption",
+      "labels": [
+        "epic",
+        "suite: 4 theme"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 6,
+      "title": "Suite step 5: shared Kotlin code (holidays, exchange contract, forecasting)",
+      "labels": [
+        "epic",
+        "suite: 5 shared code"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 8,
+      "title": "Common labels: keep the three repositories in step with wip",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 9,
+      "title": "Common issue and PR templates, with a drift check",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#16"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 10,
+      "title": "Shared Claude Code skills: a plugin marketplace in wip",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 11,
+      "title": "One Monte Carlo skill for HERMES and Kairos",
+      "labels": [
+        "documentation",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#10"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 12,
+      "title": "One base for the three CLAUDE.md files",
+      "labels": [
+        "documentation",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#10"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 13,
+      "title": "Decision: one specification format for HERMES and Kairos, or two",
+      "labels": [
+        "decision",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 14,
+      "title": "Shared specification workflow skill",
+      "labels": [
+        "documentation",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#10",
+        "wip#13"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 15,
+      "title": "Project dates for the Gantt view",
+      "labels": [
+        "decision",
+        "deferred",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 16,
+      "title": "Decision: how HERMES and Kairos pin what they take from wip",
+      "labels": [
+        "decision",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 17,
+      "title": "Code map generator: one version in wip",
+      "labels": [
+        "infrastructure",
+        "needs-spec",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#16"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 18,
+      "title": "Documentation-site generator in wip",
+      "labels": [
+        "infrastructure",
+        "needs-spec",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#16"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 19,
+      "title": "Portal specification",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 3 portal"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 20,
+      "title": "Portal: build and publish skohscripts.github.io/wip/",
+      "labels": [
+        "enhancement",
+        "suite: 3 portal"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#18",
+        "wip#19"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 21,
+      "title": "Suite bar and search across the three sites",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 3 portal"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#19"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 22,
+      "title": "Custom domain for the suite sites",
+      "labels": [
+        "decision",
+        "deferred",
+        "suite: 3 portal"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 23,
+      "title": "Decision: build setup of the shared Kotlin modules",
+      "labels": [
+        "decision",
+        "suite: 5 shared code"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "hermes#4"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 24,
+      "title": "Public holidays and working days: shared module",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#16",
+        "wip#23"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 25,
+      "title": "Exchange contract module: packs and reports",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code"
+      ],
+      "milestone": null,
+      "blocked_by": [
+        "wip#23",
+        "hermes#29"
+      ]
+    },
+    {
+      "repo": "wip",
+      "number": 26,
+      "title": "Decision: which forecasting code HERMES and Kairos share",
+      "labels": [
+        "decision",
+        "deferred",
+        "suite: 5 shared code"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 28,
+      "title": "Suite Gantt: order the open work of the three repositories in waves",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 1,
+      "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
+      "labels": [
+        "epic"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 4,
+      "title": "Decision: technical stack and module layout",
+      "labels": [
+        "decision"
+      ],
+      "milestone": "Phase 0 - Framing",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 5,
+      "title": "Domain glossary: a provider-neutral model",
+      "labels": [
+        "decision"
+      ],
+      "milestone": "Phase 0 - Framing",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 6,
+      "title": "Provider capabilities: what the core may assume from a tracker",
+      "labels": [
+        "decision"
+      ],
+      "milestone": "Phase 0 - Framing",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 7,
+      "title": "Decision: instance configuration stays outside the repository",
+      "labels": [
+        "decision"
+      ],
+      "milestone": "Phase 0 - Framing",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 8,
+      "title": "Usage scenarios that define parity",
+      "labels": [
+        "decision"
+      ],
+      "milestone": "Phase 0 - Framing",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 9,
+      "title": "Inventory: data safety guards (GRD)",
+      "labels": [
+        "domain: guards",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 10,
+      "title": "Inventory: connectors, cache, sync orchestration and history (PRV)",
+      "labels": [
+        "domain: providers",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 11,
+      "title": "Inventory: request ↔ work item links (LNK)",
+      "labels": [
+        "domain: request links",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 12,
+      "title": "Inventory: dependency engine (DEP)",
+      "labels": [
+        "domain: dependencies",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 13,
+      "title": "Inventory: backlog steering (BKL)",
+      "labels": [
+        "domain: backlog",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 14,
+      "title": "Inventory: categorisation page (TRI)",
+      "labels": [
+        "domain: triage",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 15,
+      "title": "Inventory: CI robot WALL-E (BOT)",
+      "labels": [
+        "domain: ci robot",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 16,
+      "title": "Inventory: work queues and planner, the \"To do\" page (QUE)",
+      "labels": [
+        "domain: work queues",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 17,
+      "title": "Inventory: themes and theme report (SUB)",
+      "labels": [
+        "domain: subjects",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 18,
+      "title": "Inventory: forecasting, release readiness and roadmap (FCS)",
+      "labels": [
+        "domain: forecasting",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 19,
+      "title": "Inventory: weekly report (RPT)",
+      "labels": [
+        "domain: weekly report",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 20,
+      "title": "Inventory: release notes (REL)",
+      "labels": [
+        "domain: release notes",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 21,
+      "title": "Inventory: collaborative prioritisation (PRI)",
+      "labels": [
+        "domain: collaborative priorities",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 22,
+      "title": "Inventory: exports and read-only sharing (EXP)",
+      "labels": [
+        "domain: exports and sharing",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 23,
+      "title": "Inventory: settings, secrets, roles and home page (CFG)",
+      "labels": [
+        "domain: settings and roles",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 24,
+      "title": "Inventory: desktop application and running modes (DSK)",
+      "labels": [
+        "domain: desktop",
+        "inventory"
+      ],
+      "milestone": "Phase 1 - Inventory",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 25,
+      "title": "Parity oracle: export golden fixtures from the reference implementation",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "Phase 2 - Parity oracle",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 26,
+      "title": "Traceability check: inventory ↔ spec ↔ test in CI",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "Phase 3 - Specifications",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 27,
+      "title": "Walking skeleton: Gradle KMP project, CI and packaging",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "Phase 4 - Walking skeleton",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 28,
+      "title": "Cutover: import the reference data and retire the Python version",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "Phase 6 - Cutover",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 29,
+      "title": "Strategy: HERMES and Kairos working together, each usable alone",
+      "labels": [
+        "decision",
+        "domain: kairos integration"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 30,
+      "title": "Proposal: machine-learning forecasts for large ticket bases",
+      "labels": [
+        "decision",
+        "domain: forecasting",
+        "domain: ml forecasting"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 34,
+      "title": "Adopt the suite foundations: labels, templates, skills, conventions",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": "Phase 3 - Specifications",
+      "blocked_by": [
+        "wip#8",
+        "wip#9",
+        "wip#10",
+        "wip#12"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 35,
+      "title": "Use the code map and site generators from wip",
+      "labels": [
+        "infrastructure",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": "Phase 3 - Specifications",
+      "blocked_by": [
+        "wip#17",
+        "wip#18"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 36,
+      "title": "Documentation site: suite bar and search across the suite",
+      "labels": [
+        "enhancement",
+        "suite: 3 portal"
+      ],
+      "milestone": "Phase 3 - Specifications",
+      "blocked_by": [
+        "wip#21"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 37,
+      "title": "Adopt the [wip] theme: documentation site and application charter",
+      "labels": [
+        "enhancement",
+        "suite: 4 theme"
+      ],
+      "milestone": "Phase 4 - Walking skeleton",
+      "blocked_by": [
+        "wip#1"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 38,
+      "title": "Working days and public holidays from the shared module",
+      "labels": [
+        "enhancement",
+        "suite: 5 shared code"
+      ],
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": [
+        "wip#24",
+        "hermes#27"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 119,
+      "title": "Team space: Jira and GitLab integrations (file import and export)",
+      "labels": [
+        "enhancement",
+        "needs-decision",
+        "sync",
+        "team"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 139,
+      "title": "Opt-in online calendar connections (ICS link, CalDAV, Microsoft 365, Google): tracking",
+      "labels": [
+        "deferred",
+        "distribution",
+        "enhancement",
+        "sync"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 147,
+      "title": "Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…)",
+      "labels": [
+        "enhancement",
+        "i18n",
+        "needs-decision"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 217,
+      "title": "Visibility: directories, link previews and announcements (tracking)",
+      "labels": [
+        "distribution",
+        "enhancement",
+        "needs-decision"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 261,
+      "title": "Online calendars O3: Microsoft 365 and Outlook.com",
+      "labels": [
+        "deferred",
+        "enhancement",
+        "sync"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 262,
+      "title": "Online calendars O4: Google Calendar",
+      "labels": [
+        "deferred",
+        "enhancement",
+        "sync"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 312,
+      "title": "Adopt the suite foundations: labels, templates, skills, conventions",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#8",
+        "wip#9",
+        "wip#10",
+        "wip#12"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 313,
+      "title": "Use the code map generator from wip",
+      "labels": [
+        "distribution",
+        "infrastructure",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#17"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 314,
+      "title": "Documentation site for the Kairos specifications",
+      "labels": [
+        "distribution",
+        "needs-decision",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#13",
+        "wip#18"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 315,
+      "title": "Kairos site: suite bar and search across the suite",
+      "labels": [
+        "distribution",
+        "enhancement",
+        "suite: 3 portal"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#21"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 316,
+      "title": "Adopt the [wip] theme: Material 3 scheme, icons and site",
+      "labels": [
+        "enhancement",
+        "interface",
+        "suite: 4 theme"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#1"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 317,
+      "title": "Use the shared public-holiday module",
+      "labels": [
+        "enhancement",
+        "planning",
+        "suite: 5 shared code"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#24"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 318,
+      "title": "Exchange contract with HERMES: Kairos side",
+      "labels": [
+        "enhancement",
+        "suite: 5 shared code",
+        "team"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": [
+        "wip#25"
+      ]
+    }
+  ]
+}
