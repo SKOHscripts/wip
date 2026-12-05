@@ -4,7 +4,7 @@ _Role: order the open work of the three repositories in waves, without dates, an
 covered: `tools/make_gantt.py`, `docs/plan/issues.json`, `docs/plan/gantt.md`, `.github/workflows/checks.yml`. Tests:
 `tools/test_make_gantt.py`._
 
-Status: specified on 2026-12-05, not implemented. Ticket: to be opened in SKOHscripts/wip (step 1, foundations).
+Status: implemented on 2026-12-05. Ticket: [#28](https://github.com/SKOHscripts/wip/issues/28).
 
 ## 1. Business need
 
@@ -29,20 +29,22 @@ calendar, without changing the order.
 ### Requirements
 
 - **R1.** When run with `--fetch`, the tool reads every open issue of SKOHscripts/wip, SKOHscripts/hermes and
-  SKOHscripts/Kairos (pull requests excluded) with its title, labels, milestone and "blocked by" issues, and writes
+  SKOHscripts/Kairos (pull requests excluded) with its title, labels, milestone and open "blocked by" issues, and writes
   them to `docs/plan/issues.json`, sorted by repository then number, so that two fetches of the same state give the
   same file.
 - **R2.** When it generates the chart, the tool gives every scheduled issue a wave: 1 when nothing open blocks it,
   otherwise one more than the highest wave among its blockers.
 - **R3.** An issue in an ordered milestone is also blocked by every scheduled issue of the nearest earlier milestone
-  of the same repository that has one. HERMES milestones are ordered by their phase number (`Phase N - …`); Kairos
-  milestones by their version (`X.Y.Z`). `Backlog`, and any milestone that matches neither form, is not ordered.
+  of the same repository that has one. A milestone named `Phase N - …` (HERMES phases) is ordered by N, one named
+  `X.Y.Z` (Kairos versions) by its version. `Backlog`, and any milestone that matches neither form, is not ordered.
 - **R4.** An issue labelled `epic` is not a row: its step is the section that holds its sub-issues.
 - **R5.** An issue labelled `deferred`, or blocked directly or through other issues by a deferred issue, gets no wave.
   It is listed in a "Deferred" table with what holds it.
 - **R6.** The tool writes `docs/plan/gantt.md`: a Mermaid Gantt chart whose axis counts waves, one section per group,
   then a table per wave that links each issue, then the "Deferred" table. Groups: for wip, the `suite: N` step; for
-  HERMES and Kairos, the milestone, in milestone order, `Backlog` and "no milestone" last.
+  HERMES and Kairos, the milestone, in milestone order, `Backlog` and "no milestone" last. A wip issue without a
+  step goes to "outside the steps", after the steps. The axis shows 59 waves at most: beyond, the tool writes nothing
+  and exits with status 1.
 - **R7.** In the chart, an issue labelled `decision` is highlighted, and each Kairos version gets a milestone marker
   at the end of the last wave of its issues.
 - **R8.** When the "blocked by" links and the milestone order form a cycle, the tool writes nothing, prints the
@@ -52,8 +54,8 @@ calendar, without changing the order.
 
 ### Business rules and data
 
-- A blocker that is closed, or that is not in the snapshot (another repository, or not an issue), never delays
-  anything.
+- A blocker that is closed, that is not in the snapshot (another repository, or not an issue), or that is an epic,
+  never delays anything.
 - A milestone with no scheduled issue is skipped by R3: the next milestone is ordered after the previous non-empty one.
 - `docs/plan/issues.json` holds public issue data only: repository, number, title, labels, milestone title and
   blockers as `repository#number`. No body, no author, no date.
@@ -64,7 +66,8 @@ calendar, without changing the order.
 - `gh` missing or not authenticated during `--fetch`: the tool prints the `gh` error and exits with status 1 without
   touching the snapshot.
 - An empty snapshot gives a chart with no section and a sentence saying there is no open work.
-- A title containing `:` or `#`, which Mermaid reads as syntax, is escaped so that the chart still renders.
+- A title containing `:`, `;` or `#`, which Mermaid reads as syntax, is rewritten in the chart (`:` becomes ` -`,
+  `;` becomes `,`, `#` becomes `№`, so rows read `wip№8`); the tables keep the exact title, `|` escaped.
 
 ### Non-functional requirements
 
@@ -78,9 +81,9 @@ calendar, without changing the order.
 - R3: a HERMES Phase 2 issue comes after the Phase 1 issues, an empty Phase between is skipped, and `Backlog` is not ordered (`tools/test_make_gantt.py::test_milestones_are_ordered`).
 - R4: an epic is not a row (`tools/test_make_gantt.py::test_epics_are_not_rows`).
 - R5: a deferred issue and an issue it blocks are in the Deferred table, with no wave (`tools/test_make_gantt.py::test_deferred_issues_have_no_wave`).
-- R6, R7: the generated Markdown holds the expected sections, rows, decision highlight, version markers and tables (`tools/test_make_gantt.py::test_render_markdown`).
+- R6, R7: the generated Markdown holds the expected sections, rows, decision highlight, version markers and tables (`tools/test_make_gantt.py::test_render_markdown`); an empty snapshot gives a sentence (`tools/test_make_gantt.py::test_empty_snapshot`); 61 waves exit with status 1 (`tools/test_make_gantt.py::test_too_many_waves`).
 - R8: a cycle exits with status 1 and names its issues (`tools/test_make_gantt.py::test_cycle_is_reported`).
-- R9: `--check` passes on a fresh chart and fails on a stale one (`tools/test_make_gantt.py::test_check_detects_stale_chart`).
+- R9: `--check` passes on a fresh chart and fails on a stale one (`tools/test_make_gantt.py::test_check_detects_stale_chart`), and the committed chart is fresh (`tools/test_make_gantt.py::test_repository_chart_is_fresh`).
 
 ### Out of scope / deferred
 
@@ -101,9 +104,11 @@ calendar, without changing the order.
 
 - `fetch()` calls `gh api` for `repos/SKOHscripts/<repo>/issues?state=open` (paged with `per_page=100&page=N`) and
   `repos/SKOHscripts/<repo>/issues/<n>/dependencies/blocked_by`, and returns the snapshot.
-- `schedule(snapshot)` builds the blocking graph (links, then the milestone order of R3), sets aside epics and
-  deferred issues, and computes waves by a topological sort; it raises `CycleError` with the cycle's issues.
-- `render(snapshot, plan)` returns the Markdown of `docs/plan/gantt.md`.
+- `schedule(snapshot)` builds the blocking graph (links, then the milestone order of R3 through `milestone_order`),
+  sets aside epics and deferred issues, and computes waves by a depth-first search; it raises `CycleError` with the
+  cycle's issues.
+- `render(snapshot, plan)` returns the Markdown of `docs/plan/gantt.md`, sections from `group_of`; it raises
+  `TooManyWaves` beyond `MAX_WAVES`.
 - `main(argv)` handles `--fetch`, `--check` and the default (generate).
 
 ### Interfaces
@@ -116,17 +121,19 @@ python3 tools/make_gantt.py           # regenerate docs/plan/gantt.md from the s
 python3 tools/make_gantt.py --check   # CI: fail if the chart is stale
 ```
 
-The chart uses Mermaid's `dateFormat X` (seconds since the epoch) with `axisFormat %s` and `tickInterval 1second`:
-wave *n* spans from second *n* to second *n + 1*, so the axis reads 1, 2, 3 and no calendar appears.
+Mermaid has no dateless axis. Wave *n* spans from second *n* to second *n + 1* of an arbitrary minute
+(`2000-01-01 00:00:SS`, `dateFormat YYYY-MM-DD HH:mm:ss`), and the axis shows only the seconds (`axisFormat %-S`,
+`tickInterval 1second`): it reads 1, 2, 3, whatever the reader's time zone, and no calendar appears. A Kairos version
+marker is a zero-length `milestone` task at the end of its last wave.
 
 ### Traceability
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1 | `tools/make_gantt.py::fetch` | `tools/test_make_gantt.py::test_snapshot_is_sorted_and_stable` |
-| R2, R3, R4, R5, R8 | `tools/make_gantt.py::schedule` | `tools/test_make_gantt.py::test_waves_follow_blockers`, `test_milestones_are_ordered`, `test_epics_are_not_rows`, `test_deferred_issues_have_no_wave`, `test_cycle_is_reported` |
-| R6, R7 | `tools/make_gantt.py::render` | `tools/test_make_gantt.py::test_render_markdown` |
-| R9 | `tools/make_gantt.py::main`, `.github/workflows/checks.yml` | `tools/test_make_gantt.py::test_check_detects_stale_chart` |
+| R1 | `tools/make_gantt.py::fetch`, `gh_api` | `tools/test_make_gantt.py::test_snapshot_is_sorted_and_stable` |
+| R2, R3, R4, R5, R8 | `tools/make_gantt.py::schedule`, `milestone_order` | `tools/test_make_gantt.py::test_waves_follow_blockers`, `test_milestones_are_ordered`, `test_epics_are_not_rows`, `test_deferred_issues_have_no_wave`, `test_cycle_is_reported` |
+| R6, R7 | `tools/make_gantt.py::render`, `group_of`, `chart_text` | `tools/test_make_gantt.py::test_render_markdown`, `test_empty_snapshot`, `test_too_many_waves` |
+| R9 | `tools/make_gantt.py::main`, `.github/workflows/checks.yml` | `tools/test_make_gantt.py::test_check_detects_stale_chart`, `test_repository_chart_is_fresh` |
 
 ### Decisions and pitfalls
 
@@ -140,15 +147,14 @@ wave *n* spans from second *n* to second *n + 1*, so the axis reads 1, 2, 3 and 
 - **Mermaid in Markdown** (2026-12-05): GitHub renders it, and wip has no site yet. The portal
   ([#20](https://github.com/SKOHscripts/wip/issues/20)) can show the same file later. Rejected: a generated HTML page
   or an external artifact.
-- **Pitfall**: Mermaid reads `:` in a task name as the separator of its data; the title is escaped.
+- **Axis in seconds of a minute** (2026-12-05): tried first, `dateFormat X` (seconds since the epoch) made Mermaid
+  ignore every start date and draw each bar from 0; the seconds of a fixed minute parse, and keep the axis free of
+  time zones. Its cost is the 59-wave limit, far above the 10 waves of the first chart.
+- **Kairos milestones** (2026-12-05): the owner approved versions 4.7.0 to 4.10.0 for the suite issues of Kairos;
+  the chart shows them once they exist in Kairos, at the next fetch. Until then these issues stay in `Backlog`.
+- **Pitfall**: Mermaid reads `:` in a task name as the separator of its data, `;` as a line end and `#` as the start
+  of an entity; `chart_text` rewrites them.
 
 ### Open questions
 
-- None once this spec is approved.
-
-### Impacts on existing specs
-
-- `docs/plan/README.md`: the "Dates" rule links to the chart, and the order section names `tools/make_gantt.py`.
-- `CLAUDE.md`: "Checks" adds `python3 tools/make_gantt.py --check`; "Planning" says to refresh the chart after a
-  planning change.
-- `.github/workflows/checks.yml`: one more step, the R9 check.
+None.
