@@ -151,7 +151,7 @@ marker is a zero-length `milestone` task at the end of its last wave.
   ignore every start date and draw each bar from 0; the seconds of a fixed minute parse, and keep the axis free of
   time zones. Its cost is the 59-wave limit, far above the 10 waves of the first chart.
 - **Kairos milestones** (2026-12-05): the owner approved versions 4.7.0 to 4.10.0 for the suite issues of Kairos;
-  the chart shows them once they exist in Kairos, at the next fetch. Until then these issues stay in `Backlog`.
+  the owner created them the same day, and the chart shows them since the next fetch.
 - **Pitfall**: Mermaid reads `:` in a task name as the separator of its data, `;` as a line end and `#` as the start
   of an entity; `chart_text` rewrites them.
 

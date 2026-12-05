@@ -18,7 +18,6 @@ gantt
     wip№10 Shared Claude Code skills - a plugin marketplace in wip :wip_10, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№13 Decision - one specification format for HERMES and Kairos, o… :crit, wip_13, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№16 Decision - how HERMES and Kairos pin what they take from wip :crit, wip_16, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№28 Suite Gantt - order the open work of the three repositories… :wip_28, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:02, 2000-01-01 00:00:03
@@ -76,16 +75,24 @@ gantt
     section HERMES · Phase 8 - Kairos integration and ML forecasting
     hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
+    section Kairos · 4.7.0
+    Kairos№312 Adopt the suite foundations - labels, templates, skills, con… :Kairos_312, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    Kairos 4.7.0 :milestone, release_4_7_0, 2000-01-01 00:00:04, 0s
+    section Kairos · 4.8.0
+    Kairos№314 Documentation site for the Kairos specifications :Kairos_314, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    Kairos№315 Kairos site - suite bar and search across the suite :Kairos_315, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    Kairos 4.8.0 :milestone, release_4_8_0, 2000-01-01 00:00:05, 0s
+    section Kairos · 4.9.0
+    Kairos№317 Use the shared public-holiday module :Kairos_317, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    Kairos 4.9.0 :milestone, release_4_9_0, 2000-01-01 00:00:06, 0s
+    section Kairos · 4.10.0
+    Kairos№316 Adopt the [wip] theme - Material 3 scheme, icons and site :Kairos_316, 2000-01-01 00:00:06, 2000-01-01 00:00:07
+    Kairos 4.10.0 :milestone, release_4_10_0, 2000-01-01 00:00:07, 0s
     section Kairos · Backlog
     Kairos№119 Team space - Jira and GitLab integrations (file import and e… :Kairos_119, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos№312 Adopt the suite foundations - labels, templates, skills, con… :Kairos_312, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos№314 Documentation site for the Kairos specifications :Kairos_314, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos№315 Kairos site - suite bar and search across the suite :Kairos_315, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos№317 Use the shared public-holiday module :Kairos_317, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    Kairos№316 Adopt the [wip] theme - Material 3 scheme, icons and site :Kairos_316, 2000-01-01 00:00:05, 2000-01-01 00:00:06
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
 ```
 
@@ -98,7 +105,6 @@ gantt
 | [wip#13](https://github.com/SKOHscripts/wip/issues/13) | Decision: one specification format for HERMES and Kairos, or two | wip · step 1 foundations | — |
 | [wip#16](https://github.com/SKOHscripts/wip/issues/16) | Decision: how HERMES and Kairos pin what they take from wip | wip · step 1 foundations | — |
 | [wip#19](https://github.com/SKOHscripts/wip/issues/19) | Portal specification | wip · step 3 portal | — |
-| [wip#28](https://github.com/SKOHscripts/wip/issues/28) | Suite Gantt: order the open work of the three repositories in waves | wip · step 1 foundations | — |
 | [hermes#4](https://github.com/SKOHscripts/hermes/issues/4) | Decision: technical stack and module layout | HERMES · Phase 0 - Framing | — |
 | [hermes#5](https://github.com/SKOHscripts/hermes/issues/5) | Domain glossary: a provider-neutral model | HERMES · Phase 0 - Framing | — |
 | [hermes#6](https://github.com/SKOHscripts/hermes/issues/6) | Provider capabilities: what the core may assume from a tracker | HERMES · Phase 0 - Framing | — |
@@ -144,10 +150,8 @@ gantt
 | [wip#20](https://github.com/SKOHscripts/wip/issues/20) | Portal: build and publish skohscripts.github.io/wip/ | wip · step 3 portal | wip#18, wip#19 |
 | [wip#24](https://github.com/SKOHscripts/wip/issues/24) | Public holidays and working days: shared module | wip · step 5 shared code | wip#16, wip#23 |
 | [hermes#25](https://github.com/SKOHscripts/hermes/issues/25) | Parity oracle: export golden fixtures from the reference implementation | HERMES · Phase 2 - Parity oracle | — |
-| [Kairos#312](https://github.com/SKOHscripts/Kairos/issues/312) | Adopt the suite foundations: labels, templates, skills, conventions | Kairos · Backlog | wip#8, wip#9, wip#10, wip#12 |
-| [Kairos#313](https://github.com/SKOHscripts/Kairos/issues/313) | Use the code map generator from wip | Kairos · Backlog | wip#17 |
-| [Kairos#314](https://github.com/SKOHscripts/Kairos/issues/314) | Documentation site for the Kairos specifications | Kairos · Backlog | wip#13, wip#18 |
-| [Kairos#315](https://github.com/SKOHscripts/Kairos/issues/315) | Kairos site: suite bar and search across the suite | Kairos · Backlog | wip#21 |
+| [Kairos#312](https://github.com/SKOHscripts/Kairos/issues/312) | Adopt the suite foundations: labels, templates, skills, conventions | Kairos · 4.7.0 | wip#8, wip#9, wip#10, wip#12 |
+| [Kairos#313](https://github.com/SKOHscripts/Kairos/issues/313) | Use the code map generator from wip | Kairos · 4.7.0 | wip#17 |
 
 ## Wave 4
 
@@ -158,7 +162,8 @@ gantt
 | [hermes#34](https://github.com/SKOHscripts/hermes/issues/34) | Adopt the suite foundations: labels, templates, skills, conventions | HERMES · Phase 3 - Specifications | wip#8, wip#9, wip#10, wip#12 |
 | [hermes#35](https://github.com/SKOHscripts/hermes/issues/35) | Use the code map and site generators from wip | HERMES · Phase 3 - Specifications | wip#17, wip#18 |
 | [hermes#36](https://github.com/SKOHscripts/hermes/issues/36) | Documentation site: suite bar and search across the suite | HERMES · Phase 3 - Specifications | wip#21 |
-| [Kairos#317](https://github.com/SKOHscripts/Kairos/issues/317) | Use the shared public-holiday module | Kairos · Backlog | wip#24 |
+| [Kairos#314](https://github.com/SKOHscripts/Kairos/issues/314) | Documentation site for the Kairos specifications | Kairos · 4.8.0 | wip#13, wip#18 |
+| [Kairos#315](https://github.com/SKOHscripts/Kairos/issues/315) | Kairos site: suite bar and search across the suite | Kairos · 4.8.0 | wip#21 |
 
 ## Wave 5
 
@@ -166,13 +171,14 @@ gantt
 |---|---|---|---|
 | [hermes#27](https://github.com/SKOHscripts/hermes/issues/27) | Walking skeleton: Gradle KMP project, CI and packaging | HERMES · Phase 4 - Walking skeleton | — |
 | [hermes#37](https://github.com/SKOHscripts/hermes/issues/37) | Adopt the [wip] theme: documentation site and application charter | HERMES · Phase 4 - Walking skeleton | wip#1 |
-| [Kairos#316](https://github.com/SKOHscripts/Kairos/issues/316) | Adopt the [wip] theme: Material 3 scheme, icons and site | Kairos · Backlog | wip#1 |
+| [Kairos#317](https://github.com/SKOHscripts/Kairos/issues/317) | Use the shared public-holiday module | Kairos · 4.9.0 | wip#24 |
 
 ## Wave 6
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#38](https://github.com/SKOHscripts/hermes/issues/38) | Working days and public holidays from the shared module | HERMES · Phase 5 - Vertical slices | wip#24, hermes#27 |
+| [Kairos#316](https://github.com/SKOHscripts/Kairos/issues/316) | Adopt the [wip] theme: Material 3 scheme, icons and site | Kairos · 4.10.0 | wip#1 |
 
 ## Wave 7
 

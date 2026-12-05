@@ -317,17 +317,6 @@
       "blocked_by": []
     },
     {
-      "repo": "wip",
-      "number": 28,
-      "title": "Suite Gantt: order the open work of the three repositories in waves",
-      "labels": [
-        "infrastructure",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -778,7 +767,7 @@
         "infrastructure",
         "suite: 1 foundations"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.7.0",
       "blocked_by": [
         "wip#8",
         "wip#9",
@@ -795,7 +784,7 @@
         "infrastructure",
         "suite: 2 shared tooling"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.7.0",
       "blocked_by": [
         "wip#17"
       ]
@@ -809,7 +798,7 @@
         "needs-decision",
         "suite: 2 shared tooling"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.8.0",
       "blocked_by": [
         "wip#13",
         "wip#18"
@@ -824,7 +813,7 @@
         "enhancement",
         "suite: 3 portal"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.8.0",
       "blocked_by": [
         "wip#21"
       ]
@@ -838,7 +827,7 @@
         "interface",
         "suite: 4 theme"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.10.0",
       "blocked_by": [
         "wip#1"
       ]
@@ -852,7 +841,7 @@
         "planning",
         "suite: 5 shared code"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.9.0",
       "blocked_by": [
         "wip#24"
       ]
