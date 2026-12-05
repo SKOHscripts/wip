@@ -11,7 +11,8 @@ Founding decision: [0001](../decisions/0001-suite-and-common-repository.md).
   repositories, and each carries the step's `suite: N` label. This page never lists them, the epics do.
 - **Order**: "blocked by" links, within a step and across steps. An issue can start when nothing blocks it. The
   [suite Gantt](gantt.md) shows the whole order in waves, from these links and the milestone order
-  (`tools/make_gantt.py`, [spec](../spec/gantt.md)); refresh it after a planning change.
+  (`tools/make_gantt.py`, [spec](../spec/gantt.md)). A workflow refreshes it every day, with the overall progress
+  shown on the [README](../../README.md#progress).
 - **Versions**: the milestones of each tool. Kairos versions its releases, and a suite issue stays in `Backlog` until a
   version takes it (Kairos `docs/ROADMAP.md`). HERMES milestones are the phases of its
   [plan](https://github.com/SKOHscripts/hermes/blob/main/docs/plan/README.md). This repository has none.
