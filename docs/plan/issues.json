@@ -317,6 +317,17 @@
       "blocked_by": []
     },
     {
+      "repo": "wip",
+      "number": 30,
+      "title": "Suite Gantt: daily refresh and overall progress in the README",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -860,5 +871,137 @@
         "wip#25"
       ]
     }
-  ]
+  ],
+  "progress": {
+    "steps": [
+      {
+        "step": 1,
+        "name": "foundations",
+        "number": 2,
+        "done": 3,
+        "total": 15
+      },
+      {
+        "step": 2,
+        "name": "shared tooling",
+        "number": 3,
+        "done": 0,
+        "total": 5
+      },
+      {
+        "step": 3,
+        "name": "portal",
+        "number": 4,
+        "done": 0,
+        "total": 6
+      },
+      {
+        "step": 4,
+        "name": "theme",
+        "number": 5,
+        "done": 0,
+        "total": 3
+      },
+      {
+        "step": 5,
+        "name": "shared code",
+        "number": 6,
+        "done": 0,
+        "total": 7
+      }
+    ],
+    "milestones": [
+      {
+        "repo": "hermes",
+        "number": 1,
+        "title": "Phase 0 - Framing",
+        "done": 1,
+        "total": 7
+      },
+      {
+        "repo": "hermes",
+        "number": 2,
+        "title": "Phase 1 - Inventory",
+        "done": 0,
+        "total": 16
+      },
+      {
+        "repo": "hermes",
+        "number": 3,
+        "title": "Phase 2 - Parity oracle",
+        "done": 0,
+        "total": 1
+      },
+      {
+        "repo": "hermes",
+        "number": 4,
+        "title": "Phase 3 - Specifications",
+        "done": 2,
+        "total": 6
+      },
+      {
+        "repo": "hermes",
+        "number": 5,
+        "title": "Phase 4 - Walking skeleton",
+        "done": 0,
+        "total": 2
+      },
+      {
+        "repo": "hermes",
+        "number": 6,
+        "title": "Phase 5 - Vertical slices",
+        "done": 0,
+        "total": 1
+      },
+      {
+        "repo": "hermes",
+        "number": 7,
+        "title": "Phase 6 - Cutover",
+        "done": 0,
+        "total": 1
+      },
+      {
+        "repo": "hermes",
+        "number": 8,
+        "title": "Phase 7 - Second provider",
+        "done": 0,
+        "total": 0
+      },
+      {
+        "repo": "hermes",
+        "number": 9,
+        "title": "Phase 8 - Kairos integration and ML forecasting",
+        "done": 0,
+        "total": 2
+      },
+      {
+        "repo": "Kairos",
+        "number": 17,
+        "title": "4.7.0",
+        "done": 0,
+        "total": 2
+      },
+      {
+        "repo": "Kairos",
+        "number": 18,
+        "title": "4.8.0",
+        "done": 0,
+        "total": 2
+      },
+      {
+        "repo": "Kairos",
+        "number": 19,
+        "title": "4.9.0",
+        "done": 0,
+        "total": 1
+      },
+      {
+        "repo": "Kairos",
+        "number": 20,
+        "title": "4.10.0",
+        "done": 0,
+        "total": 1
+      }
+    ]
+  }
 }

@@ -22,12 +22,27 @@ def waves(*issues):
     return make_gantt.schedule(snapshot(*issues))["waves"]
 
 
-def fake_api(issues_by_repo, blockers):
-    """A stand-in for `gh api`: pages of issues per repository, and blockers per `repo#number`."""
+README_TEXT = f"# [wip]\n\n## Progress\n\n{make_gantt.README_START}\nold\n{make_gantt.README_END}\n\n## Licence\n"
+
+
+def files(tmp, snap):
+    """Snapshot, chart and README paths in `tmp`, with the snapshot written and a README holding the markers."""
+    paths = Path(tmp, "issues.json"), Path(tmp, "gantt.md"), Path(tmp, "README.md")
+    paths[0].write_text(json.dumps(snap), encoding="utf-8")
+    paths[2].write_text(README_TEXT, encoding="utf-8")
+    return dict(snapshot_path=paths[0], chart_path=paths[1], readme_path=paths[2])
+
+
+def fake_api(issues_by_repo, blockers, epics=(), milestones=None):
+    """A stand-in for `gh api`: pages of issues per repository, blockers per `repo#number`, epics and milestones."""
 
     def api(path):
         parts = path.split("?")[0].split("/")
         repo = parts[2]
+        if "labels=epic" in path:
+            return list(epics)
+        if parts[-1] == "milestones":
+            return (milestones or {}).get(repo, [])
         if path.endswith("per_page=100") and "dependencies" in path:
             return blockers.get(f"{repo}#{parts[4]}", [])
         page = int(path.rsplit("page=", 1)[1])
@@ -64,6 +79,25 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(first["issues"][2]["blocked_by"], ["wip#3", "wip#9"])
         self.assertEqual(first["issues"][2]["labels"], ["a", "b"])
         self.assertEqual(first["issues"][2]["milestone"], "4.7.0")
+
+
+    def test_progress_is_fetched(self):
+        """gantt R10: steps from the epics' sub-issues, HERMES phases in any state, open Kairos versions only."""
+        epic = {"number": 2, "labels": [{"name": "epic"}, {"name": "suite: 1 foundations"}],
+                "sub_issues_summary": {"completed": 3, "total": 14}}
+        stray = {"number": 9, "labels": [{"name": "epic"}], "sub_issues_summary": {"completed": 0, "total": 1}}
+        milestone = lambda n, title, state, closed, opened: {"number": n, "title": title, "state": state,
+                                                            "closed_issues": closed, "open_issues": opened}
+        api = fake_api({}, {}, epics=[epic, stray], milestones={
+            "hermes": [milestone(2, "Phase 1 - Inventory", "open", 0, 16),
+                       milestone(1, "Phase 0 - Framing", "closed", 7, 0)],
+            "Kairos": [milestone(17, "4.7.0", "open", 1, 1), milestone(15, "4.6.0", "closed", 6, 0),
+                       milestone(3, "Backlog", "open", 5, 13)]})
+        progress = make_gantt.fetch(api)["progress"]
+        self.assertEqual(progress["steps"], [{"step": 1, "name": "foundations", "number": 2, "done": 3, "total": 14}])
+        self.assertEqual([(m["repo"], m["title"], m["done"], m["total"]) for m in progress["milestones"]],
+                         [("hermes", "Phase 0 - Framing", 7, 7), ("hermes", "Phase 1 - Inventory", 0, 16),
+                          ("Kairos", "4.7.0", 1, 2)])
 
 
 class ScheduleTest(unittest.TestCase):
@@ -107,15 +141,14 @@ class ScheduleTest(unittest.TestCase):
     def test_cycle_is_reported(self):
         """gantt R8: a cycle exits with status 1, names its issues and writes nothing."""
         with tempfile.TemporaryDirectory() as tmp:
-            snap, chart = Path(tmp, "issues.json"), Path(tmp, "gantt.md")
-            snap.write_text(json.dumps(snapshot(issue("wip", 1, blocked_by=["wip#2"]),
-                                                issue("wip", 2, blocked_by=["wip#1"]))), encoding="utf-8")
+            paths = files(tmp, snapshot(issue("wip", 1, blocked_by=["wip#2"]), issue("wip", 2, blocked_by=["wip#1"])))
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
-                status = make_gantt.main([], snapshot_path=snap, chart_path=chart)
+                status = make_gantt.main([], **paths)
             self.assertEqual(status, 1)
             self.assertIn("wip#1 -> wip#2 -> wip#1", err.getvalue())
-            self.assertFalse(chart.exists())
+            self.assertFalse(paths["chart_path"].exists())
+            self.assertEqual(paths["readme_path"].read_text(encoding="utf-8"), README_TEXT)
 
 
 class RenderTest(unittest.TestCase):
@@ -151,13 +184,12 @@ class RenderTest(unittest.TestCase):
         """gantt R6: more waves than the axis shows exits with status 1 and writes nothing."""
         chain = [issue("wip", n, blocked_by=[f"wip#{n - 1}"] if n > 1 else []) for n in range(1, 62)]
         with tempfile.TemporaryDirectory() as tmp:
-            snap, chart = Path(tmp, "issues.json"), Path(tmp, "gantt.md")
-            snap.write_text(json.dumps(snapshot(*chain)), encoding="utf-8")
+            paths = files(tmp, snapshot(*chain))
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
-                self.assertEqual(make_gantt.main([], snapshot_path=snap, chart_path=chart), 1)
+                self.assertEqual(make_gantt.main([], **paths), 1)
             self.assertIn("61 waves", err.getvalue())
-            self.assertFalse(chart.exists())
+            self.assertFalse(paths["chart_path"].exists())
 
     def test_empty_snapshot(self):
         """gantt R6: no open work gives a sentence and no chart."""
@@ -166,15 +198,72 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("mermaid", text)
 
     def test_check_detects_stale_chart(self):
-        """gantt R9: --check passes on a fresh chart and fails on a stale one."""
+        """gantt R9: --check passes on a fresh chart and README, and fails when either is stale."""
+        for edited in ("chart_path", "readme_path"):
+            with tempfile.TemporaryDirectory() as tmp:
+                paths = files(tmp, snapshot(issue("wip", 1)))
+                self.assertEqual(make_gantt.main([], **paths), 0)
+                self.assertEqual(make_gantt.main(["--check"], **paths), 0)
+                text = paths[edited].read_text(encoding="utf-8")
+                # Inside the generated part: for the README, right after its start marker.
+                text = text.replace(make_gantt.README_START, make_gantt.README_START + "\nedited") \
+                    if edited == "readme_path" else text + "edited\n"
+                paths[edited].write_text(text, encoding="utf-8")
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(make_gantt.main(["--check"], **paths), 1)
+                self.assertIn(str(paths[edited]), err.getvalue())
+
+    def test_progress_table(self):
+        """gantt R10: bars and percentages rounded down, links to the epics and milestones, 0 / 0 shown as a dash."""
+        snap = snapshot()
+        snap["progress"] = {
+            "steps": [{"step": 1, "name": "foundations", "number": 2, "done": 3, "total": 14}],
+            "milestones": [{"repo": "hermes", "number": 8, "title": "Phase 7 - Second provider", "done": 0, "total": 0},
+                           {"repo": "Kairos", "number": 17, "title": "4.7.0", "done": 2, "total": 2}]}
+        lines = make_gantt.render_progress(snap)
+        self.assertEqual(lines[2], "| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) "
+                                   "| ██░░░░░░░░ 21 % | 3 / 14 |")
+        self.assertEqual(lines[3], "| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/"
+                                   "milestone/8) | — | 0 / 0 |")
+        self.assertIn("██████████ 100 % | 2 / 2 |", lines[4])
+        self.assertEqual(make_gantt.render_progress(snapshot()), [])
+
+    def test_readme_section(self):
+        """gantt R11: only the text between the markers changes, and rendering twice gives the same README."""
+        snap = snapshot(issue("wip", 1, labels=["suite: 1 foundations"]))
+        snap["progress"] = {"steps": [{"step": 1, "name": "foundations", "number": 2, "done": 0, "total": 1}],
+                            "milestones": []}
+        plan = make_gantt.schedule(snap)
+        once = make_gantt.render_readme(README_TEXT, snap, plan)
+        self.assertTrue(once.startswith("# [wip]\n\n## Progress\n\n" + make_gantt.README_START))
+        self.assertTrue(once.endswith(make_gantt.README_END + "\n\n## Licence\n"))
+        self.assertNotIn("old", once)
+        self.assertIn("| [Suite step 1 · foundations]", once)
+        self.assertIn("    wip№1 Issue 1 :wip_1,", once)
+        self.assertIn("[docs/plan/gantt.md](docs/plan/gantt.md)", once)
+        self.assertEqual(make_gantt.render_readme(once, snap, plan), once)
+
+    def test_readme_without_markers(self):
+        """gantt R11: a README without its markers exits with status 1 and nothing is written."""
         with tempfile.TemporaryDirectory() as tmp:
-            snap, chart = Path(tmp, "issues.json"), Path(tmp, "gantt.md")
-            snap.write_text(json.dumps(snapshot(issue("wip", 1))), encoding="utf-8")
-            self.assertEqual(make_gantt.main([], snapshot_path=snap, chart_path=chart), 0)
-            self.assertEqual(make_gantt.main(["--check"], snapshot_path=snap, chart_path=chart), 0)
-            chart.write_text(chart.read_text(encoding="utf-8") + "edited\n", encoding="utf-8")
-            with contextlib.redirect_stderr(io.StringIO()):
-                self.assertEqual(make_gantt.main(["--check"], snapshot_path=snap, chart_path=chart), 1)
+            paths = files(tmp, snapshot(issue("wip", 1)))
+            paths["readme_path"].write_text("# [wip]\n", encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(make_gantt.main([], **paths), 1)
+            self.assertIn("suite-progress:start", err.getvalue())
+            self.assertFalse(paths["chart_path"].exists())
+
+    def test_refresh_workflow(self):
+        """gantt R12: the workflow runs every day and on demand, fetches, and commits to main only on change."""
+        text = (make_gantt.ROOT / ".github" / "workflows" / "gantt.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"cron: \"\d+ \d+ \* \* \*\"")
+        self.assertIn("workflow_dispatch:", text)
+        self.assertIn("contents: write", text)
+        self.assertIn("python3 tools/make_gantt.py --fetch", text)
+        self.assertIn("git diff --quiet", text)
+        self.assertIn("git add docs/plan/issues.json docs/plan/gantt.md README.md", text)
 
     def test_repository_chart_is_fresh(self):
         """gantt R9: the committed chart matches the committed snapshot."""

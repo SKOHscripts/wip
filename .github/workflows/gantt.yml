@@ -1,0 +1,37 @@
+# Daily refresh of the suite Gantt and of the progress shown on the README (docs/spec/gantt.md R12).
+# The three repositories are public, so the built-in token reads their issues: no secret. The commit goes straight to
+# main, as every change of this repository does (owner's decision of 2026-12-04), and only when something changed.
+name: Suite Gantt refresh
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gantt-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch the open work and regenerate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/make_gantt.py --fetch
+      - name: Commit when something changed
+        run: |
+          if git diff --quiet; then
+            echo "The Gantt and the progress are unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/plan/issues.json docs/plan/gantt.md README.md
+          git commit -m "docs(plan): refresh the suite Gantt and progress [#30]"
+          git push
