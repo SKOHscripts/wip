@@ -318,10 +318,10 @@
     },
     {
       "repo": "wip",
-      "number": 30,
-      "title": "Suite Gantt: daily refresh and overall progress in the README",
+      "number": 32,
+      "title": "Decision: users read the sites; the READMEs point to them",
       "labels": [
-        "infrastructure",
+        "decision",
         "suite: 1 foundations"
       ],
       "milestone": null,
@@ -697,6 +697,16 @@
       ]
     },
     {
+      "repo": "hermes",
+      "number": 40,
+      "title": "User pages on the documentation site: what HERMES does, story, roadmap, use",
+      "labels": [
+        "documentation"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
       "repo": "Kairos",
       "number": 119,
       "title": "Team space: Jira and GitLab integrations (file import and export)",
@@ -870,6 +880,30 @@
       "blocked_by": [
         "wip#25"
       ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 321,
+      "title": "Move the user content from the READMEs to the site (French and English)",
+      "labels": [
+        "distribution",
+        "documentation",
+        "needs-spec"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 323,
+      "title": "Translate the user pages of the site into Spanish, German, Russian and Italian",
+      "labels": [
+        "deferred",
+        "documentation",
+        "i18n"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
     }
   ],
   "progress": {
@@ -878,7 +912,7 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 3,
+        "done": 4,
         "total": 15
       },
       {
