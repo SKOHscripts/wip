@@ -9,7 +9,7 @@ improved, and the name is a nod to software development.
   backlog in sync across trackers, shares prioritisation between stakeholders, resolves dependencies between tickets
   and forecasts delivery dates probabilistically. It is being rebuilt in Kotlin Multiplatform, specification first:
   there is nothing to install yet.
-- **[Kairos](https://skohscripts.github.io/kairos/)** plans your day: you capture your tasks, Kairos decides what comes
+- **[Kairos](https://skohscripts.github.io/Kairos/)** plans your day: you capture your tasks, Kairos decides what comes
   first and fits it into the free time of your calendar. Its Team space plans a team's load. It runs on Android, on
   the desktop (Windows, Linux, macOS) and in the browser, with no account.
 

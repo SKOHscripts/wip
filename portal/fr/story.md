@@ -6,7 +6,7 @@ Kairos est né d’un script Python dans un terminal Linux, qui classait les tâ
 rien d’autre. Une interface locale a suivi, et avec elle l’idée qui a fait l’outil : placer les tâches dans les trous de
 l’agenda. Voyant que le besoin n’était pas que le sien, l’auteur a tout reconstruit en Kotlin Multiplatform pour tourner
 sur Android, sur ordinateur et dans le navigateur, sans compte. Son apprentissage automatique reste sur l’appareil : ni
-IA générative, ni cloud. Toute l’histoire est sur [le site de Kairos](https://skohscripts.github.io/kairos/histoire/).
+IA générative, ni cloud. Toute l’histoire est sur [le site de Kairos](https://skohscripts.github.io/Kairos/histoire/).
 
 ## HERMES : d’un outil en production à un logiciel libre
 

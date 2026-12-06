@@ -183,6 +183,16 @@ class PortalTest(unittest.TestCase):
         """portal R5: the repository's own portal builds without error."""
         self.assertEqual(make_portal.main(["--check"]), 0)
 
+    def test_site_links_keep_the_repository_case(self):
+        """portal R2: links to the sites of the suite use the repository name as GitHub Pages serves it
+        (case-sensitive: /Kairos/, not /kairos/, which is a 404)."""
+        sites = {"wip", "hermes", "Kairos"}
+        for path in [*(make_portal.ROOT / "portal").rglob("*.md"), *(make_portal.ROOT / "docs").rglob("*.md"),
+                     make_portal.ROOT / "README.md"]:
+            text = path.read_text(encoding="utf-8")
+            for name in re.findall(r"https://skohscripts\.github\.io/([^/\s)]+)", text):
+                self.assertIn(name, sites, f"{path.relative_to(make_portal.ROOT)}: /{name}/")
+
     def test_readme_points_to_portal(self):
         """portal R6: the README links to the portal and its progress page, and holds no generated section."""
         text = (make_portal.ROOT / "README.md").read_text(encoding="utf-8")

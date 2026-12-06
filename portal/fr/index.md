@@ -9,7 +9,7 @@ Les outils s’améliorent sans cesse, et le nom est un clin d’œil au dévelo
   outils de tickets : il synchronise le backlog entre outils, partage la priorisation entre parties prenantes, résout
   les dépendances entre tickets et prévoit les dates de livraison de façon probabiliste. Il est en cours de réécriture
   en Kotlin Multiplatform, spécification d’abord : il n’y a encore rien à installer (site en anglais).
-- **[Kairos](https://skohscripts.github.io/kairos/)** planifie ta journée : tu notes tes tâches, Kairos décide par quoi
+- **[Kairos](https://skohscripts.github.io/Kairos/)** planifie ta journée : tu notes tes tâches, Kairos décide par quoi
   commencer et les place dans le temps libre de ton agenda. Son espace Équipe planifie la charge d’une équipe. Il
   tourne sur Android, sur ordinateur (Windows, Linux, macOS) et dans le navigateur, sans compte.
 

@@ -6,7 +6,7 @@ Kairos began as a Python script in a Linux terminal that ranked its author's tas
 else. A local interface followed, and with it the idea that made the tool: fitting tasks into the gaps of the calendar.
 Seeing that others had the same need, the author rebuilt everything in Kotlin Multiplatform to run on Android, the
 desktop and the web, with no account. Its machine learning stays on the device: no generative AI, no cloud. The whole
-story is on [Kairos's site](https://skohscripts.github.io/kairos/en/story/).
+story is on [Kairos's site](https://skohscripts.github.io/Kairos/en/story/).
 
 ## HERMES: from a tool in production to free software
 

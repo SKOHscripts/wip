@@ -53,7 +53,7 @@ publishes.
 | Address | Content | Built by |
 |---|---|---|
 | `skohscripts.github.io/wip/` | The [wip] portal: what the suite is, why use the tools together, links, search across both | `SKOHscripts/wip` |
-| `skohscripts.github.io/kairos/` | Unchanged: download page, web version, code map, story, privacy policy | `SKOHscripts/Kairos` |
+| `skohscripts.github.io/Kairos/` | Unchanged: download page, web version, code map, story, privacy policy | `SKOHscripts/Kairos` |
 | `skohscripts.github.io/hermes/` | Unchanged: documentation site | `SKOHscripts/hermes` |
 
 The three sites share the same origin. This makes possible, with no server and no third party:

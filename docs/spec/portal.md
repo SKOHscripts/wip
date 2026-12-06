@@ -76,7 +76,7 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 ### Success criteria
 
 - R1: the workflow builds on push and after "Suite Gantt refresh" (`tools/test_make_portal.py::test_workflow_triggers`).
-- R2, R3: the built site holds every page in its languages, with the menu and the language link (`tools/test_make_portal.py::test_pages_and_menu`); the Markdown subset renders without loss (`tools/test_make_portal.py::test_markdown_subset`).
+- R2, R3: the built site holds every page in its languages, with the menu and the language link (`tools/test_make_portal.py::test_pages_and_menu`); the Markdown subset renders without loss (`tools/test_make_portal.py::test_markdown_subset`); links to the sites of the suite keep the repository's case (`tools/test_make_portal.py::test_site_links_keep_the_repository_case`).
 - R4: the chart puts each issue in its wave and links it (`tools/test_make_portal.py::test_gantt_html`).
 - R5: a missing French source, a broken link, an unknown placeholder and a bad status line are reported (`tools/test_make_portal.py::test_check_reports_errors`); `--out` writes the site (`tools/test_make_portal.py::test_out_writes_the_site`); the repository's portal builds (`tools/test_make_portal.py::test_repository_portal_builds`).
 - R6: the README holds the portal links and no planned-content table (`tools/test_make_portal.py::test_readme_points_to_portal`).
@@ -123,7 +123,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | Req. | Code | Tests |
 |------|------|-------|
 | R1 | `.github/workflows/portal.yml` | `tools/test_make_portal.py::test_workflow_triggers` |
-| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::test_pages_and_menu`, `test_markdown_subset` |
+| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::test_pages_and_menu`, `test_markdown_subset`, `test_site_links_keep_the_repository_case` |
 | R4 | `tools/make_portal.py::gantt_html` | `tools/test_make_portal.py::test_gantt_html` |
 | R5 | `tools/make_portal.py::main`, `build`, `.github/workflows/checks.yml` | `tools/test_make_portal.py::test_check_reports_errors`, `test_out_writes_the_site`, `test_repository_portal_builds` |
 | R6 | `README.md` | `tools/test_make_portal.py::test_readme_points_to_portal` |
@@ -152,6 +152,10 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   refresh just pushed, not the one that started the refresh.
 - **The same renderer in Kairos** (2026-12-06): Kairos needs a standard-library Markdown renderer for its own pages
   (Kairos spec `site-utilisateur.md`) and holds a copy, in its own conventions, until the shared generator of #18.
+- **GitHub Pages paths are case-sensitive** (2026-12-06): a project site lives under its repository's name as written,
+  `skohscripts.github.io/Kairos/`; `/kairos/` is a 404. The first portal linked the lowercase form;
+  `test_site_links_keep_the_repository_case` checks every `skohscripts.github.io/<name>` link of the portal sources, the
+  docs and the README against `wip`, `hermes` and `Kairos`.
 
 ### Open questions
 
