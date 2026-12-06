@@ -11,13 +11,15 @@ The common repository of **[wip]**, a suite of two tools, [HERMES](https://githu
 It holds what both tools share, and nothing that belongs to only one of them: the portal, the suite theme, the suite
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
-holds decisions, the plan and the common labels.
+holds decisions, the plan, the common labels and the portal.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
   re-decided silently: reopen it explicitly, in a new decision if needed.
 - `docs/plan/README.md`: the steps of the suite, their exit criteria, their epics.
 - `.github/labels.json`: the label families common to the three repositories.
+- `portal/`: the portal's pages in English (`en/`) and French (`fr/`), built with the plan and the decisions by
+  `tools/make_portal.py` ([spec](docs/spec/portal.md)).
 - `tools/`: standard-library Python scripts used by CI, each with its tests (`tools/test_*.py`).
 
 ## Language
@@ -61,10 +63,10 @@ tokens or real exports. Examples use invented names.
   three repositories; domain labels stay local. Every issue gets one type, a state label while it cannot start
   (`needs-decision`, `needs-spec`, `deferred`), and its `suite: N` label when it belongs to the plan.
 - **Dates** are not set yet ([#15](https://github.com/SKOHscripts/wip/issues/15)).
-- **Gantt**: a workflow refreshes the suite Gantt and the progress on the README every day
-  (`.github/workflows/gantt.yml`, [spec](docs/spec/gantt.md)). To see a planning change at once, run
-  `python3 tools/make_gantt.py --fetch` and commit `docs/plan/issues.json`, `docs/plan/gantt.md` and `README.md`,
-  or start the workflow from the Actions tab. Never edit the README between its `suite-progress` markers.
+- **Gantt**: a workflow refreshes the suite Gantt and the progress every day (`.github/workflows/gantt.yml`,
+  [spec](docs/spec/gantt.md)), and the portal republishes them. To see a planning change at once, run
+  `python3 tools/make_gantt.py --fetch` and commit `docs/plan/issues.json` and `docs/plan/gantt.md`, or start the
+  workflow from the Actions tab.
 - When an issue is done: tick its "Done when" boxes and close it. Update the plan only when a step's goal or exit
   criterion changes.
 
@@ -93,7 +95,8 @@ The owner keeps a private register of open questions about the three repositorie
 ```bash
 python3 -m unittest discover -s tools -p 'test_*.py'
 python3 tools/check_labels.py
-python3 tools/make_gantt.py --check   # the suite Gantt and the README progress match their snapshot
+python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
+python3 tools/make_portal.py --check  # the portal builds: pages in both languages, links, placeholders, decisions
 lychee --offline --no-progress './**/*.md'   # links between Markdown files, when lychee is installed
 ```
 

@@ -1,0 +1,43 @@
+# Build and publish the [wip] portal (docs/spec/portal.md R1): on every push to main, after each daily refresh of the
+# suite Gantt, and on demand. The Gantt refresh commits with the built-in token, which starts no push workflow:
+# workflow_run is what republishes the portal after it. One-time setting: Settings → Pages → Source: GitHub Actions.
+name: Portal
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Suite Gantt refresh"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Build the portal
+        run: python3 tools/make_portal.py --out _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
