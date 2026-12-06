@@ -1,12 +1,13 @@
 # Suite Gantt
 
 _Role: order the open work of the three repositories in waves, without dates, show it as one Gantt chart with the
-overall progress, and keep both up to date on the wip README. Files covered: `tools/make_gantt.py`,
-`docs/plan/issues.json`, `docs/plan/gantt.md`, `README.md` (its generated section), `.github/workflows/checks.yml`,
-`.github/workflows/gantt.yml`. Tests: `tools/test_make_gantt.py`._
+overall progress, and keep both up to date every day for the portal. Files covered: `tools/make_gantt.py`,
+`docs/plan/issues.json`, `docs/plan/gantt.md`, `.github/workflows/checks.yml`, `.github/workflows/gantt.yml`. Tests:
+`tools/test_make_gantt.py`._
 
 Status: implemented on 2026-12-05. Tickets: [#28](https://github.com/SKOHscripts/wip/issues/28) (chart),
-[#30](https://github.com/SKOHscripts/wip/issues/30) (progress, README, daily refresh).
+[#30](https://github.com/SKOHscripts/wip/issues/30) (progress, daily refresh). Amended on 2026-12-06: the progress
+and the chart left the README for the [portal](portal.md) (R11 withdrawn).
 
 ## 1. Business need
 
@@ -22,15 +23,16 @@ The goal is a Gantt chart whose horizontal axis is a **wave** instead of a date.
 an issue sits in the wave after its last blocker. When dates come, a wave becomes a period and the chart gets a
 calendar, without changing the order.
 
-The chart and the overall progress belong where visitors look first: the wip README, which shows how far the whole
-project has come, kept up to date every day without anyone running a command (owner's request of 2026-12-05).
+The chart and the overall progress belong where visitors look first, kept up to date every day without anyone
+running a command (owner's request of 2026-12-05). Since 2026-12-06, that place is the portal's progress page
+([portal spec](portal.md), [decision 0002](../decisions/0002-sites-first.md)); the README only links to it.
 
 ### Users and roles
 
 - **Owner**: reads the chart to choose what to start, plans the Kairos versions and the HERMES phases from it, and
   refreshes it after changing issues.
 - **Contributor or coding agent**: reads the chart to see where an issue stands and what it waits for.
-- **Visitor**: reads the progress and the chart on the wip README to see how far the suite has come.
+- **Visitor**: reads the progress and the chart on the portal to see how far the suite has come.
 
 ### Requirements
 
@@ -56,18 +58,16 @@ project has come, kept up to date every day without anyone running a command (ow
 - **R8.** When the "blocked by" links and the milestone order form a cycle, the tool writes nothing, prints the
   issues of the cycle and exits with status 1.
 - **R9.** When run with `--check`, the tool rebuilds the chart from `docs/plan/issues.json` and exits with status 1
-  if `docs/plan/gantt.md` or the generated section of `README.md` differs, naming the stale files and the command
-  that refreshes them. CI runs this check on every push.
-- **R10.** The snapshot also holds the progress, and both `docs/plan/gantt.md` and the README show it as a table, one
-  row per part, before the chart: each suite step (the closed and total sub-issues of its epic), each HERMES phase
+  if `docs/plan/gantt.md` differs, naming the stale file and the command that refreshes it. CI runs this check on
+  every push.
+- **R10.** The snapshot also holds the progress, and `docs/plan/gantt.md` shows it as a table, one row per part,
+  before the chart (the portal shows the same table, [portal spec](portal.md) R2): each suite step (the closed and total sub-issues of its epic), each HERMES phase
   (closed and total issues of its milestone, open or closed), and each Kairos version still open. A row reads a
   10-character bar, a percentage rounded down, and "closed / total"; a part without issues reads a dash and "0 / 0".
-- **R11.** The tool replaces the text between the markers `<!-- suite-progress:start … -->` and
-  `<!-- suite-progress:end -->` of `README.md` with one sentence, the progress table, the chart and a link to
-  `docs/plan/gantt.md`; the rest of the README is never touched. When a marker is missing, it writes nothing, names
-  the markers and exits with status 1.
-- **R12.** A workflow runs `--fetch` every day and on demand, and commits the snapshot, the chart and the README to
-  `main` only when one of them changed. It needs no secret.
+- **R11.** Withdrawn on 2026-12-06 (owner): the README no longer holds a generated section; it links to the portal's
+  progress page ([portal spec](portal.md) R6).
+- **R12.** A workflow runs `--fetch` every day and on demand, and commits the snapshot and the chart to `main` only
+  when one of them changed. It needs no secret. Each run republishes the portal ([portal spec](portal.md) R1).
 
 ### Business rules and data
 
@@ -105,9 +105,8 @@ project has come, kept up to date every day without anyone running a command (ow
 - R5: a deferred issue and an issue it blocks are in the Deferred table, with no wave (`tools/test_make_gantt.py::test_deferred_issues_have_no_wave`).
 - R6, R7: the generated Markdown holds the expected sections, rows, decision highlight, version markers and tables (`tools/test_make_gantt.py::test_render_markdown`); an empty snapshot gives a sentence (`tools/test_make_gantt.py::test_empty_snapshot`); 61 waves exit with status 1 (`tools/test_make_gantt.py::test_too_many_waves`).
 - R8: a cycle exits with status 1 and names its issues (`tools/test_make_gantt.py::test_cycle_is_reported`).
-- R9: `--check` passes on a fresh chart and README and fails when either is stale (`tools/test_make_gantt.py::test_check_detects_stale_chart`), and the committed ones are fresh (`tools/test_make_gantt.py::test_repository_chart_is_fresh`).
+- R9: `--check` passes on a fresh chart and fails when it is stale (`tools/test_make_gantt.py::test_check_detects_stale_chart`), and the committed one is fresh (`tools/test_make_gantt.py::test_repository_chart_is_fresh`).
 - R10: progress is fetched from the epics and the ordered milestones, closed Kairos versions left out (`tools/test_make_gantt.py::test_progress_is_fetched`); bars, rounding and empty parts (`tools/test_make_gantt.py::test_progress_table`).
-- R11: only the section between the markers changes, and twice gives the same README (`tools/test_make_gantt.py::test_readme_section`); missing markers exit with status 1 (`tools/test_make_gantt.py::test_readme_without_markers`).
 - R12: the workflow is scheduled daily and on demand, and commits only on change (`tools/test_make_gantt.py::test_refresh_workflow`).
 
 ### Out of scope / deferred
@@ -135,7 +134,6 @@ project has come, kept up to date every day without anyone running a command (ow
   cycle's issues.
 - `render(snapshot, plan)` returns the Markdown of `docs/plan/gantt.md` from `render_progress` (table and `bar`) and
   `render_chart` (sections from `group_of`); `render_chart` raises `TooManyWaves` beyond `MAX_WAVES`.
-- `render_readme(readme, snapshot, plan)` replaces the generated section of the README; it raises `MissingMarkers`.
 - `main(argv)` handles `--fetch`, `--check` and the default (generate), and writes nothing when any step fails.
 - `.github/workflows/gantt.yml` runs `--fetch` at 05:23 UTC every day and from the Actions tab, with the built-in
   token (`GH_TOKEN`, `contents: write`), then commits as `github-actions[bot]` and pushes when `git diff` is not
@@ -147,8 +145,8 @@ Command line, from the repository root:
 
 ```bash
 python3 tools/make_gantt.py --fetch   # refresh docs/plan/issues.json from GitHub, then regenerate
-python3 tools/make_gantt.py           # regenerate docs/plan/gantt.md and the README section from the snapshot
-python3 tools/make_gantt.py --check   # CI: fail if the chart or the README section is stale
+python3 tools/make_gantt.py           # regenerate docs/plan/gantt.md from the snapshot
+python3 tools/make_gantt.py --check   # CI: fail if the chart is stale
 ```
 
 Mermaid has no dateless axis. Wave *n* spans from second *n* to second *n + 1* of an arbitrary minute
@@ -165,7 +163,6 @@ marker is a zero-length `milestone` task at the end of its last wave.
 | R6, R7 | `tools/make_gantt.py::render`, `group_of`, `chart_text` | `tools/test_make_gantt.py::test_render_markdown`, `test_empty_snapshot`, `test_too_many_waves` |
 | R9 | `tools/make_gantt.py::main`, `.github/workflows/checks.yml` | `tools/test_make_gantt.py::test_check_detects_stale_chart`, `test_repository_chart_is_fresh` |
 | R10 | `tools/make_gantt.py::fetch_progress`, `render_progress`, `bar` | `tools/test_make_gantt.py::test_progress_is_fetched`, `test_progress_table` |
-| R11 | `tools/make_gantt.py::render_readme`, `README.md` | `tools/test_make_gantt.py::test_readme_section`, `test_readme_without_markers` |
 | R12 | `.github/workflows/gantt.yml` | `tools/test_make_gantt.py::test_refresh_workflow` |
 
 ### Decisions and pitfalls
@@ -189,9 +186,11 @@ marker is a zero-length `milestone` task at the end of its last wave.
   the three repositories are public, and a direct commit follows the repository's rule (decision of 2026-12-04).
   Rejected: a refresh on every issue change (a personal token in three repositories), a weekly run (up to a week
   late), a pull request per refresh (the README stays stale until someone merges).
-- **Progress and chart on the README** (owner, 2026-12-05): the progress table says how far the suite has come, the
-  chart what comes next. Rejected: the table alone with a link, and the chart alone.
-- **No refresh date in the README** (2026-12-05): a date would change every day and make the workflow commit daily
+- **Progress and chart side by side** (owner, 2026-12-05): the progress table says how far the suite has come, the
+  chart what comes next. Rejected: the table alone with a link, and the chart alone. They first sat on the README;
+  since 2026-12-06 they are on the portal and the README links there (owner, [decision 0002](../decisions/0002-sites-first.md)).
+  Rejected then: keeping the table on the README as well, a second copy for the same readers.
+- **No refresh date in the chart** (2026-12-05): a date would change every day and make the workflow commit daily
   even when nothing moved; the commit history dates each change.
 - **Percentages rounded down** (2026-12-05): 100 % only when everything is closed. GitHub rounds its own sub-issue
   percentage, so 3 of 14 reads 21 % in both.

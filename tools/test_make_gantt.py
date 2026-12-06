@@ -22,15 +22,11 @@ def waves(*issues):
     return make_gantt.schedule(snapshot(*issues))["waves"]
 
 
-README_TEXT = f"# [wip]\n\n## Progress\n\n{make_gantt.README_START}\nold\n{make_gantt.README_END}\n\n## Licence\n"
-
-
 def files(tmp, snap):
-    """Snapshot, chart and README paths in `tmp`, with the snapshot written and a README holding the markers."""
-    paths = Path(tmp, "issues.json"), Path(tmp, "gantt.md"), Path(tmp, "README.md")
+    """Snapshot and chart paths in `tmp`, with the snapshot written."""
+    paths = Path(tmp, "issues.json"), Path(tmp, "gantt.md")
     paths[0].write_text(json.dumps(snap), encoding="utf-8")
-    paths[2].write_text(README_TEXT, encoding="utf-8")
-    return dict(snapshot_path=paths[0], chart_path=paths[1], readme_path=paths[2])
+    return dict(snapshot_path=paths[0], chart_path=paths[1])
 
 
 def fake_api(issues_by_repo, blockers, epics=(), milestones=None):
@@ -148,7 +144,6 @@ class ScheduleTest(unittest.TestCase):
             self.assertEqual(status, 1)
             self.assertIn("wip#1 -> wip#2 -> wip#1", err.getvalue())
             self.assertFalse(paths["chart_path"].exists())
-            self.assertEqual(paths["readme_path"].read_text(encoding="utf-8"), README_TEXT)
 
 
 class RenderTest(unittest.TestCase):
@@ -198,21 +193,17 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("mermaid", text)
 
     def test_check_detects_stale_chart(self):
-        """gantt R9: --check passes on a fresh chart and README, and fails when either is stale."""
-        for edited in ("chart_path", "readme_path"):
-            with tempfile.TemporaryDirectory() as tmp:
-                paths = files(tmp, snapshot(issue("wip", 1)))
-                self.assertEqual(make_gantt.main([], **paths), 0)
-                self.assertEqual(make_gantt.main(["--check"], **paths), 0)
-                text = paths[edited].read_text(encoding="utf-8")
-                # Inside the generated part: for the README, right after its start marker.
-                text = text.replace(make_gantt.README_START, make_gantt.README_START + "\nedited") \
-                    if edited == "readme_path" else text + "edited\n"
-                paths[edited].write_text(text, encoding="utf-8")
-                err = io.StringIO()
-                with contextlib.redirect_stderr(err):
-                    self.assertEqual(make_gantt.main(["--check"], **paths), 1)
-                self.assertIn(str(paths[edited]), err.getvalue())
+        """gantt R9: --check passes on a fresh chart and fails when it is stale."""
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = files(tmp, snapshot(issue("wip", 1)))
+            self.assertEqual(make_gantt.main([], **paths), 0)
+            self.assertEqual(make_gantt.main(["--check"], **paths), 0)
+            chart = paths["chart_path"]
+            chart.write_text(chart.read_text(encoding="utf-8") + "edited\n", encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(make_gantt.main(["--check"], **paths), 1)
+            self.assertIn(str(chart), err.getvalue())
 
     def test_progress_table(self):
         """gantt R10: bars and percentages rounded down, links to the epics and milestones, 0 / 0 shown as a dash."""
@@ -229,32 +220,6 @@ class RenderTest(unittest.TestCase):
         self.assertIn("██████████ 100 % | 2 / 2 |", lines[4])
         self.assertEqual(make_gantt.render_progress(snapshot()), [])
 
-    def test_readme_section(self):
-        """gantt R11: only the text between the markers changes, and rendering twice gives the same README."""
-        snap = snapshot(issue("wip", 1, labels=["suite: 1 foundations"]))
-        snap["progress"] = {"steps": [{"step": 1, "name": "foundations", "number": 2, "done": 0, "total": 1}],
-                            "milestones": []}
-        plan = make_gantt.schedule(snap)
-        once = make_gantt.render_readme(README_TEXT, snap, plan)
-        self.assertTrue(once.startswith("# [wip]\n\n## Progress\n\n" + make_gantt.README_START))
-        self.assertTrue(once.endswith(make_gantt.README_END + "\n\n## Licence\n"))
-        self.assertNotIn("old", once)
-        self.assertIn("| [Suite step 1 · foundations]", once)
-        self.assertIn("    wip№1 Issue 1 :wip_1,", once)
-        self.assertIn("[docs/plan/gantt.md](docs/plan/gantt.md)", once)
-        self.assertEqual(make_gantt.render_readme(once, snap, plan), once)
-
-    def test_readme_without_markers(self):
-        """gantt R11: a README without its markers exits with status 1 and nothing is written."""
-        with tempfile.TemporaryDirectory() as tmp:
-            paths = files(tmp, snapshot(issue("wip", 1)))
-            paths["readme_path"].write_text("# [wip]\n", encoding="utf-8")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                self.assertEqual(make_gantt.main([], **paths), 1)
-            self.assertIn("suite-progress:start", err.getvalue())
-            self.assertFalse(paths["chart_path"].exists())
-
     def test_refresh_workflow(self):
         """gantt R12: the workflow runs every day and on demand, fetches, and commits to main only on change."""
         text = (make_gantt.ROOT / ".github" / "workflows" / "gantt.yml").read_text(encoding="utf-8")
@@ -263,7 +228,7 @@ class RenderTest(unittest.TestCase):
         self.assertIn("contents: write", text)
         self.assertIn("python3 tools/make_gantt.py --fetch", text)
         self.assertIn("git diff --quiet", text)
-        self.assertIn("git add docs/plan/issues.json docs/plan/gantt.md README.md", text)
+        self.assertIn("git add docs/plan/issues.json docs/plan/gantt.md\n", text)
 
     def test_repository_chart_is_fresh(self):
         """gantt R9: the committed chart matches the committed snapshot."""
