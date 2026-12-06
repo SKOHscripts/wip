@@ -1,4 +1,5 @@
-# Daily refresh of the suite Gantt and of the progress shown on the README (docs/spec/gantt.md R12).
+# Daily refresh of the suite Gantt and progress (docs/spec/gantt.md R12); the portal republishes after each run
+# (portal.yml, workflow_run).
 # The three repositories are public, so the built-in token reads their issues: no secret. The commit goes straight to
 # main, as every change of this repository does (owner's decision of 2026-12-04), and only when something changed.
 name: Suite Gantt refresh
@@ -32,6 +33,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/plan/issues.json docs/plan/gantt.md README.md
+          git add docs/plan/issues.json docs/plan/gantt.md
           git commit -m "docs(plan): refresh the suite Gantt and progress [#30]"
           git push
