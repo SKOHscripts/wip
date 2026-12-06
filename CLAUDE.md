@@ -35,9 +35,13 @@ tokens or real exports. Examples use invented names.
 1. **Specify first.** Each shared piece gets a spec in `docs/spec/` before its code, approved by the owner. The format
    is open ([#13](https://github.com/SKOHscripts/wip/issues/13)); until it is decided, follow the HERMES template
    (`docs/spec/README.md` in SKOHscripts/hermes).
-2. **Push directly to `main`.** Owner's decision of 2026-12-04, for this repository only. HERMES and Kairos are
+2. **Users read the site.** What helps a user (what the suite is, its story, progress, roadmap, plan, decisions)
+   goes on the portal first, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
+   [spec](docs/spec/portal.md)); the README keeps only headings, one sentence and a link per user section. The same
+   rule holds in HERMES and Kairos.
+3. **Push directly to `main`.** Owner's decision of 2026-12-04, for this repository only. HERMES and Kairos are
    different: every change reaches their `main` through a pull request.
-3. **Commits**: English conventional commits, `type(scope): description [#n]`, imperative, 72 characters at most,
+4. **Commits**: English conventional commits, `type(scope): description [#n]`, imperative, 72 characters at most,
    one logical change each. No AI attribution (no `Co-Authored-By` line, no session link), no emojis. An issue of
    another repository is cited in the body as `SKOHscripts/<repository>#n`.
    Scopes: `decisions`, `plan`, `labels`, `ci`, `workflow`, `tools`, `readme`, `portal`, `theme`, `skills`,
