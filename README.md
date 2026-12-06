@@ -31,7 +31,7 @@ issues and what each issue waits for: [docs/plan/gantt.md](docs/plan/gantt.md).
 
 | Part | Progress | Closed issues |
 |---|---|---|
-| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██░░░░░░░░ 20 % | 3 / 15 |
+| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██░░░░░░░░ 26 % | 4 / 15 |
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ░░░░░░░░░░ 0 % | 0 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ░░░░░░░░░░ 0 % | 0 / 6 |
 | [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ░░░░░░░░░░ 0 % | 0 / 3 |
@@ -61,7 +61,7 @@ gantt
     wip№10 Shared Claude Code skills - a plugin marketplace in wip :wip_10, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№13 Decision - one specification format for HERMES and Kairos, o… :crit, wip_13, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№16 Decision - how HERMES and Kairos pin what they take from wip :crit, wip_16, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№30 Suite Gantt - daily refresh and overall progress in the READ… :wip_30, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    wip№32 Decision - users read the sites, the READMEs point to them :crit, wip_32, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:02, 2000-01-01 00:00:03
@@ -119,6 +119,8 @@ gantt
     section HERMES · Phase 8 - Kairos integration and ML forecasting
     hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
+    section HERMES · no milestone
+    hermes№40 User pages on the documentation site - what HERMES does, sto… :hermes_40, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section Kairos · 4.7.0
     Kairos№312 Adopt the suite foundations - labels, templates, skills, con… :Kairos_312, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:03, 2000-01-01 00:00:04
@@ -137,6 +139,7 @@ gantt
     Kairos№119 Team space - Jira and GitLab integrations (file import and e… :Kairos_119, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№321 Move the user content from the READMEs to the site (French… :Kairos_321, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
 ```
 <!-- suite-progress:end -->

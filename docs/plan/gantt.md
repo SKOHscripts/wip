@@ -9,7 +9,7 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 
 | Part | Progress | Closed issues |
 |---|---|---|
-| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██░░░░░░░░ 20 % | 3 / 15 |
+| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██░░░░░░░░ 26 % | 4 / 15 |
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ░░░░░░░░░░ 0 % | 0 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ░░░░░░░░░░ 0 % | 0 / 6 |
 | [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ░░░░░░░░░░ 0 % | 0 / 3 |
@@ -39,7 +39,7 @@ gantt
     wip№10 Shared Claude Code skills - a plugin marketplace in wip :wip_10, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№13 Decision - one specification format for HERMES and Kairos, o… :crit, wip_13, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№16 Decision - how HERMES and Kairos pin what they take from wip :crit, wip_16, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№30 Suite Gantt - daily refresh and overall progress in the READ… :wip_30, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    wip№32 Decision - users read the sites, the READMEs point to them :crit, wip_32, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:02, 2000-01-01 00:00:03
@@ -97,6 +97,8 @@ gantt
     section HERMES · Phase 8 - Kairos integration and ML forecasting
     hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
+    section HERMES · no milestone
+    hermes№40 User pages on the documentation site - what HERMES does, sto… :hermes_40, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section Kairos · 4.7.0
     Kairos№312 Adopt the suite foundations - labels, templates, skills, con… :Kairos_312, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:03, 2000-01-01 00:00:04
@@ -115,6 +117,7 @@ gantt
     Kairos№119 Team space - Jira and GitLab integrations (file import and e… :Kairos_119, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№321 Move the user content from the READMEs to the site (French… :Kairos_321, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
 ```
 
@@ -127,15 +130,17 @@ gantt
 | [wip#13](https://github.com/SKOHscripts/wip/issues/13) | Decision: one specification format for HERMES and Kairos, or two | wip · step 1 foundations | — |
 | [wip#16](https://github.com/SKOHscripts/wip/issues/16) | Decision: how HERMES and Kairos pin what they take from wip | wip · step 1 foundations | — |
 | [wip#19](https://github.com/SKOHscripts/wip/issues/19) | Portal specification | wip · step 3 portal | — |
-| [wip#30](https://github.com/SKOHscripts/wip/issues/30) | Suite Gantt: daily refresh and overall progress in the README | wip · step 1 foundations | — |
+| [wip#32](https://github.com/SKOHscripts/wip/issues/32) | Decision: users read the sites; the READMEs point to them | wip · step 1 foundations | — |
 | [hermes#4](https://github.com/SKOHscripts/hermes/issues/4) | Decision: technical stack and module layout | HERMES · Phase 0 - Framing | — |
 | [hermes#5](https://github.com/SKOHscripts/hermes/issues/5) | Domain glossary: a provider-neutral model | HERMES · Phase 0 - Framing | — |
 | [hermes#6](https://github.com/SKOHscripts/hermes/issues/6) | Provider capabilities: what the core may assume from a tracker | HERMES · Phase 0 - Framing | — |
 | [hermes#7](https://github.com/SKOHscripts/hermes/issues/7) | Decision: instance configuration stays outside the repository | HERMES · Phase 0 - Framing | — |
 | [hermes#8](https://github.com/SKOHscripts/hermes/issues/8) | Usage scenarios that define parity | HERMES · Phase 0 - Framing | — |
+| [hermes#40](https://github.com/SKOHscripts/hermes/issues/40) | User pages on the documentation site: what HERMES does, story, roadmap, use | HERMES · no milestone | — |
 | [Kairos#119](https://github.com/SKOHscripts/Kairos/issues/119) | Team space: Jira and GitLab integrations (file import and export) | Kairos · Backlog | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · Backlog | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
+| [Kairos#321](https://github.com/SKOHscripts/Kairos/issues/321) | Move the user content from the READMEs to the site (French and English) | Kairos · Backlog | — |
 
 ## Wave 2
 
@@ -238,3 +243,4 @@ gantt
 | [Kairos#139](https://github.com/SKOHscripts/Kairos/issues/139) | Opt-in online calendar connections (ICS link, CalDAV, Microsoft 365, Google): tracking | Kairos · Backlog | deferred |
 | [Kairos#261](https://github.com/SKOHscripts/Kairos/issues/261) | Online calendars O3: Microsoft 365 and Outlook.com | Kairos · Backlog | deferred |
 | [Kairos#262](https://github.com/SKOHscripts/Kairos/issues/262) | Online calendars O4: Google Calendar | Kairos · Backlog | deferred |
+| [Kairos#323](https://github.com/SKOHscripts/Kairos/issues/323) | Translate the user pages of the site into Spanish, German, Russian and Italian | Kairos · Backlog | deferred |
