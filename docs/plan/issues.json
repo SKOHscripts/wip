@@ -13,9 +13,7 @@
         "suite: 4 theme"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#20"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -211,32 +209,6 @@
     },
     {
       "repo": "wip",
-      "number": 19,
-      "title": "Portal specification",
-      "labels": [
-        "enhancement",
-        "needs-spec",
-        "suite: 3 portal"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 20,
-      "title": "Portal: build and publish skohscripts.github.io/wip/",
-      "labels": [
-        "enhancement",
-        "suite: 3 portal"
-      ],
-      "milestone": null,
-      "blocked_by": [
-        "wip#18",
-        "wip#19"
-      ]
-    },
-    {
-      "repo": "wip",
       "number": 21,
       "title": "Suite bar and search across the three sites",
       "labels": [
@@ -245,9 +217,7 @@
         "suite: 3 portal"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#19"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -697,16 +667,6 @@
       ]
     },
     {
-      "repo": "hermes",
-      "number": 40,
-      "title": "User pages on the documentation site: what HERMES does, story, roadmap, use",
-      "labels": [
-        "documentation"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
       "repo": "Kairos",
       "number": 119,
       "title": "Team space: Jira and GitLab integrations (file import and export)",
@@ -815,6 +775,7 @@
       "number": 314,
       "title": "Documentation site for the Kairos specifications",
       "labels": [
+        "decision",
         "distribution",
         "needs-decision",
         "suite: 2 shared tooling"
@@ -846,6 +807,7 @@
       "labels": [
         "enhancement",
         "interface",
+        "needs-decision",
         "suite: 4 theme"
       ],
       "milestone": "4.10.0",
@@ -873,6 +835,7 @@
       "title": "Exchange contract with HERMES: Kairos side",
       "labels": [
         "enhancement",
+        "needs-spec",
         "suite: 5 shared code",
         "team"
       ],
@@ -880,18 +843,6 @@
       "blocked_by": [
         "wip#25"
       ]
-    },
-    {
-      "repo": "Kairos",
-      "number": 321,
-      "title": "Move the user content from the READMEs to the site (French and English)",
-      "labels": [
-        "distribution",
-        "documentation",
-        "needs-spec"
-      ],
-      "milestone": "Backlog",
-      "blocked_by": []
     },
     {
       "repo": "Kairos",
@@ -903,6 +854,17 @@
         "i18n"
       ],
       "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 324,
+      "title": "Count Up/Pomodoro Timer",
+      "labels": [
+        "enhancement",
+        "feedback"
+      ],
+      "milestone": null,
       "blocked_by": []
     }
   ],
@@ -926,7 +888,7 @@
         "step": 3,
         "name": "portal",
         "number": 4,
-        "done": 0,
+        "done": 2,
         "total": 6
       },
       {
@@ -1012,8 +974,8 @@
         "repo": "Kairos",
         "number": 17,
         "title": "4.7.0",
-        "done": 0,
-        "total": 2
+        "done": 1,
+        "total": 3
       },
       {
         "repo": "Kairos",
