@@ -866,6 +866,14 @@
       ],
       "milestone": null,
       "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 325,
+      "title": "CalDAV task sync: read and write VTODO items",
+      "labels": [],
+      "milestone": null,
+      "blocked_by": []
     }
   ],
   "progress": {

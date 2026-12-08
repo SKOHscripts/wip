@@ -116,6 +116,7 @@ gantt
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
     section Kairos · no milestone
     Kairos№324 Count Up/Pomodoro Timer :Kairos_324, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:01, 2000-01-01 00:00:02
 ```
 
 ## Wave 1
@@ -138,6 +139,7 @@ gantt
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · Backlog | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
 | [Kairos#324](https://github.com/SKOHscripts/Kairos/issues/324) | Count Up/Pomodoro Timer | Kairos · no milestone | — |
+| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · no milestone | — |
 
 ## Wave 2
 
