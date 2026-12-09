@@ -90,9 +90,7 @@
         "suite: 1 foundations"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#16"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -133,17 +131,6 @@
     },
     {
       "repo": "wip",
-      "number": 13,
-      "title": "Decision: one specification format for HERMES and Kairos, or two",
-      "labels": [
-        "decision",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 14,
       "title": "Shared specification workflow skill",
       "labels": [
@@ -152,8 +139,7 @@
       ],
       "milestone": null,
       "blocked_by": [
-        "wip#10",
-        "wip#13"
+        "wip#10"
       ]
     },
     {
@@ -170,17 +156,6 @@
     },
     {
       "repo": "wip",
-      "number": 16,
-      "title": "Decision: how HERMES and Kairos pin what they take from wip",
-      "labels": [
-        "decision",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 17,
       "title": "Code map generator: one version in wip",
       "labels": [
@@ -189,9 +164,7 @@
         "suite: 2 shared tooling"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#16"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -203,9 +176,7 @@
         "suite: 2 shared tooling"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#16"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -255,7 +226,6 @@
       ],
       "milestone": null,
       "blocked_by": [
-        "wip#16",
         "wip#23"
       ]
     },
@@ -782,7 +752,6 @@
       ],
       "milestone": "4.8.0",
       "blocked_by": [
-        "wip#13",
         "wip#18"
       ]
     },
@@ -882,7 +851,7 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 4,
+        "done": 6,
         "total": 15
       },
       {

@@ -9,7 +9,7 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 
 | Part | Progress | Closed issues |
 |---|---|---|
-| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██░░░░░░░░ 26 % | 4 / 15 |
+| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ████░░░░░░ 40 % | 6 / 15 |
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ░░░░░░░░░░ 0 % | 0 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ███░░░░░░░ 33 % | 2 / 6 |
 | [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ░░░░░░░░░░ 0 % | 0 / 3 |
@@ -36,17 +36,15 @@ gantt
     tickInterval 1second
     section wip · step 1 foundations
     wip№8 Common labels - keep the three repositories in step with wip :wip_8, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№10 Shared Claude Code skills - a plugin marketplace in wip :wip_10, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№13 Decision - one specification format for HERMES and Kairos, o… :crit, wip_13, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№16 Decision - how HERMES and Kairos pin what they take from wip :crit, wip_16, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№32 Decision - users read the sites, the READMEs point to them :crit, wip_32, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№14 Shared specification workflow skill :wip_14, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     section wip · step 2 shared tooling
-    wip№17 Code map generator - one version in wip :wip_17, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    wip№18 Documentation-site generator in wip :wip_18, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    wip№17 Code map generator - one version in wip :wip_17, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    wip№18 Documentation-site generator in wip :wip_18, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 3 portal
     wip№21 Suite bar and search across the three sites :wip_21, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 4 theme
@@ -96,8 +94,8 @@ gantt
     hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     section Kairos · 4.7.0
+    Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos№312 Adopt the suite foundations - labels, templates, skills, con… :Kairos_312, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     Kairos 4.7.0 :milestone, release_4_7_0, 2000-01-01 00:00:04, 0s
     section Kairos · 4.8.0
     Kairos№314 Documentation site for the Kairos specifications :crit, Kairos_314, 2000-01-01 00:00:04, 2000-01-01 00:00:05
@@ -125,9 +123,10 @@ gantt
 |---|---|---|---|
 | [wip#1](https://github.com/SKOHscripts/wip/issues/1) | Suite theme: a visual identity for [wip], shared by the portal and both tools | wip · step 4 theme | — |
 | [wip#8](https://github.com/SKOHscripts/wip/issues/8) | Common labels: keep the three repositories in step with wip | wip · step 1 foundations | — |
+| [wip#9](https://github.com/SKOHscripts/wip/issues/9) | Common issue and PR templates, with a drift check | wip · step 1 foundations | — |
 | [wip#10](https://github.com/SKOHscripts/wip/issues/10) | Shared Claude Code skills: a plugin marketplace in wip | wip · step 1 foundations | — |
-| [wip#13](https://github.com/SKOHscripts/wip/issues/13) | Decision: one specification format for HERMES and Kairos, or two | wip · step 1 foundations | — |
-| [wip#16](https://github.com/SKOHscripts/wip/issues/16) | Decision: how HERMES and Kairos pin what they take from wip | wip · step 1 foundations | — |
+| [wip#17](https://github.com/SKOHscripts/wip/issues/17) | Code map generator: one version in wip | wip · step 2 shared tooling | — |
+| [wip#18](https://github.com/SKOHscripts/wip/issues/18) | Documentation-site generator in wip | wip · step 2 shared tooling | — |
 | [wip#21](https://github.com/SKOHscripts/wip/issues/21) | Suite bar and search across the three sites | wip · step 3 portal | — |
 | [wip#32](https://github.com/SKOHscripts/wip/issues/32) | Decision: users read the sites; the READMEs point to them | wip · step 1 foundations | — |
 | [hermes#4](https://github.com/SKOHscripts/hermes/issues/4) | Decision: technical stack and module layout | HERMES · Phase 0 - Framing | — |
@@ -145,12 +144,9 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [wip#9](https://github.com/SKOHscripts/wip/issues/9) | Common issue and PR templates, with a drift check | wip · step 1 foundations | wip#16 |
 | [wip#11](https://github.com/SKOHscripts/wip/issues/11) | One Monte Carlo skill for HERMES and Kairos | wip · step 1 foundations | wip#10 |
 | [wip#12](https://github.com/SKOHscripts/wip/issues/12) | One base for the three CLAUDE.md files | wip · step 1 foundations | wip#10 |
-| [wip#14](https://github.com/SKOHscripts/wip/issues/14) | Shared specification workflow skill | wip · step 1 foundations | wip#10, wip#13 |
-| [wip#17](https://github.com/SKOHscripts/wip/issues/17) | Code map generator: one version in wip | wip · step 2 shared tooling | wip#16 |
-| [wip#18](https://github.com/SKOHscripts/wip/issues/18) | Documentation-site generator in wip | wip · step 2 shared tooling | wip#16 |
+| [wip#14](https://github.com/SKOHscripts/wip/issues/14) | Shared specification workflow skill | wip · step 1 foundations | wip#10 |
 | [wip#23](https://github.com/SKOHscripts/wip/issues/23) | Decision: build setup of the shared Kotlin modules | wip · step 5 shared code | hermes#4 |
 | [hermes#9](https://github.com/SKOHscripts/hermes/issues/9) | Inventory: data safety guards (GRD) | HERMES · Phase 1 - Inventory | — |
 | [hermes#10](https://github.com/SKOHscripts/hermes/issues/10) | Inventory: connectors, cache, sync orchestration and history (PRV) | HERMES · Phase 1 - Inventory | — |
@@ -168,15 +164,15 @@ gantt
 | [hermes#22](https://github.com/SKOHscripts/hermes/issues/22) | Inventory: exports and read-only sharing (EXP) | HERMES · Phase 1 - Inventory | — |
 | [hermes#23](https://github.com/SKOHscripts/hermes/issues/23) | Inventory: settings, secrets, roles and home page (CFG) | HERMES · Phase 1 - Inventory | — |
 | [hermes#24](https://github.com/SKOHscripts/hermes/issues/24) | Inventory: desktop application and running modes (DSK) | HERMES · Phase 1 - Inventory | — |
+| [Kairos#313](https://github.com/SKOHscripts/Kairos/issues/313) | Use the code map generator from wip | Kairos · 4.7.0 | wip#17 |
 
 ## Wave 3
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [wip#24](https://github.com/SKOHscripts/wip/issues/24) | Public holidays and working days: shared module | wip · step 5 shared code | wip#16, wip#23 |
+| [wip#24](https://github.com/SKOHscripts/wip/issues/24) | Public holidays and working days: shared module | wip · step 5 shared code | wip#23 |
 | [hermes#25](https://github.com/SKOHscripts/hermes/issues/25) | Parity oracle: export golden fixtures from the reference implementation | HERMES · Phase 2 - Parity oracle | — |
 | [Kairos#312](https://github.com/SKOHscripts/Kairos/issues/312) | Adopt the suite foundations: labels, templates, skills, conventions | Kairos · 4.7.0 | wip#8, wip#9, wip#10, wip#12 |
-| [Kairos#313](https://github.com/SKOHscripts/Kairos/issues/313) | Use the code map generator from wip | Kairos · 4.7.0 | wip#17 |
 
 ## Wave 4
 
@@ -186,7 +182,7 @@ gantt
 | [hermes#34](https://github.com/SKOHscripts/hermes/issues/34) | Adopt the suite foundations: labels, templates, skills, conventions | HERMES · Phase 3 - Specifications | wip#8, wip#9, wip#10, wip#12 |
 | [hermes#35](https://github.com/SKOHscripts/hermes/issues/35) | Use the code map and site generators from wip | HERMES · Phase 3 - Specifications | wip#17, wip#18 |
 | [hermes#36](https://github.com/SKOHscripts/hermes/issues/36) | Documentation site: suite bar and search across the suite | HERMES · Phase 3 - Specifications | wip#21 |
-| [Kairos#314](https://github.com/SKOHscripts/Kairos/issues/314) | Documentation site for the Kairos specifications | Kairos · 4.8.0 | wip#13, wip#18 |
+| [Kairos#314](https://github.com/SKOHscripts/Kairos/issues/314) | Documentation site for the Kairos specifications | Kairos · 4.8.0 | wip#18 |
 | [Kairos#315](https://github.com/SKOHscripts/Kairos/issues/315) | Kairos site: suite bar and search across the suite | Kairos · 4.8.0 | wip#21 |
 
 ## Wave 5
