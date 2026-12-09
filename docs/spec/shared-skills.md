@@ -1,11 +1,13 @@
-# Shared Claude Code skills
+# Shared Claude Code skills and suite rules
 
-_Role: write each Claude Code skill common to the suite once, in wip, and keep an identical copy of it in HERMES and
-Kairos, checked in their CI. Files covered: `.claude/skills/commit/SKILL.md`, `.claude/skills/spec/SKILL.md`,
-`.claude/skills/spec/template.md`, `tools/sync_skills.py`. Tests: `tools/test_sync_skills.py`._
+_Role: write each Claude Code skill and the rules common to the suite once, in wip, and keep an identical copy of them
+in HERMES and Kairos, checked in their CI. Files covered: `.claude/skills/commit/SKILL.md`,
+`.claude/skills/spec/SKILL.md`, `.claude/skills/spec/template.md`, `.claude/suite.md`, `CLAUDE.md`,
+`tools/sync_claude.py`. Tests: `tools/test_sync_claude.py`._
 
 Status: implemented on 2026-12-09. Tickets: [#10](https://github.com/SKOHscripts/wip/issues/10) (mechanism, `commit`),
-[#14](https://github.com/SKOHscripts/wip/issues/14) (`spec`).
+[#14](https://github.com/SKOHscripts/wip/issues/14) (`spec`), [#12](https://github.com/SKOHscripts/wip/issues/12) (suite
+rules).
 
 ## 1. Business need
 
@@ -16,11 +18,13 @@ in HERMES and in Kairos, about 95 % identical: only the scopes, the checks befor
 differ. The copies have already drifted: the Kairos copy lists the HERMES-style types but not the changelog rules of its
 own `CLAUDE.md`, and wip, which has the same commit rules, has no copy at all. A rule fixed in one copy stays wrong in
 the others. The spec-first workflow is in the same state: `hermes-spec` and `kairos-spec` describe the same steps, and
-since decision 0004 the same format, in two texts and two languages.
+since decision 0004 the same format, in two texts and two languages. So are the three `CLAUDE.md` files: each repeats
+the four steps, traceability, public repositories, planning and licence, and Kairos lacks the planning rules of the
+suite and the owner's question register that the two others have.
 
-Goal: one text per shared skill, written in wip. Each tool holds a copy that its CI compares with wip, so a copy
+Goal: one text per shared skill, and one text of suite rules, written in wip. Each tool holds a copy that its CI compares with wip, so a copy
 cannot drift silently. What differs between the repositories moves out of the skill into each repository's
-`CLAUDE.md`, which the skill reads.
+`CLAUDE.md`, which the skill reads; each `CLAUDE.md` imports the suite rules and keeps only its own.
 
 The copy is the mechanism because it is the only one that works in every kind of session: a cloud session of Claude
 Code neither adds a plugin marketplace declared by the repository nor initialises its submodules
@@ -45,7 +49,7 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   repository's `CLAUDE.md`; when that file lists no scopes, to the scopes already used in `git log`.
 - **R4.** The `commit` skill says, in its own text, that it is maintained in wip and that a copy elsewhere is never
   edited in place.
-- **R5.** When a tool maintainer runs `python3 wip/tools/sync_skills.py --into <root>`, every shared skill of wip is
+- **R5.** When a tool maintainer runs `python3 wip/tools/sync_claude.py --into <root>`, every shared skill of wip is
   copied into `<root>/.claude/skills/<name>/`: same files, same bytes. A file of such a directory that wip does not
   have is deleted. A skill of `<root>` that wip does not share is left untouched. The command prints one line per file
   written or deleted, then a summary line.
@@ -73,27 +77,41 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   domain and the requirement (`sync R3: …`).
 - **R14.** The `spec` skill says that a spec in an older format stays as it is until it must change, and is then
   rewritten whole in the common format, in English, in the same pull request (decision 0004).
+- **R15.** The rules common to the suite are one file, copied and checked like the skills (R5, R6): the copy writes it
+  next to the skills of the tool, and the check reports it when it is missing or differs.
+- **R16.** The suite rules state what the three repositories share: the suite and its shared code, the four steps,
+  traceability, the languages of collaboration, public repositories, commits and pull requests, planning, the owner's
+  question register and the licence.
+- **R17.** The suite rules say that a repository's `CLAUDE.md` wins where it differs, and that they are maintained in
+  wip and never edited in a copy.
+- **R18.** wip's `CLAUDE.md` imports the suite rules on a line of its own and keeps only wip's own rules, without
+  repeating the shared ones.
 
 ### Business rules and data
 
 - **Shared skill**: a directory `.claude/skills/<name>/` of wip that holds a `SKILL.md`. Every skill of wip is shared;
   wip has no local-only skill.
-- **Source**: the `.claude/skills/` of the wip checkout that holds the running `sync_skills.py` (the script's own
+- **Suite rules**: the file `.claude/suite.md` of wip. Each `CLAUDE.md` of the suite imports it with the line
+  `@.claude/suite.md`, which Claude Code replaces by the file's content.
+- **Source**: the `.claude/` of the wip checkout that holds the running `sync_claude.py` (the script's own
   repository), so a tool always copies from its pinned submodule, never from the network.
-- **Copy**: `<root>/.claude/skills/<name>/` in a tool, for each shared `<name>`. Files are compared byte for byte.
+- **Copy**: `<root>/.claude/skills/<name>/` in a tool, for each shared `<name>`, and `<root>/.claude/suite.md`. Files
+  are compared byte for byte. Nothing else of `<root>/.claude/` is touched (settings, local skills).
 - `--into` defaults to the current directory.
-- Summary line: `skills: <n> shared skill(s), <k> file(s) written, <d> deleted` (copy) or
-  `skills check: <n> shared skill(s), <k> difference(s)` (check).
+- Summary line: `claude: <n> shared skill(s) and the suite rules, <k> file(s) written, <d> deleted` (copy) or
+  `claude check: <n> shared skill(s) and the suite rules, <k> difference(s)` (check).
 
 ### Errors and edge cases
 
-- `<root>` missing or not a directory: exit 2, message `sync_skills: <root> is not a directory`, nothing written.
+- `<root>` missing or not a directory: exit 2, message `sync_claude: <root> is not a directory`, nothing written.
 - `<root>/.claude/skills/` missing: created by the copy; reported as missing files by the check.
 - A tool keeps a local skill with the name of a shared one (today: `commit` in HERMES and Kairos): the copy replaces
   it; the check reports its differences until then.
 - `--into` pointing at wip itself: source and copy are the same files; the check finds no difference and the copy
   writes nothing.
 - A skill removed from wip: its old copy stays in the tools and the check does not see it (Out of scope).
+- A tool whose `CLAUDE.md` does not import the suite rules yet: the copy is present but not loaded; adding the import
+  line is part of each tool's adoption (Impacts on the tools).
 
 ### Non-functional requirements
 
@@ -103,33 +121,38 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 
 ### Success criteria
 
-- R1: a copy made by `sync_skills.py` is identical to the source
-  (`tools/test_sync_skills.py::SyncSkillsTest::test_copy_is_identical`); the HERMES and Kairos CI run the check
+- R1: a copy made by `sync_claude.py` is identical to the source
+  (`tools/test_sync_claude.py::SyncClaudeTest::test_copy_is_identical`); the HERMES and Kairos CI run the check
   (Impacts on the tools).
 - R2: the skill holds each common rule
-  (`tools/test_sync_skills.py::CommitSkillTest::test_states_common_rules`).
+  (`tools/test_sync_claude.py::CommitSkillTest::test_states_common_rules`).
 - R3: the skill names neither HERMES nor Kairos and points to `CLAUDE.md`
-  (`tools/test_sync_skills.py::CommitSkillTest::test_names_no_tool`).
+  (`tools/test_sync_claude.py::CommitSkillTest::test_names_no_tool`).
 - R4: the skill says where it is maintained
-  (`tools/test_sync_skills.py::CommitSkillTest::test_says_where_it_is_maintained`).
+  (`tools/test_sync_claude.py::CommitSkillTest::test_says_where_it_is_maintained`).
 - R5: copy into an empty root, over a stale copy with an extra file, next to a local skill
-  (`tools/test_sync_skills.py::SyncSkillsTest::test_copy_is_identical`,
-  `tools/test_sync_skills.py::SyncSkillsTest::test_copy_deletes_extra_files`,
-  `tools/test_sync_skills.py::SyncSkillsTest::test_copy_keeps_local_skills`,
-  `tools/test_sync_skills.py::SyncSkillsTest::test_second_copy_writes_nothing`).
+  (`tools/test_sync_claude.py::SyncClaudeTest::test_copy_is_identical`,
+  `tools/test_sync_claude.py::SyncClaudeTest::test_copy_deletes_extra_files`,
+  `tools/test_sync_claude.py::SyncClaudeTest::test_copy_keeps_local_skills`,
+  `tools/test_sync_claude.py::SyncClaudeTest::test_second_copy_writes_nothing`).
 - R6: check on an identical, a modified, a missing and an extra file
-  (`tools/test_sync_skills.py::SyncSkillsTest::test_check_passes_on_identical_copy`,
-  `tools/test_sync_skills.py::SyncSkillsTest::test_check_reports_each_difference`).
-- R7: missing root (`tools/test_sync_skills.py::SyncSkillsTest::test_missing_root_exits_2`).
+  (`tools/test_sync_claude.py::SyncClaudeTest::test_check_passes_on_identical_copy`,
+  `tools/test_sync_claude.py::SyncClaudeTest::test_check_reports_each_difference`).
+- R7: missing root (`tools/test_sync_claude.py::SyncClaudeTest::test_missing_root_exits_2`).
 - R8: the source is wip's own `.claude/skills/`
-  (`tools/test_sync_skills.py::SyncSkillsTest::test_source_is_own_checkout`).
-- R9: the steps appear in order (`tools/test_sync_skills.py::SpecSkillTest::test_states_steps_in_order`), and the
-  skill is shared (`tools/test_sync_skills.py::SpecSkillTest::test_says_where_it_is_maintained`).
+  (`tools/test_sync_claude.py::SyncClaudeTest::test_source_is_own_checkout`).
+- R9: the steps appear in order (`tools/test_sync_claude.py::SpecSkillTest::test_states_steps_in_order`), and the
+  skill is shared (`tools/test_sync_claude.py::SpecSkillTest::test_says_where_it_is_maintained`).
 - R10: the template holds both parts and their sections in order
-  (`tools/test_sync_skills.py::SpecSkillTest::test_template_sections_in_order`).
-- R11: no tool named, `CLAUDE.md` wins (`tools/test_sync_skills.py::SpecSkillTest::test_names_no_tool`).
+  (`tools/test_sync_claude.py::SpecSkillTest::test_template_sections_in_order`).
+- R11: no tool named, `CLAUDE.md` wins (`tools/test_sync_claude.py::SpecSkillTest::test_names_no_tool`).
 - R12, R13, R14: the approval, test-citation and older-format rules are stated
-  (`tools/test_sync_skills.py::SpecSkillTest::test_states_suite_rules`).
+  (`tools/test_sync_claude.py::SpecSkillTest::test_states_suite_rules`).
+- R15: the suite rules are copied, and a missing or edited copy is reported
+  (`tools/test_sync_claude.py::SyncClaudeTest::test_suite_rules_are_copied_and_checked`).
+- R16: each shared rule is stated (`tools/test_sync_claude.py::SuiteRulesTest::test_states_shared_rules`).
+- R17: the local rule wins, the file is maintained in wip (`tools/test_sync_claude.py::SuiteRulesTest::test_local_rules_win`).
+- R18: wip imports the rules and does not repeat them (`tools/test_sync_claude.py::SuiteRulesTest::test_wip_imports_the_rules`).
 
 ### Out of scope / deferred
 
@@ -153,8 +176,11 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - `.claude/skills/spec/SKILL.md` and `.claude/skills/spec/template.md`: the shared spec workflow and template. They
   merge `hermes-spec` (its steps, self-review and bijectivity checklist, and the template of HERMES
   `docs/spec/README.md`) and `kairos-spec` (its site step), with the owner's choices of 2026-12-09 (Decisions).
-- `tools/sync_skills.py`: `shared_skills(source)` lists the shared skills; `plan(source, root)` compares each file
-  of each shared skill with its copy and returns each file that is missing, differs or is extra; `apply()` writes the
+- `.claude/suite.md`: the suite rules, taken from the parts of the three `CLAUDE.md` files that said the same thing,
+  with the owner's choices of 2026-12-09 (Decisions). wip's `CLAUDE.md` imports it and keeps its own rules: its
+  content, the push to `main`, its commit scopes, its epics and Gantt, its checks.
+- `tools/sync_claude.py`: `shared_skills(source)` lists the shared skills; `shared_files(source)` lists every shared
+  file, suite rules included; `plan(source, root)` compares each shared file with its copy and returns each file that is missing, differs or is extra; `apply()` writes the
   missing and differing files and deletes the extra ones with the directories they leave empty; `main()` applies the
   plan (copy) or prints it (check).
 
@@ -164,29 +190,33 @@ Command line, run from a tool's root once its `wip` submodule is checked out:
 
 | Command | Effect | Exit code |
 |---|---|---|
-| `python3 wip/tools/sync_skills.py --into .` | Copy the shared skills | 0, or 2 on a bad root |
-| `python3 wip/tools/sync_skills.py --check --into .` | Report differences | 0, 1 on a difference, 2 on a bad root |
+| `python3 wip/tools/sync_claude.py --into .` | Copy the shared skills and the suite rules | 0, or 2 on a bad root |
+| `python3 wip/tools/sync_claude.py --check --into .` | Report differences | 0, 1 on a difference, 2 on a bad root |
 
 Each repository's `CLAUDE.md` carries what the skills leave to it: the commit scopes, any extra type or changelog
 rule, the checks before pushing, how to locate code, the test paths and how a test cites its requirement, where user
-documentation goes, and any older spec format.
+documentation goes, any older spec format, and the repository's exceptions to the suite rules.
 
 ### Traceability
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1 | `tools/sync_skills.py` | `tools/test_sync_skills.py::SyncSkillsTest::test_copy_is_identical` |
-| R2 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_skills.py::CommitSkillTest::test_states_common_rules` |
-| R3 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_skills.py::CommitSkillTest::test_names_no_tool` |
-| R4 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_skills.py::CommitSkillTest::test_says_where_it_is_maintained` |
-| R5 | `tools/sync_skills.py::plan`, `tools/sync_skills.py::apply`, `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest` |
-| R6 | `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest::test_check_reports_each_difference` |
-| R7 | `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest::test_missing_root_exits_2` |
-| R8 | `tools/sync_skills.py::shared_skills` | `tools/test_sync_skills.py::SyncSkillsTest::test_source_is_own_checkout` |
-| R9 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_skills.py::SpecSkillTest::test_states_steps_in_order`, `tools/test_sync_skills.py::SpecSkillTest::test_says_where_it_is_maintained` |
-| R10 | `.claude/skills/spec/template.md` | `tools/test_sync_skills.py::SpecSkillTest::test_template_sections_in_order` |
-| R11 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_skills.py::SpecSkillTest::test_names_no_tool` |
-| R12, R13, R14 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_skills.py::SpecSkillTest::test_states_suite_rules` |
+| R1 | `tools/sync_claude.py` | `tools/test_sync_claude.py::SyncClaudeTest::test_copy_is_identical` |
+| R2 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_claude.py::CommitSkillTest::test_states_common_rules` |
+| R3 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_claude.py::CommitSkillTest::test_names_no_tool` |
+| R4 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_claude.py::CommitSkillTest::test_says_where_it_is_maintained` |
+| R5 | `tools/sync_claude.py::plan`, `tools/sync_claude.py::apply`, `tools/sync_claude.py::main` | `tools/test_sync_claude.py::SyncClaudeTest` |
+| R6 | `tools/sync_claude.py::main` | `tools/test_sync_claude.py::SyncClaudeTest::test_check_reports_each_difference` |
+| R7 | `tools/sync_claude.py::main` | `tools/test_sync_claude.py::SyncClaudeTest::test_missing_root_exits_2` |
+| R8 | `tools/sync_claude.py::shared_skills` | `tools/test_sync_claude.py::SyncClaudeTest::test_source_is_own_checkout` |
+| R9 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_claude.py::SpecSkillTest::test_states_steps_in_order`, `tools/test_sync_claude.py::SpecSkillTest::test_says_where_it_is_maintained` |
+| R10 | `.claude/skills/spec/template.md` | `tools/test_sync_claude.py::SpecSkillTest::test_template_sections_in_order` |
+| R11 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_claude.py::SpecSkillTest::test_names_no_tool` |
+| R12, R13, R14 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_claude.py::SpecSkillTest::test_states_suite_rules` |
+| R15 | `tools/sync_claude.py::shared_files`, `tools/sync_claude.py::plan` | `tools/test_sync_claude.py::SyncClaudeTest::test_suite_rules_are_copied_and_checked` |
+| R16 | `.claude/suite.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_states_shared_rules` |
+| R17 | `.claude/suite.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_local_rules_win` |
+| R18 | `CLAUDE.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_wip_imports_the_rules` |
 
 ### Decisions and pitfalls
 
@@ -211,16 +241,30 @@ documentation goes, and any older spec format.
   have no requirement IDs to cite; their tests start citing when the spec is rewritten.
 - **"<the tool>" in the requirement pattern** (2026-12-09): the template names no tool, like the skill (R11).
 
+- **The suite rules are a file each `CLAUDE.md` imports, not a skill** (2026-12-09, owner's choice): a skill loads only
+  when it matches a task, and these rules must always be in context. Rejected: importing `wip/.claude/suite.md`
+  straight from the submodule, which cloud sessions leave empty.
+- **One tool for every shared Claude Code file, renamed `sync_claude.py`** (2026-12-09, owner's choice), while wip was
+  its only user. Rejected: a second tool for one file.
+- **A repository's `CLAUDE.md` wins over the suite rules** (2026-12-09, owner's choice): wip pushes to `main` where the
+  suite rules ask for pull requests.
+- **Pull-request details stay in each repository** (2026-12-09, owner's choice): description sections, drafts and
+  templates differ until the common templates ([#9](https://github.com/SKOHscripts/wip/issues/9)); the suite rules
+  keep only "every change through a pull request, in English".
+
 ### Open questions
 
 - None.
 
 ### Impacts on the tools
 
-Reported in the issues of the tools, which adopt the skill:
+Reported in the issues of the tools, which adopt the skills and the suite rules. In both: copy `.claude/suite.md`,
+import it at the top of `CLAUDE.md` with `@.claude/suite.md`, and remove from `CLAUDE.md` what the suite rules already
+say, keeping the tool's own rules and its exceptions. Kairos keeps its own rules in French.
+
 
 - **HERMES** (SKOHscripts/hermes#34): add the `wip` submodule, replace `.claude/skills/commit/` by the copy, list the
-  commit scopes and the checks before pushing in `CLAUDE.md`, run `sync_skills.py --check` in CI
+  commit scopes and the checks before pushing in `CLAUDE.md`, run `sync_claude.py --check` in CI
   (`docs/spec/continuous-integration.md`). For `spec`: replace `hermes-spec` by the copy, point the "Template" section of `docs/spec/README.md` to
   `.claude/skills/spec/template.md`, and list in `CLAUDE.md` the code map command, the test paths and the test
   citation forms (`/** sync R3: … */` in Kotlin, `"""code-map R3: …"""` in Python).

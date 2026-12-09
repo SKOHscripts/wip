@@ -1,4 +1,4 @@
-"""Tests of tools/sync_skills.py and of the shared commit skill (docs/spec/shared-skills.md)."""
+"""Tests of tools/sync_claude.py and of the shared Claude Code files (docs/spec/shared-skills.md)."""
 import contextlib
 import io
 import re
@@ -6,32 +6,36 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import sync_skills
+import sync_claude
 
 WIP = Path(__file__).resolve().parent.parent
 COMMIT = WIP / ".claude" / "skills" / "commit" / "SKILL.md"
 SPEC = WIP / ".claude" / "skills" / "spec"
+SUITE = WIP / ".claude" / "suite.md"
 
 
 def run(argv: list[str], source: Path) -> tuple[int, str]:
     """Run main() and return its exit code and its standard output."""
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-        code = sync_skills.main(argv, source=source)
+        code = sync_claude.main(argv, source=source)
     return code, out.getvalue()
 
 
-class SyncSkillsTest(unittest.TestCase):
+class SyncClaudeTest(unittest.TestCase):
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         base = Path(tmp.name)
-        self.source = base / "wip" / ".claude" / "skills"
-        (self.source / "commit" / "references").mkdir(parents=True)
-        (self.source / "commit" / "SKILL.md").write_text("---\nname: commit\n---\nShared.\n", encoding="utf-8")
-        (self.source / "commit" / "references" / "types.md").write_text("feat, fix\n", encoding="utf-8")
-        (self.source / "notes").mkdir()  # no SKILL.md: not a skill
+        self.source = base / "wip" / ".claude"
+        self.skills = self.source / "skills"
+        (self.skills / "commit" / "references").mkdir(parents=True)
+        (self.skills / "commit" / "SKILL.md").write_text("---\nname: commit\n---\nShared.\n", encoding="utf-8")
+        (self.skills / "commit" / "references" / "types.md").write_text("feat, fix\n", encoding="utf-8")
+        (self.skills / "notes").mkdir()  # no SKILL.md: not a skill
+        (self.source / "suite.md").write_text("# Rules of the suite\n", encoding="utf-8")
+        (self.source / "settings.json").write_text("{}\n", encoding="utf-8")  # not shared
         self.root = base / "tool"
         self.root.mkdir()
 
@@ -42,14 +46,16 @@ class SyncSkillsTest(unittest.TestCase):
         return run(["--check", "--into", str(self.root)], self.source)
 
     def test_copy_is_identical(self):
-        """shared-skills R1, R5: the copy holds the same files with the same bytes, and only the shared skills."""
+        """shared-skills R1, R5: the copy holds the same files with the same bytes, and only the shared ones."""
         code, out = self.copy()
         self.assertEqual(code, 0)
-        copy = self.root / ".claude" / "skills"
-        self.assertEqual(sorted(p.name for p in copy.iterdir()), ["commit"])
+        copy = self.root / ".claude"
+        self.assertEqual(sorted(p.name for p in copy.iterdir()), ["skills", "suite.md"])
+        self.assertEqual(sorted(p.name for p in (copy / "skills").iterdir()), ["commit"])
         for name in ("SKILL.md", "references/types.md"):
-            self.assertEqual((copy / "commit" / name).read_bytes(), (self.source / "commit" / name).read_bytes())
-        self.assertIn("skills: 1 shared skill(s), 2 file(s) written, 0 deleted", out)
+            self.assertEqual((copy / "skills" / "commit" / name).read_bytes(),
+                             (self.skills / "commit" / name).read_bytes())
+        self.assertIn("claude: 1 shared skill(s) and the suite rules, 3 file(s) written, 0 deleted", out)
 
     def test_copy_deletes_extra_files(self):
         """shared-skills R5: over a stale copy, a changed file is rewritten and a file wip lacks is deleted."""
@@ -65,12 +71,15 @@ class SyncSkillsTest(unittest.TestCase):
         self.assertEqual(self.check()[0], 0)
 
     def test_copy_keeps_local_skills(self):
-        """shared-skills R5: a skill of the tool that wip does not share is left untouched."""
+        """shared-skills R5: a skill or a file of the tool that wip does not share is left untouched."""
         local = self.root / ".claude" / "skills" / "tool-spec" / "SKILL.md"
         local.parent.mkdir(parents=True)
         local.write_text("Local skill.\n", encoding="utf-8")
+        settings = self.root / ".claude" / "settings.json"
+        settings.write_text('{"local": true}\n', encoding="utf-8")
         self.copy()
         self.assertEqual(local.read_text(encoding="utf-8"), "Local skill.\n")
+        self.assertEqual(settings.read_text(encoding="utf-8"), '{"local": true}\n')
         self.assertEqual(self.check()[0], 0)
 
     def test_second_copy_writes_nothing(self):
@@ -78,12 +87,13 @@ class SyncSkillsTest(unittest.TestCase):
         self.copy()
         code, out = self.copy()
         self.assertEqual(code, 0)
-        self.assertEqual(out.strip(), "skills: 1 shared skill(s), 0 file(s) written, 0 deleted")
+        self.assertEqual(out.strip(), "claude: 1 shared skill(s) and the suite rules, 0 file(s) written, 0 deleted")
 
     def test_check_passes_on_identical_copy(self):
         """shared-skills R6: no difference, exit 0 with the summary line."""
         self.copy()
-        self.assertEqual(self.check(), (0, "skills check: 1 shared skill(s), 0 difference(s)\n"))
+        self.assertEqual(self.check(),
+                         (0, "claude check: 1 shared skill(s) and the suite rules, 0 difference(s)\n"))
 
     def test_check_reports_each_difference(self):
         """shared-skills R6: a modified, a missing and an extra file are each listed, nothing is written, exit 1."""
@@ -98,9 +108,20 @@ class SyncSkillsTest(unittest.TestCase):
             "differs .claude/skills/commit/SKILL.md",
             "extra .claude/skills/commit/extra.md",
             "missing .claude/skills/commit/references/types.md",
-            "skills check: 1 shared skill(s), 3 difference(s)",
+            "claude check: 1 shared skill(s) and the suite rules, 3 difference(s)",
         ])
         self.assertEqual((copy / "SKILL.md").read_text(encoding="utf-8"), "Edited in place.\n")
+
+    def test_suite_rules_are_copied_and_checked(self):
+        """shared-skills R15: the suite rules are copied next to the skills; a missing or edited copy is reported."""
+        self.assertEqual(self.check()[1].splitlines()[-2], "missing .claude/suite.md")
+        self.copy()
+        rules = self.root / ".claude" / "suite.md"
+        self.assertEqual(rules.read_text(encoding="utf-8"), "# Rules of the suite\n")
+        rules.write_text("# Edited in place\n", encoding="utf-8")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("differs .claude/suite.md", out)
 
     def test_missing_root_exits_2(self):
         """shared-skills R7: a root that is not a directory stops the command before anything is written."""
@@ -110,11 +131,12 @@ class SyncSkillsTest(unittest.TestCase):
         self.assertFalse(missing.exists())
 
     def test_source_is_own_checkout(self):
-        """shared-skills R8: the source is the .claude/skills/ of the wip checkout holding the script, so checking wip
-        against itself finds nothing."""
-        self.assertEqual(sync_skills.SOURCE, WIP / ".claude" / "skills")
-        self.assertIn("commit", sync_skills.shared_skills(sync_skills.SOURCE))
-        self.assertEqual(run(["--check", "--into", str(WIP)], sync_skills.SOURCE)[0], 0)
+        """shared-skills R8: the source is the .claude/ of the wip checkout holding the script, so checking wip against
+        itself finds nothing."""
+        self.assertEqual(sync_claude.SOURCE, WIP / ".claude")
+        self.assertIn("commit", sync_claude.shared_skills(sync_claude.SOURCE))
+        self.assertIn(Path("suite.md"), sync_claude.shared_files(sync_claude.SOURCE))
+        self.assertEqual(run(["--check", "--into", str(WIP)], sync_claude.SOURCE)[0], 0)
 
 
 class CommitSkillTest(unittest.TestCase):
@@ -198,6 +220,42 @@ class SpecSkillTest(unittest.TestCase):
         self.assertIn("A new spec cannot.", flat)
         self.assertIn("starts its doc comment with the spec's domain and the requirement (`sync R3: …`)", flat)
         self.assertIn("it is **rewritten whole** in this format, in English, in the same pull request", flat)
+
+
+class SuiteRulesTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = SUITE.read_text(encoding="utf-8")
+        cls.flat = " ".join(cls.text.split())
+
+    def test_states_shared_rules(self):
+        """shared-skills R16: the suite rules hold each rule the three repositories share."""
+        for heading in ("## The suite", "## The four steps", "## Traceability", "## Language",
+                        "## Public repositories", "## Commits and pull requests", "## Planning",
+                        "## Questions to the owner", "## Licence"):
+            with self.subTest(heading=heading):
+                self.assertIn(heading, self.text)
+        for rule in ("Specify first.", "exhaustive and bijective", "Never re-decide", "Never commit customer",
+                     "Every change reaches `main` through a pull request", "Every action is an issue",
+                     "https://github.com/SKOHscripts/dotfiles/issues/76", "Affero General Public License"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, self.flat)
+
+    def test_local_rules_win(self):
+        """shared-skills R17: the suite rules say that a repository's CLAUDE.md wins, and where they are maintained."""
+        self.assertIn("When the repository's `CLAUDE.md` says otherwise, it wins.", self.flat)
+        self.assertIn("maintained in SKOHscripts/wip", self.flat)
+        self.assertIn("Never edit a copy in place", self.flat)
+
+    def test_wip_imports_the_rules(self):
+        """shared-skills R18: wip's CLAUDE.md imports the suite rules on a line of its own and does not repeat them."""
+        claude = (WIP / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("\n@.claude/suite.md\n", claude)
+        for repeated in ("dotfiles/issues/76", "Never commit customer", "Every action is an issue"):
+            with self.subTest(repeated=repeated):
+                self.assertNotIn(repeated, claude)
+
 
 if __name__ == "__main__":
     unittest.main()
