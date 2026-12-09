@@ -116,17 +116,6 @@
     },
     {
       "repo": "wip",
-      "number": 14,
-      "title": "Shared specification workflow skill",
-      "labels": [
-        "documentation",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 15,
       "title": "Project dates for the Gantt view",
       "labels": [

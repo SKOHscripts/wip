@@ -39,7 +39,6 @@ gantt
     wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№14 Shared specification workflow skill :wip_14, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№32 Decision - users read the sites, the READMEs point to them :crit, wip_32, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 2 shared tooling
     wip№17 Code map generator - one version in wip :wip_17, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -125,7 +124,6 @@ gantt
 | [wip#9](https://github.com/SKOHscripts/wip/issues/9) | Common issue and PR templates, with a drift check | wip · step 1 foundations | — |
 | [wip#11](https://github.com/SKOHscripts/wip/issues/11) | One Monte Carlo skill for HERMES and Kairos | wip · step 1 foundations | — |
 | [wip#12](https://github.com/SKOHscripts/wip/issues/12) | One base for the three CLAUDE.md files | wip · step 1 foundations | — |
-| [wip#14](https://github.com/SKOHscripts/wip/issues/14) | Shared specification workflow skill | wip · step 1 foundations | — |
 | [wip#17](https://github.com/SKOHscripts/wip/issues/17) | Code map generator: one version in wip | wip · step 2 shared tooling | — |
 | [wip#18](https://github.com/SKOHscripts/wip/issues/18) | Documentation-site generator in wip | wip · step 2 shared tooling | — |
 | [wip#21](https://github.com/SKOHscripts/wip/issues/21) | Suite bar and search across the three sites | wip · step 3 portal | — |
