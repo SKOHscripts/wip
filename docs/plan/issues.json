@@ -94,17 +94,6 @@
     },
     {
       "repo": "wip",
-      "number": 10,
-      "title": "Shared Claude Code skills: a plugin marketplace in wip",
-      "labels": [
-        "infrastructure",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 11,
       "title": "One Monte Carlo skill for HERMES and Kairos",
       "labels": [
@@ -112,9 +101,7 @@
         "suite: 1 foundations"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#10"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -125,9 +112,7 @@
         "suite: 1 foundations"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#10"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -138,9 +123,7 @@
         "suite: 1 foundations"
       ],
       "milestone": null,
-      "blocked_by": [
-        "wip#10"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -578,7 +561,6 @@
       "blocked_by": [
         "wip#8",
         "wip#9",
-        "wip#10",
         "wip#12"
       ]
     },
@@ -722,7 +704,6 @@
       "blocked_by": [
         "wip#8",
         "wip#9",
-        "wip#10",
         "wip#12"
       ]
     },
@@ -851,7 +832,7 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 6,
+        "done": 7,
         "total": 15
       },
       {
