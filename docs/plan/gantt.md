@@ -9,12 +9,12 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 
 | Part | Progress | Closed issues |
 |---|---|---|
-| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | █████░░░░░ 53 % | 8 / 15 |
+| [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | ██████░░░░ 60 % | 9 / 15 |
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ░░░░░░░░░░ 0 % | 0 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ███░░░░░░░ 33 % | 2 / 6 |
 | [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ░░░░░░░░░░ 0 % | 0 / 3 |
 | [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ░░░░░░░░░░ 0 % | 0 / 7 |
-| [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | █░░░░░░░░░ 14 % | 1 / 7 |
+| [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | ████░░░░░░ 42 % | 3 / 7 |
 | [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ░░░░░░░░░░ 0 % | 0 / 16 |
 | [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 3 - Specifications](https://github.com/SKOHscripts/hermes/milestone/4) | ███░░░░░░░ 33 % | 2 / 6 |
@@ -38,7 +38,6 @@ gantt
     wip№8 Common labels - keep the three repositories in step with wip :wip_8, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№9 Common issue and PR templates, with a drift check :wip_9, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№11 One Monte Carlo skill for HERMES and Kairos :wip_11, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    wip№12 One base for the three CLAUDE.md files :wip_12, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     wip№32 Decision - users read the sites, the READMEs point to them :crit, wip_32, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 2 shared tooling
     wip№17 Code map generator - one version in wip :wip_17, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -48,11 +47,10 @@ gantt
     section wip · step 4 theme
     wip№1 Suite theme - a visual identity for [wip], shared by the por… :wip_1, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 5 shared code
-    wip№23 Decision - build setup of the shared Kotlin modules :crit, wip_23, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    wip№24 Public holidays and working days - shared module :wip_24, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    wip№23 Decision - build setup of the shared Kotlin modules :crit, wip_23, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    wip№24 Public holidays and working days - shared module :wip_24, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     wip№25 Exchange contract module - packs and reports :wip_25, 2000-01-01 00:00:09, 2000-01-01 00:00:10
     section HERMES · Phase 0 - Framing
-    hermes№4 Decision - technical stack and module layout :crit, hermes_4, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№5 Domain glossary - a provider-neutral model :crit, hermes_5, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№6 Provider capabilities - what the core may assume from a trac… :crit, hermes_6, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№7 Decision - instance configuration stays outside the reposito… :crit, hermes_7, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -123,12 +121,11 @@ gantt
 | [wip#8](https://github.com/SKOHscripts/wip/issues/8) | Common labels: keep the three repositories in step with wip | wip · step 1 foundations | — |
 | [wip#9](https://github.com/SKOHscripts/wip/issues/9) | Common issue and PR templates, with a drift check | wip · step 1 foundations | — |
 | [wip#11](https://github.com/SKOHscripts/wip/issues/11) | One Monte Carlo skill for HERMES and Kairos | wip · step 1 foundations | — |
-| [wip#12](https://github.com/SKOHscripts/wip/issues/12) | One base for the three CLAUDE.md files | wip · step 1 foundations | — |
 | [wip#17](https://github.com/SKOHscripts/wip/issues/17) | Code map generator: one version in wip | wip · step 2 shared tooling | — |
 | [wip#18](https://github.com/SKOHscripts/wip/issues/18) | Documentation-site generator in wip | wip · step 2 shared tooling | — |
 | [wip#21](https://github.com/SKOHscripts/wip/issues/21) | Suite bar and search across the three sites | wip · step 3 portal | — |
+| [wip#23](https://github.com/SKOHscripts/wip/issues/23) | Decision: build setup of the shared Kotlin modules | wip · step 5 shared code | — |
 | [wip#32](https://github.com/SKOHscripts/wip/issues/32) | Decision: users read the sites; the READMEs point to them | wip · step 1 foundations | — |
-| [hermes#4](https://github.com/SKOHscripts/hermes/issues/4) | Decision: technical stack and module layout | HERMES · Phase 0 - Framing | — |
 | [hermes#5](https://github.com/SKOHscripts/hermes/issues/5) | Domain glossary: a provider-neutral model | HERMES · Phase 0 - Framing | — |
 | [hermes#6](https://github.com/SKOHscripts/hermes/issues/6) | Provider capabilities: what the core may assume from a tracker | HERMES · Phase 0 - Framing | — |
 | [hermes#7](https://github.com/SKOHscripts/hermes/issues/7) | Decision: instance configuration stays outside the repository | HERMES · Phase 0 - Framing | — |
@@ -143,7 +140,7 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [wip#23](https://github.com/SKOHscripts/wip/issues/23) | Decision: build setup of the shared Kotlin modules | wip · step 5 shared code | hermes#4 |
+| [wip#24](https://github.com/SKOHscripts/wip/issues/24) | Public holidays and working days: shared module | wip · step 5 shared code | wip#23 |
 | [hermes#9](https://github.com/SKOHscripts/hermes/issues/9) | Inventory: data safety guards (GRD) | HERMES · Phase 1 - Inventory | — |
 | [hermes#10](https://github.com/SKOHscripts/hermes/issues/10) | Inventory: connectors, cache, sync orchestration and history (PRV) | HERMES · Phase 1 - Inventory | — |
 | [hermes#11](https://github.com/SKOHscripts/hermes/issues/11) | Inventory: request ↔ work item links (LNK) | HERMES · Phase 1 - Inventory | — |
@@ -160,14 +157,13 @@ gantt
 | [hermes#22](https://github.com/SKOHscripts/hermes/issues/22) | Inventory: exports and read-only sharing (EXP) | HERMES · Phase 1 - Inventory | — |
 | [hermes#23](https://github.com/SKOHscripts/hermes/issues/23) | Inventory: settings, secrets, roles and home page (CFG) | HERMES · Phase 1 - Inventory | — |
 | [hermes#24](https://github.com/SKOHscripts/hermes/issues/24) | Inventory: desktop application and running modes (DSK) | HERMES · Phase 1 - Inventory | — |
-| [Kairos#312](https://github.com/SKOHscripts/Kairos/issues/312) | Adopt the suite foundations: labels, templates, skills, conventions | Kairos · 4.7.0 | wip#8, wip#9, wip#12 |
+| [Kairos#312](https://github.com/SKOHscripts/Kairos/issues/312) | Adopt the suite foundations: labels, templates, skills, conventions | Kairos · 4.7.0 | wip#8, wip#9 |
 | [Kairos#313](https://github.com/SKOHscripts/Kairos/issues/313) | Use the code map generator from wip | Kairos · 4.7.0 | wip#17 |
 
 ## Wave 3
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [wip#24](https://github.com/SKOHscripts/wip/issues/24) | Public holidays and working days: shared module | wip · step 5 shared code | wip#23 |
 | [hermes#25](https://github.com/SKOHscripts/hermes/issues/25) | Parity oracle: export golden fixtures from the reference implementation | HERMES · Phase 2 - Parity oracle | — |
 | [Kairos#314](https://github.com/SKOHscripts/Kairos/issues/314) | Documentation site for the Kairos specifications | Kairos · 4.8.0 | wip#18 |
 | [Kairos#315](https://github.com/SKOHscripts/Kairos/issues/315) | Kairos site: suite bar and search across the suite | Kairos · 4.8.0 | wip#21 |
@@ -177,7 +173,7 @@ gantt
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#26](https://github.com/SKOHscripts/hermes/issues/26) | Traceability check: inventory ↔ spec ↔ test in CI | HERMES · Phase 3 - Specifications | — |
-| [hermes#34](https://github.com/SKOHscripts/hermes/issues/34) | Adopt the suite foundations: labels, templates, skills, conventions | HERMES · Phase 3 - Specifications | wip#8, wip#9, wip#12 |
+| [hermes#34](https://github.com/SKOHscripts/hermes/issues/34) | Adopt the suite foundations: labels, templates, skills, conventions | HERMES · Phase 3 - Specifications | wip#8, wip#9 |
 | [hermes#35](https://github.com/SKOHscripts/hermes/issues/35) | Use the code map and site generators from wip | HERMES · Phase 3 - Specifications | wip#17, wip#18 |
 | [hermes#36](https://github.com/SKOHscripts/hermes/issues/36) | Documentation site: suite bar and search across the suite | HERMES · Phase 3 - Specifications | wip#21 |
 | [Kairos#317](https://github.com/SKOHscripts/Kairos/issues/317) | Use the shared public-holiday module | Kairos · 4.9.0 | wip#24 |

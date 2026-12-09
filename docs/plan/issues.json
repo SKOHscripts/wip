@@ -105,17 +105,6 @@
     },
     {
       "repo": "wip",
-      "number": 12,
-      "title": "One base for the three CLAUDE.md files",
-      "labels": [
-        "documentation",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 15,
       "title": "Project dates for the Gantt view",
       "labels": [
@@ -183,9 +172,7 @@
         "suite: 5 shared code"
       ],
       "milestone": null,
-      "blocked_by": [
-        "hermes#4"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -247,16 +234,6 @@
         "epic"
       ],
       "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 4,
-      "title": "Decision: technical stack and module layout",
-      "labels": [
-        "decision"
-      ],
-      "milestone": "Phase 0 - Framing",
       "blocked_by": []
     },
     {
@@ -549,8 +526,7 @@
       "milestone": "Phase 3 - Specifications",
       "blocked_by": [
         "wip#8",
-        "wip#9",
-        "wip#12"
+        "wip#9"
       ]
     },
     {
@@ -692,8 +668,7 @@
       "milestone": "4.7.0",
       "blocked_by": [
         "wip#8",
-        "wip#9",
-        "wip#12"
+        "wip#9"
       ]
     },
     {
@@ -821,7 +796,7 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 8,
+        "done": 9,
         "total": 15
       },
       {
@@ -858,7 +833,7 @@
         "repo": "hermes",
         "number": 1,
         "title": "Phase 0 - Framing",
-        "done": 1,
+        "done": 3,
         "total": 7
       },
       {
