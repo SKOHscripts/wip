@@ -25,7 +25,9 @@ holds decisions, the plan, the common labels and the portal.
 ## Language
 
 Everything is in English: code, comments, documentation, issues, pull requests, commits. The portal's content is in
-English and French. Each tool keeps its own languages (Kairos documentation is in French).
+English and French. Each tool keeps its own languages for its interface and its site. Specs are in English in the three
+repositories; the older French specs of Kairos stay as they are until they change
+([decision 0004](docs/decisions/0004-one-specification-format.md)).
 
 ## Public repository
 
@@ -34,9 +36,10 @@ tokens or real exports. Examples use invented names.
 
 ## Workflow
 
-1. **Specify first.** Each shared piece gets a spec in `docs/spec/` before its code, approved by the owner. The format
-   is open ([#13](https://github.com/SKOHscripts/wip/issues/13)); until it is decided, follow the HERMES template
-   (`docs/spec/README.md` in SKOHscripts/hermes).
+1. **Specify first.** Each shared piece gets a spec in `docs/spec/` before its code, approved by the owner. The suite
+   has one spec format ([decision 0004](docs/decisions/0004-one-specification-format.md)): the HERMES template
+   (`docs/spec/README.md` in SKOHscripts/hermes), until the shared spec skill
+   ([#14](https://github.com/SKOHscripts/wip/issues/14)) brings it here.
 2. **Users read the site.** What helps a user (what the suite is, its story, progress, roadmap, plan, decisions)
    goes on the portal first, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
    [spec](docs/spec/portal.md)); the README keeps only headings, one sentence and a link per user section. The same
