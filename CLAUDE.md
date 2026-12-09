@@ -89,8 +89,8 @@ The owner keeps a private register of open questions about the three repositorie
 
 - Each tool stays usable alone: shared code is a build dependency, never a service needed at run time, and neither
   tool reads the other's data or internals.
-- How the tools pin what they take from here is being decided
-  ([#16](https://github.com/SKOHscripts/wip/issues/16)).
+- Each tool pins what it takes from here with one submodule at `wip/`; only the `.github/` templates and the shared
+  `.claude/skills/` are copied, and checked against it ([decision 0003](docs/decisions/0003-one-pin-per-tool.md)).
 - Licence: GNU Affero General Public License v3.0 or later, like both tools.
 
 ## Checks
