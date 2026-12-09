@@ -10,6 +10,7 @@ import sync_skills
 
 WIP = Path(__file__).resolve().parent.parent
 COMMIT = WIP / ".claude" / "skills" / "commit" / "SKILL.md"
+SPEC = WIP / ".claude" / "skills" / "spec"
 
 
 def run(argv: list[str], source: Path) -> tuple[int, str]:
@@ -141,6 +142,62 @@ class CommitSkillTest(unittest.TestCase):
         self.assertIn("maintained in SKOHscripts/wip", self.text)
         self.assertIn("Never edit a copy in\nplace", self.text)
 
+
+class SpecSkillTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = (SPEC / "SKILL.md").read_text(encoding="utf-8")
+        cls.template = (SPEC / "template.md").read_text(encoding="utf-8")
+
+    def assertInOrder(self, text: str, parts: list[str]) -> None:
+        """Each part appears in `text`, after the previous one."""
+        position = -1
+        for part in parts:
+            found = text.find(part, position + 1)
+            self.assertGreater(found, position, f"{part!r} missing or out of order")
+            position = found
+
+    def test_states_steps_in_order(self):
+        """shared-skills R9: the spec skill states the steps of the workflow, in order."""
+        self.assertInOrder(self.text, ["## 0. Search before designing", "## 1. Frame the need with the user",
+                                       "recommended answer", "## 2. Write the spec", "### Self-review",
+                                       "## 3. Get approval", "## 4. Implement", "tests named in the success criteria first",
+                                       "## 5. Trace in the spec", "## 6. User documentation: only for a feature"])
+
+    def test_says_where_it_is_maintained(self):
+        """shared-skills R9: the spec skill is shared, maintained in wip, never edited in a copy."""
+        self.assertIn("maintained in SKOHscripts/wip", self.text)
+        self.assertIn("Never edit a copy in\nplace", self.text)
+
+    def test_template_sections_in_order(self):
+        """shared-skills R10: the template holds the business need then the technical solution, sections in order."""
+        self.assertIn("`template.md`", self.text)
+        self.assertInOrder(self.template, [
+            "## 1. Business need", "### Problem and goal", "### Users and roles", "### Requirements",
+            "### Business rules and data", "### Errors and edge cases", "### Non-functional requirements",
+            "### Success criteria", "### Out of scope / deferred", "## 2. Technical solution", "### Design",
+            "### Data model and migrations", "### Interfaces", "### Traceability", "### Decisions and pitfalls",
+            "### Open questions", "### Impacts on existing specs"])
+
+    def test_names_no_tool(self):
+        """shared-skills R11: neither the skill nor the template names a tool; CLAUDE.md wins."""
+        for text in (self.text, self.template):
+            self.assertIsNone(re.search(r"(?i)hermes|kairos", text))
+        self.assertIn("`CLAUDE.md`, which always wins over this skill", self.text)
+        for topic in ("locate code", "test paths", "cites its requirement", "checks", "user documentation",
+                      "older spec format"):
+            with self.subTest(topic=topic):
+                self.assertIn(topic, self.text)
+
+    def test_states_suite_rules(self):
+        """shared-skills R12, R13, R14: approval before code, tests citing their requirement, older formats rewritten."""
+        # Line breaks of the Markdown source do not matter: compare on single spaces.
+        flat = " ".join(self.text.split())
+        self.assertIn("**wait for approval** before writing production code", flat)
+        self.assertIn("A new spec cannot.", flat)
+        self.assertIn("starts its doc comment with the spec's domain and the requirement (`sync R3: …`)", flat)
+        self.assertIn("it is **rewritten whole** in this format, in English, in the same pull request", flat)
 
 if __name__ == "__main__":
     unittest.main()

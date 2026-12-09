@@ -38,10 +38,11 @@ tokens or real exports. Examples use invented names.
 
 ## Workflow
 
-1. **Specify first.** Each shared piece gets a spec in `docs/spec/` before its code, approved by the owner. The suite
-   has one spec format ([decision 0004](docs/decisions/0004-one-specification-format.md)): the HERMES template
-   (`docs/spec/README.md` in SKOHscripts/hermes), until the shared spec skill
-   ([#14](https://github.com/SKOHscripts/wip/issues/14)) brings it here.
+1. **Specify first.** Each shared piece gets a spec in `docs/spec/` before its code, approved by the owner, as the
+   `spec` skill describes. The suite has one spec format ([decision 0004](docs/decisions/0004-one-specification-format.md)):
+   `.claude/skills/spec/template.md`. Here, there is no code map yet: locate code with `grep` in `tools/` and
+   `docs/spec/`. Tests live in `tools/test_*.py`, and each test that proves a requirement starts its docstring with
+   it (`"""shared-skills R5: …"""`).
 2. **Users read the site.** What helps a user (what the suite is, its story, progress, roadmap, plan, decisions)
    goes on the portal first, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
    [spec](docs/spec/portal.md)); the README keeps only headings, one sentence and a link per user section. The same

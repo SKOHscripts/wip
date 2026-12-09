@@ -1,10 +1,11 @@
 # Shared Claude Code skills
 
 _Role: write each Claude Code skill common to the suite once, in wip, and keep an identical copy of it in HERMES and
-Kairos, checked in their CI. Files covered: `.claude/skills/commit/SKILL.md`, `tools/sync_skills.py`. Tests:
-`tools/test_sync_skills.py`._
+Kairos, checked in their CI. Files covered: `.claude/skills/commit/SKILL.md`, `.claude/skills/spec/SKILL.md`,
+`.claude/skills/spec/template.md`, `tools/sync_skills.py`. Tests: `tools/test_sync_skills.py`._
 
-Status: implemented on 2026-12-09. Ticket: [#10](https://github.com/SKOHscripts/wip/issues/10).
+Status: implemented on 2026-12-09. Tickets: [#10](https://github.com/SKOHscripts/wip/issues/10) (mechanism, `commit`),
+[#14](https://github.com/SKOHscripts/wip/issues/14) (`spec`).
 
 ## 1. Business need
 
@@ -14,7 +15,8 @@ The three repositories of the suite give Claude Code the same instructions in se
 in HERMES and in Kairos, about 95 % identical: only the scopes, the checks before pushing and a few lines of context
 differ. The copies have already drifted: the Kairos copy lists the HERMES-style types but not the changelog rules of its
 own `CLAUDE.md`, and wip, which has the same commit rules, has no copy at all. A rule fixed in one copy stays wrong in
-the others.
+the others. The spec-first workflow is in the same state: `hermes-spec` and `kairos-spec` describe the same steps, and
+since decision 0004 the same format, in two texts and two languages.
 
 Goal: one text per shared skill, written in wip. Each tool holds a copy that its CI compares with wip, so a copy
 cannot drift silently. What differs between the repositories moves out of the skill into each repository's
@@ -52,6 +54,25 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   summary line and exits with 0.
 - **R7.** When `<root>` is not a directory, the command exits with 2 and says so, without writing anything.
 - **R8.** wip uses its shared skills in place: its `.claude/skills/` is the source of the copies, not a copy.
+- **R9.** When a contributor specifies, implements or reviews a change in wip, HERMES or Kairos, Claude Code offers a
+  skill named `spec`, copied like `commit` (R1), that states the spec-first workflow of the suite in this order:
+  search before designing, frame the need with questions that each carry a recommended answer, write the spec,
+  review it, get approval, implement tests first, trace in the spec, and document for users only a user-facing
+  feature.
+- **R10.** The `spec` skill carries the one spec template of the suite (decision 0004) as a file of its own: a business
+  need (problem and goal, users and roles, requirements, business rules and data, errors and edge cases,
+  non-functional requirements, success criteria, out of scope) then a technical solution (design, data model and
+  migrations, interfaces, traceability, decisions and pitfalls, open questions, impacts on existing specs), in this
+  order.
+- **R11.** The `spec` skill names no single tool. For what differs between repositories (locating code, test paths and
+  how a test cites its requirement, checks, where user documentation goes, older spec formats, companion skills), it
+  sends the contributor to the repository's `CLAUDE.md`, and says that `CLAUDE.md` wins.
+- **R12.** The `spec` skill requires the owner's approval of a new spec before production code; a small change to an
+  existing spec may go ahead once stated.
+- **R13.** The `spec` skill requires each test that proves a requirement to start its doc comment with the spec's
+  domain and the requirement (`sync R3: …`).
+- **R14.** The `spec` skill says that a spec in an older format stays as it is until it must change, and is then
+  rewritten whole in the common format, in English, in the same pull request (decision 0004).
 
 ### Business rules and data
 
@@ -102,13 +123,23 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - R7: missing root (`tools/test_sync_skills.py::SyncSkillsTest::test_missing_root_exits_2`).
 - R8: the source is wip's own `.claude/skills/`
   (`tools/test_sync_skills.py::SyncSkillsTest::test_source_is_own_checkout`).
+- R9: the steps appear in order (`tools/test_sync_skills.py::SpecSkillTest::test_states_steps_in_order`), and the
+  skill is shared (`tools/test_sync_skills.py::SpecSkillTest::test_says_where_it_is_maintained`).
+- R10: the template holds both parts and their sections in order
+  (`tools/test_sync_skills.py::SpecSkillTest::test_template_sections_in_order`).
+- R11: no tool named, `CLAUDE.md` wins (`tools/test_sync_skills.py::SpecSkillTest::test_names_no_tool`).
+- R12, R13, R14: the approval, test-citation and older-format rules are stated
+  (`tools/test_sync_skills.py::SpecSkillTest::test_states_suite_rules`).
 
 ### Out of scope / deferred
 
 - **Removing a shared skill** from the tools: done by hand in the same pull requests that move their pin, when it
   happens. A list of the copied skills, kept in each tool, would let the check see it; not worth it for a rare event.
-- **The other shared skills**: Monte Carlo ([#11](https://github.com/SKOHscripts/wip/issues/11)) and the specification
-  workflow ([#14](https://github.com/SKOHscripts/wip/issues/14)) follow the same mechanism in their own issues.
+- **The Monte Carlo skill** ([#11](https://github.com/SKOHscripts/wip/issues/11)) follows the same mechanism in its own
+  issue.
+- **A check that a spec follows the template** (sections present, requirements numbered): the shared traceability
+  check and site generator ([#17](https://github.com/SKOHscripts/wip/issues/17),
+  [#18](https://github.com/SKOHscripts/wip/issues/18)).
 - **The owner's dotfiles copy of `commit`**: outside the suite; the owner replaces it or keeps it.
 - **Adding the submodule, the copy and the CI check to each tool**: SKOHscripts/hermes#34 and SKOHscripts/Kairos#312
   (Impacts on the tools).
@@ -119,6 +150,9 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 
 - `.claude/skills/commit/SKILL.md`: the shared skill. It merges the HERMES and Kairos copies, keeps their common
   rules, and replaces every tool-specific passage with a pointer to the repository's `CLAUDE.md`.
+- `.claude/skills/spec/SKILL.md` and `.claude/skills/spec/template.md`: the shared spec workflow and template. They
+  merge `hermes-spec` (its steps, self-review and bijectivity checklist, and the template of HERMES
+  `docs/spec/README.md`) and `kairos-spec` (its site step), with the owner's choices of 2026-12-09 (Decisions).
 - `tools/sync_skills.py`: `shared_skills(source)` lists the shared skills; `plan(source, root)` compares each file
   of each shared skill with its copy and returns each file that is missing, differs or is extra; `apply()` writes the
   missing and differing files and deletes the extra ones with the directories they leave empty; `main()` applies the
@@ -133,8 +167,9 @@ Command line, run from a tool's root once its `wip` submodule is checked out:
 | `python3 wip/tools/sync_skills.py --into .` | Copy the shared skills | 0, or 2 on a bad root |
 | `python3 wip/tools/sync_skills.py --check --into .` | Report differences | 0, 1 on a difference, 2 on a bad root |
 
-Each repository's `CLAUDE.md` carries what the skill leaves to it: the commit scopes, any extra type or changelog
-rule, and the checks before pushing.
+Each repository's `CLAUDE.md` carries what the skills leave to it: the commit scopes, any extra type or changelog
+rule, the checks before pushing, how to locate code, the test paths and how a test cites its requirement, where user
+documentation goes, and any older spec format.
 
 ### Traceability
 
@@ -148,6 +183,10 @@ rule, and the checks before pushing.
 | R6 | `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest::test_check_reports_each_difference` |
 | R7 | `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest::test_missing_root_exits_2` |
 | R8 | `tools/sync_skills.py::shared_skills` | `tools/test_sync_skills.py::SyncSkillsTest::test_source_is_own_checkout` |
+| R9 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_skills.py::SpecSkillTest::test_states_steps_in_order`, `tools/test_sync_skills.py::SpecSkillTest::test_says_where_it_is_maintained` |
+| R10 | `.claude/skills/spec/template.md` | `tools/test_sync_skills.py::SpecSkillTest::test_template_sections_in_order` |
+| R11 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_skills.py::SpecSkillTest::test_names_no_tool` |
+| R12, R13, R14 | `.claude/skills/spec/SKILL.md` | `tools/test_sync_skills.py::SpecSkillTest::test_states_suite_rules` |
 
 ### Decisions and pitfalls
 
@@ -160,6 +199,17 @@ rule, and the checks before pushing.
   need its own copy rules.
 - **The check fails on a difference, unlike the pin check of decision 0003**, which only prints a notice: a copy that
   differs from its own pinned submodule is always an edit in the wrong place, never wip moving ahead.
+- **One `spec` skill for the suite; `hermes-spec` and `kairos-spec` go** (2026-12-09, owner's choice). Rejected: thin
+  local skills on top of a shared core, two layers to read for one workflow, when `CLAUDE.md` already holds each
+  repository's rules.
+- **The template is a file of the skill, its only source** (2026-12-09, owner's choice): HERMES `docs/spec/README.md`
+  points to it instead of holding its own copy. Rejected: keeping the template in HERMES, which would make a tool the
+  source of a suite rule.
+- **Approval before code for every new spec, in the three repositories** (2026-12-09, owner's choice): the HERMES rule,
+  which `kairos-spec` did not state.
+- **Each test cites its requirement, for specs in the common format** (2026-12-09, owner's choice): older Kairos specs
+  have no requirement IDs to cite; their tests start citing when the spec is rewritten.
+- **"<the tool>" in the requirement pattern** (2026-12-09): the template names no tool, like the skill (R11).
 
 ### Open questions
 
@@ -171,7 +221,10 @@ Reported in the issues of the tools, which adopt the skill:
 
 - **HERMES** (SKOHscripts/hermes#34): add the `wip` submodule, replace `.claude/skills/commit/` by the copy, list the
   commit scopes and the checks before pushing in `CLAUDE.md`, run `sync_skills.py --check` in CI
-  (`docs/spec/continuous-integration.md`). Its "Done when" says "enabled in `.claude/settings.json`": to be changed to
-  the copy.
+  (`docs/spec/continuous-integration.md`). For `spec`: replace `hermes-spec` by the copy, point the "Template" section of `docs/spec/README.md` to
+  `.claude/skills/spec/template.md`, and list in `CLAUDE.md` the code map command, the test paths and the test
+  citation forms (`/** sync R3: … */` in Kotlin, `"""code-map R3: …"""` in Python).
 - **Kairos** (SKOHscripts/Kairos#312): the same, with the changelog rules of its `CLAUDE.md` (types and sections of
-  Release Please) kept there, and the check in its CI workflow. Same change to its "Done when".
+  Release Please) kept there, and the check in its CI workflow. For `spec`: replace `kairos-spec` by the copy, and keep
+  in `CLAUDE.md` what it held of its own (the site and feature catalogue rules, `kairos-ecran` for screens), plus the
+  older French specs and the test citation form for rewritten ones.
