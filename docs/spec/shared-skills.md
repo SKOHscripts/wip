@@ -4,7 +4,7 @@ _Role: write each Claude Code skill common to the suite once, in wip, and keep a
 Kairos, checked in their CI. Files covered: `.claude/skills/commit/SKILL.md`, `tools/sync_skills.py`. Tests:
 `tools/test_sync_skills.py`._
 
-Status: specified on 2026-12-09, not implemented. Ticket: [#10](https://github.com/SKOHscripts/wip/issues/10).
+Status: implemented on 2026-12-09. Ticket: [#10](https://github.com/SKOHscripts/wip/issues/10).
 
 ## 1. Business need
 
@@ -84,7 +84,7 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 
 - R1: a copy made by `sync_skills.py` is identical to the source
   (`tools/test_sync_skills.py::SyncSkillsTest::test_copy_is_identical`); the HERMES and Kairos CI run the check
-  (Impacts on existing specs).
+  (Impacts on the tools).
 - R2: the skill holds each common rule
   (`tools/test_sync_skills.py::CommitSkillTest::test_states_common_rules`).
 - R3: the skill names neither HERMES nor Kairos and points to `CLAUDE.md`
@@ -111,7 +111,7 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   workflow ([#14](https://github.com/SKOHscripts/wip/issues/14)) follow the same mechanism in their own issues.
 - **The owner's dotfiles copy of `commit`**: outside the suite; the owner replaces it or keeps it.
 - **Adding the submodule, the copy and the CI check to each tool**: SKOHscripts/hermes#34 and SKOHscripts/Kairos#312
-  (Impacts on existing specs).
+  (Impacts on the tools).
 
 ## 2. Technical solution
 
@@ -120,8 +120,9 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - `.claude/skills/commit/SKILL.md`: the shared skill. It merges the HERMES and Kairos copies, keeps their common
   rules, and replaces every tool-specific passage with a pointer to the repository's `CLAUDE.md`.
 - `tools/sync_skills.py`: `shared_skills(source)` lists the shared skills; `plan(source, root)` compares each file
-  of each shared skill with its copy and returns the files to write and to delete; `main()` applies the plan
-  (copy) or prints it (check).
+  of each shared skill with its copy and returns each file that is missing, differs or is extra; `apply()` writes the
+  missing and differing files and deletes the extra ones with the directories they leave empty; `main()` applies the
+  plan (copy) or prints it (check).
 
 ### Interfaces
 
@@ -143,7 +144,7 @@ rule, and the checks before pushing.
 | R2 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_skills.py::CommitSkillTest::test_states_common_rules` |
 | R3 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_skills.py::CommitSkillTest::test_names_no_tool` |
 | R4 | `.claude/skills/commit/SKILL.md` | `tools/test_sync_skills.py::CommitSkillTest::test_says_where_it_is_maintained` |
-| R5 | `tools/sync_skills.py::plan`, `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest` |
+| R5 | `tools/sync_skills.py::plan`, `tools/sync_skills.py::apply`, `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest` |
 | R6 | `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest::test_check_reports_each_difference` |
 | R7 | `tools/sync_skills.py::main` | `tools/test_sync_skills.py::SyncSkillsTest::test_missing_root_exits_2` |
 | R8 | `tools/sync_skills.py::shared_skills` | `tools/test_sync_skills.py::SyncSkillsTest::test_source_is_own_checkout` |
@@ -164,9 +165,9 @@ rule, and the checks before pushing.
 
 - None.
 
-### Impacts on existing specs
+### Impacts on the tools
 
-To report when this spec ships, in the issues of the tools:
+Reported in the issues of the tools, which adopt the skill:
 
 - **HERMES** (SKOHscripts/hermes#34): add the `wip` submodule, replace `.claude/skills/commit/` by the copy, list the
   commit scopes and the checks before pushing in `CLAUDE.md`, run `sync_skills.py --check` in CI
