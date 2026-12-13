@@ -23,10 +23,11 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | — | 0 / 0 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ░░░░░░░░░░ 0 % | 0 / 2 |
-| [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ███░░░░░░░ 33 % | 1 / 3 |
+| [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██░░░░░░░░ 25 % | 1 / 4 |
 | [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ░░░░░░░░░░ 0 % | 0 / 2 |
 | [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ░░░░░░░░░░ 0 % | 0 / 1 |
+| [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ░░░░░░░░░░ 0 % | 0 / 1 |
 
 ```mermaid
 gantt
@@ -90,6 +91,7 @@ gantt
     hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     section Kairos · 4.7.0
+    Kairos№324 Count Up/Pomodoro Timer :Kairos_324, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№312 Adopt the suite foundations - labels, templates, skills, con… :Kairos_312, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos№313 Use the code map generator from wip :Kairos_313, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos 4.7.0 :milestone, release_4_7_0, 2000-01-01 00:00:03, 0s
@@ -103,14 +105,14 @@ gantt
     section Kairos · 4.10.0
     Kairos№316 Adopt the [wip] theme - Material 3 scheme, icons and site :Kairos_316, 2000-01-01 00:00:05, 2000-01-01 00:00:06
     Kairos 4.10.0 :milestone, release_4_10_0, 2000-01-01 00:00:06, 0s
+    section Kairos · 4.11.0
+    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:06, 2000-01-01 00:00:07
+    Kairos 4.11.0 :milestone, release_4_11_0, 2000-01-01 00:00:07, 0s
     section Kairos · Backlog
     Kairos№119 Team space - Jira and GitLab integrations (file import and e… :Kairos_119, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
-    section Kairos · no milestone
-    Kairos№324 Count Up/Pomodoro Timer :Kairos_324, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:01, 2000-01-01 00:00:02
 ```
 
 ## Wave 1
@@ -133,8 +135,7 @@ gantt
 | [Kairos#119](https://github.com/SKOHscripts/Kairos/issues/119) | Team space: Jira and GitLab integrations (file import and export) | Kairos · Backlog | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · Backlog | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
-| [Kairos#324](https://github.com/SKOHscripts/Kairos/issues/324) | Count Up/Pomodoro Timer | Kairos · no milestone | — |
-| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · no milestone | — |
+| [Kairos#324](https://github.com/SKOHscripts/Kairos/issues/324) | Count Up/Pomodoro Timer | Kairos · 4.7.0 | — |
 
 ## Wave 2
 
@@ -191,6 +192,7 @@ gantt
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#38](https://github.com/SKOHscripts/hermes/issues/38) | Working days and public holidays from the shared module | HERMES · Phase 5 - Vertical slices | wip#24, hermes#27 |
+| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · 4.11.0 | — |
 
 ## Wave 7
 

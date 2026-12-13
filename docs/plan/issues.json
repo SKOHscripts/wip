@@ -775,18 +775,22 @@
       "number": 324,
       "title": "Count Up/Pomodoro Timer",
       "labels": [
+        "android",
         "enhancement",
-        "feedback"
+        "interface"
       ],
-      "milestone": null,
+      "milestone": "4.7.0",
       "blocked_by": []
     },
     {
       "repo": "Kairos",
       "number": 325,
       "title": "CalDAV task sync: read and write VTODO items",
-      "labels": [],
-      "milestone": null,
+      "labels": [
+        "enhancement",
+        "sync"
+      ],
+      "milestone": "4.11.0",
       "blocked_by": []
     }
   ],
@@ -897,7 +901,7 @@
         "number": 17,
         "title": "4.7.0",
         "done": 1,
-        "total": 3
+        "total": 4
       },
       {
         "repo": "Kairos",
@@ -917,6 +921,13 @@
         "repo": "Kairos",
         "number": 20,
         "title": "4.10.0",
+        "done": 0,
+        "total": 1
+      },
+      {
+        "repo": "Kairos",
+        "number": 21,
+        "title": "4.11.0",
         "done": 0,
         "total": 1
       }
