@@ -1,0 +1,47 @@
+# wip release (docs/spec/versions.md, decision 0005): Actions -> "wip release" -> "Run workflow" on main, with the
+# version X.Y.Z whose section is already in CHANGELOG.md. Runs the checks of wip, then the version rules
+# (tools/versions.py wip-release), then tags vX.Y.Z on the checked commit and publishes a GitHub release with the
+# section as notes. A tag made with the workflow's own token starts no other workflow: the checks run here, before.
+name: wip release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, X.Y.Z, with its section in CHANGELOG.md"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::wip release runs on main only, not on $GITHUB_REF"
+          exit 1
+      - uses: actions/checkout@v5
+      - name: Version rules
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 tools/versions.py wip-release "$VERSION"
+      - name: Tag and release
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/versions.py notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "wip $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

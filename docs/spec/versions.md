@@ -5,7 +5,7 @@ and with each other ([decision 0005](../decisions/0005-coherent-versions.md)). F
 `tools/versions.py`, `.github/workflows/release.yml`, `.github/workflows/checks.yml`. Tests:
 `tools/test_versions.py`._
 
-Status: specified on 2026-12-14, not implemented. Ticket: [#35](https://github.com/SKOHscripts/wip/issues/35).
+Status: implemented on 2026-12-14. Ticket: [#35](https://github.com/SKOHscripts/wip/issues/35).
 
 ## 1. Business need
 
@@ -73,7 +73,8 @@ refuses a release that breaks these rules, so that the compatibility table of th
   first one, with no `### Breaking changes` required.
 - **Annotated or lightweight tags**: both are read; an annotated tag stands for the commit it points to.
 - **The same commit tagged twice**: the greatest tag is taken.
-- **Empty `wip/`** (a clone without submodules): the commands fail and say to run `git submodule update --init`.
+- **Empty `wip/`** (a clone without submodules): the script is not there, so the command fails at once; each tool's
+  `CLAUDE.md` says to run `git submodule update --init`.
 - **"wip release" started on another branch, or twice at once**: it refuses any ref other than `main`, and a second run
   waits for the first.
 
@@ -122,8 +123,8 @@ refuses a release that breaks these rules, so that the compatibility table of th
 - `.github/workflows/release.yml` ("wip release"): `workflow_dispatch` with the input `version`, permission
   `contents: write`, concurrency group `release`. Job 1 calls `.github/workflows/checks.yml` (which gains a
   `workflow_call` trigger). Job 2, after it, refuses a ref other than `main`, runs `versions.py wip-release`, writes the
-  notes with `versions.py notes`, then `gh release create vX.Y.Z --target "$GITHUB_SHA" --notes-file …`, which creates
-  the tag and the release in one call.
+  notes with `versions.py notes`, then `gh release create vX.Y.Z --target "$GITHUB_SHA" --title "wip X.Y.Z" --notes-file …`,
+  which creates the tag and the release in one call.
 - `CHANGELOG.md`: written with the first release, `1.0.0`, listing what wip holds then.
 
 ### Data model and migrations
@@ -181,5 +182,4 @@ None.
 
 ### Impacts on existing specs
 
-- `docs/spec/portal.md`, R5: the checks of `checks.yml` also run before each wip release.
-- `CLAUDE.md` of wip: the release command, and `versions.py` among the tools.
+None.

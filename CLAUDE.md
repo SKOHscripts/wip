@@ -16,8 +16,8 @@ The common repository of **[wip]**, a suite of two tools, [HERMES](https://githu
 It holds what both tools share, and nothing that belongs to only one of them: the portal, the suite theme, the suite
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
-holds decisions, the plan, the common labels, the portal, the shared Claude Code files and GitHub templates, and the
-code map generator.
+holds decisions, the plan, the common labels, the portal, the shared Claude Code files and GitHub templates, the
+code map generator and the version checks.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -34,6 +34,16 @@ code map generator.
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
 - `tools/`: standard-library Python scripts used by CI, each with its tests (`tools/test_*.py`).
+- `CHANGELOG.md` and `tools/versions.py`: the versions of wip and the version checks HERMES and Kairos run at their
+  releases ([decision 0005](docs/decisions/0005-coherent-versions.md), [spec](docs/spec/versions.md)).
+
+## Releases
+
+wip is released as `vX.Y.Z` (decision 0005): first write the version's section in `CHANGELOG.md` (a new major starts
+with `### Breaking changes`, what the tools must change), push it, then start "wip release" from the Actions tab with
+the version. It runs the checks, refuses a version that breaks the rules (`python3 tools/versions.py wip-release
+X.Y.Z` says why), then tags and publishes the release. A tool's release fails when its pin is not the latest wip
+release of its major: release wip first when `main` has changes the tools need.
 
 ## Language
 
