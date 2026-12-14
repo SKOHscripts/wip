@@ -12,6 +12,7 @@ WIP = Path(__file__).resolve().parent.parent
 COMMIT = WIP / ".claude" / "skills" / "commit" / "SKILL.md"
 SPEC = WIP / ".claude" / "skills" / "spec"
 SUITE = WIP / ".claude" / "suite.md"
+MONTE_CARLO = WIP / ".claude" / "skills" / "monte-carlo" / "SKILL.md"
 
 
 def run(argv: list[str], source: Path) -> tuple[int, str]:
@@ -220,6 +221,28 @@ class SpecSkillTest(unittest.TestCase):
         self.assertIn("A new spec cannot.", flat)
         self.assertIn("starts its doc comment with the spec's domain and the requirement (`sync R3: …`)", flat)
         self.assertIn("it is **rewritten whole** in this format, in English, in the same pull request", flat)
+
+
+class MonteCarloSkillTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = MONTE_CARLO.read_text(encoding="utf-8")
+
+    def test_states_common_method(self):
+        """shared-skills R19: the Monte Carlo skill states the common method and says where it is maintained."""
+        self.assertIn("maintained in SKOHscripts/wip", self.text)
+        self.assertIn("Never edit a copy in\nplace", self.text)
+        for rule in ("`kotlin.random.Random(seed)`", "Common random numbers", "SplitMix64", "One scheduling engine",
+                     "P50 · P85", "`ceil(p × n)`", "zero weeks included", "beyond horizon", "Fixed seed everywhere",
+                     "√(p(1−p)/n)", "Measure before optimising", "never by hue alone"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, self.text)
+
+    def test_names_no_tool(self):
+        """shared-skills R20: the skill names no single tool and sends what is local to CLAUDE.md and the spec."""
+        self.assertIsNone(re.search(r"(?i)hermes|kairos", self.text))
+        self.assertRegex(self.text, r"(?s)`CLAUDE\.md`.*forecasting spec.*always win over")
 
 
 class SuiteRulesTest(unittest.TestCase):

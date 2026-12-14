@@ -2,12 +2,13 @@
 
 _Role: write each Claude Code skill and the rules common to the suite once, in wip, and keep an identical copy of them
 in HERMES and Kairos, checked in their CI. Files covered: `.claude/skills/commit/SKILL.md`,
-`.claude/skills/spec/SKILL.md`, `.claude/skills/spec/template.md`, `.claude/suite.md`, `CLAUDE.md`,
+`.claude/skills/spec/SKILL.md`, `.claude/skills/spec/template.md`, `.claude/skills/monte-carlo/SKILL.md`,
+`.claude/suite.md`, `CLAUDE.md`,
 `tools/sync_claude.py`. Tests: `tools/test_sync_claude.py`._
 
 Status: implemented on 2026-12-09. Tickets: [#10](https://github.com/SKOHscripts/wip/issues/10) (mechanism, `commit`),
 [#14](https://github.com/SKOHscripts/wip/issues/14) (`spec`), [#12](https://github.com/SKOHscripts/wip/issues/12) (suite
-rules).
+rules), [#11](https://github.com/SKOHscripts/wip/issues/11) (`monte-carlo`).
 
 ## 1. Business need
 
@@ -86,6 +87,15 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   wip and never edited in a copy.
 - **R18.** wip's `CLAUDE.md` imports the suite rules on a line of its own and keeps only wip's own rules, without
   repeating the shared ones.
+- **R19.** When a contributor writes, tests or displays a probabilistic simulation in a tool of the suite, Claude Code
+  offers a skill named `monte-carlo`, copied like `commit` (R1), that states the common method: pure and seeded
+  functions in `commonMain`, one `kotlin.random.Random(seed)`, no hidden order, common random numbers derived with
+  SplitMix64, one scheduling engine, honest outputs (P50 · P85, seed, source, "unreliable"), nearest-rank percentiles,
+  guards, the statistical tests to write, performance and display. It says, in its own text, that it is maintained in
+  wip.
+- **R20.** The `monte-carlo` skill names no single tool. For what belongs to one repository (its forecasting spec and
+  code, its performance budget, its design charter, a reference implementation), it sends the contributor to the
+  repository's `CLAUDE.md` and forecasting spec, which win.
 
 ### Business rules and data
 
@@ -153,13 +163,14 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - R16: each shared rule is stated (`tools/test_sync_claude.py::SuiteRulesTest::test_states_shared_rules`).
 - R17: the local rule wins, the file is maintained in wip (`tools/test_sync_claude.py::SuiteRulesTest::test_local_rules_win`).
 - R18: wip imports the rules and does not repeat them (`tools/test_sync_claude.py::SuiteRulesTest::test_wip_imports_the_rules`).
+- R19: the method is stated and the skill is shared
+  (`tools/test_sync_claude.py::MonteCarloSkillTest::test_states_common_method`).
+- R20: no tool named, `CLAUDE.md` and the spec win (`tools/test_sync_claude.py::MonteCarloSkillTest::test_names_no_tool`).
 
 ### Out of scope / deferred
 
 - **Removing a shared skill** from the tools: done by hand in the same pull requests that move their pin, when it
   happens. A list of the copied skills, kept in each tool, would let the check see it; not worth it for a rare event.
-- **The Monte Carlo skill** ([#11](https://github.com/SKOHscripts/wip/issues/11)) follows the same mechanism in its own
-  issue.
 - **A check that a spec follows the template** (sections present, requirements numbered): the shared traceability
   check and site generator ([#17](https://github.com/SKOHscripts/wip/issues/17),
   [#18](https://github.com/SKOHscripts/wip/issues/18)).
@@ -176,6 +187,9 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - `.claude/skills/spec/SKILL.md` and `.claude/skills/spec/template.md`: the shared spec workflow and template. They
   merge `hermes-spec` (its steps, self-review and bijectivity checklist, and the template of HERMES
   `docs/spec/README.md`) and `kairos-spec` (its site step), with the owner's choices of 2026-12-09 (Decisions).
+- `.claude/skills/monte-carlo/SKILL.md`: the shared simulation method. It merges `hermes-monte-carlo` (English) and
+  `kairos-monte-carlo` (French), keeps their common principles, statistics, tests, performance and display rules, and
+  replaces every tool-specific passage with a pointer to the repository's `CLAUDE.md` and forecasting spec.
 - `.claude/suite.md`: the suite rules, taken from the parts of the three `CLAUDE.md` files that said the same thing,
   with the owner's choices of 2026-12-09 (Decisions). wip's `CLAUDE.md` imports it and keeps its own rules: its
   content, the push to `main`, its commit scopes, its epics and Gantt, its checks.
@@ -217,6 +231,8 @@ documentation goes, any older spec format, and the repository's exceptions to th
 | R16 | `.claude/suite.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_states_shared_rules` |
 | R17 | `.claude/suite.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_local_rules_win` |
 | R18 | `CLAUDE.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_wip_imports_the_rules` |
+| R19 | `.claude/skills/monte-carlo/SKILL.md` | `tools/test_sync_claude.py::MonteCarloSkillTest::test_states_common_method` |
+| R20 | `.claude/skills/monte-carlo/SKILL.md` | `tools/test_sync_claude.py::MonteCarloSkillTest::test_names_no_tool` |
 
 ### Decisions and pitfalls
 
@@ -246,6 +262,10 @@ documentation goes, any older spec format, and the repository's exceptions to th
   straight from the submodule, which cloud sessions leave empty.
 - **One tool for every shared Claude Code file, renamed `sync_claude.py`** (2026-12-09, owner's choice), while wip was
   its only user. Rejected: a second tool for one file.
+- **One `monte-carlo` skill in English; `hermes-monte-carlo` and `kairos-monte-carlo` go** (2026-12-14,
+  [#11](https://github.com/SKOHscripts/wip/issues/11)): the method is the same. What was local (file paths, the
+  structure of each engine, budgets, the design charter, the reference implementation of the rewrite) stays in each
+  tool's forecasting spec and `CLAUDE.md`.
 - **A repository's `CLAUDE.md` wins over the suite rules** (2026-12-09, owner's choice): wip pushes to `main` where the
   suite rules ask for pull requests.
 - **Pull-request details stay in each repository** (2026-12-09, owner's choice): description sections, drafts and
