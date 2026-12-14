@@ -2,7 +2,8 @@
 
 Status: accepted on 2026-12-09. Issue: #16.
 
-Amends point 5 of [decision 0001](0001-suite-and-common-repository.md).
+Amends point 5 of [decision 0001](0001-suite-and-common-repository.md). Points 1 and 4 amended by
+[decision 0005](0005-coherent-versions.md): at a tool's release, the pin is a wip release tag.
 
 ## Context
 
