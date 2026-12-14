@@ -16,7 +16,8 @@ The common repository of **[wip]**, a suite of two tools, [HERMES](https://githu
 It holds what both tools share, and nothing that belongs to only one of them: the portal, the suite theme, the suite
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
-holds decisions, the plan, the common labels, the portal and the shared Claude Code files.
+holds decisions, the plan, the common labels, the portal, the shared Claude Code files and GitHub templates, and the
+code map generator.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
