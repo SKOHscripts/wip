@@ -22,6 +22,9 @@ And the same day, on the mechanism proposed below: the first version of wip is *
 starts with **4.8.0**, so that 4.7.0, already in betas, is released as planned; the compatibility table is **derived**
 from the tools' tags.
 
+Later the same day, once wip 1.0.0 was out, the owner asked that everything be available for Kairos 4.7.0: the release
+gate of Kairos starts with **4.7.0**, its pin moved to wip 1.0.0 beforehand.
+
 ## Decision
 
 1. **wip versions.** wip is released as semantic versions, tags `vX.Y.Z` on `main`, cut by a "wip release" workflow
@@ -52,7 +55,7 @@ from the tools' tags.
 5. **CI checks**, so that nothing relies on memory:
    - **In every pull request of a tool**: `suite.json` exists and its ranges are valid, a failure otherwise; the pin
      notice is unchanged.
-   - **At a tool's release** (Kairos: the "Kairos tag" workflow, from 4.8.0; HERMES: its release workflow,
+   - **At a tool's release** (Kairos: the "Kairos tag" workflow, from 4.7.0; HERMES: its release workflow,
      SKOHscripts/hermes#27): the pin is a
      wip release tag, the latest of its major, and each range of `suite.json` contains at least one released version
      of the other tool. Any failure stops the release.
@@ -81,7 +84,8 @@ from the tools' tags.
 - **"Suite" releases bundling one version of each tool**: the owner wants each tool to evolve on its own.
 - **wip 0.x first**: under 0.x any change may break, and the "latest of its major" gate could not tell a breaking
   change from a fix.
-- **The Kairos gate for 4.7.0**: it would block a release already in betas until wip 1.0.0 exists.
+- **The Kairos gate from 4.8.0 only**: first chosen, then dropped the same day once wip 1.0.0 existed, so that 4.7.0
+  ships with everything (owner's request, SKOHscripts/Kairos#330).
 - **A compatibility table written by hand in wip**: a tool's release token cannot write to wip, and a hand-kept table
   is forgotten, as the owner said.
 - **Failing every pull request when the pin is behind**: rejected by decision 0003 for the reasons it gives; the gate

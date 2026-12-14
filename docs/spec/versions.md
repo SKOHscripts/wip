@@ -98,7 +98,7 @@ refuses a release that breaks these rules, so that the compatibility table of th
 
 ### Out of scope / deferred
 
-- Running `suite` and `release` in the tools: SKOHscripts/Kairos#329 (gate from 4.8.0), SKOHscripts/hermes#44 and
+- Running `suite` and `release` in the tools: SKOHscripts/Kairos#329 (gate from 4.7.0), SKOHscripts/hermes#44 and
   SKOHscripts/hermes#27.
 - The compatibility table of the portal: [#36](https://github.com/SKOHscripts/wip/issues/36).
 - Contract tests between the tools: added by the pull request that creates the first dependency (decision 0005,
