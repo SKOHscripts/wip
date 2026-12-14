@@ -114,9 +114,10 @@ refuses a release that breaks these rules, so that the compatibility table of th
     other.
   - `remote_tags(repo, run)` reads the `vX.Y.Z` tags of a repository with `git ls-remote --tags`, as a map from
     version to commit (an annotated tag's `^{}` line gives its commit); `run` is injected so that tests never touch
-    the network.
-  - `changelog_sections(text)` splits `CHANGELOG.md` into versions; `wip_release_problems`, `suite_problems` and
-    `release_problems` return the list of problems of R3, R5 and R6; `main` dispatches the subcommands and exits with
+    the network. A failed call raises `TagsUnreadable`, which `main` reports as a problem (R7).
+  - `changelog_sections(text)` splits `CHANGELOG.md` into versions; `changelog_problems` checks the whole file (R1),
+    with `kind_problem` for the "Breaking changes" rule it shares with R3; `wip_release_problems`, `suite_problems`
+    and `release_problems` return the list of problems of R3, R5 and R6; `main` dispatches the subcommands and exits with
     1 when a list is not empty.
   - The pin is `git -C <wip root> rev-parse HEAD`, the wip root being the checkout that holds the script, as for
     `tools/apply_labels.py`.
@@ -146,13 +147,13 @@ None.
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1 | `CHANGELOG.md`, `tools/versions.py::changelog_sections` | `tools/test_versions.py::VersionsTest.test_repository_changelog_is_valid` |
+| R1 | `CHANGELOG.md`, `tools/versions.py::changelog_sections`, `tools/versions.py::changelog_problems`, `tools/versions.py::kind_problem` | `tools/test_versions.py::VersionsTest.test_repository_changelog_is_valid` |
 | R2 | `.github/workflows/release.yml`, `.github/workflows/checks.yml` | the run that tags `v1.0.0` |
-| R3 | `tools/versions.py::wip_release_problems` | `tools/test_versions.py::VersionsTest.test_wip_release_rules`, `tools/test_versions.py::VersionsTest.test_breaking_changes_match_the_kind` |
+| R3 | `tools/versions.py::wip_release_problems`, `tools/versions.py::kind_problem` | `tools/test_versions.py::VersionsTest.test_wip_release_rules`, `tools/test_versions.py::VersionsTest.test_breaking_changes_match_the_kind` |
 | R4 | `tools/versions.py::main` | `tools/test_versions.py::VersionsTest.test_notes_print_the_section` |
 | R5 | `tools/versions.py::suite_problems`, `tools/versions.py::parse_range` | `tools/test_versions.py::VersionsTest.test_suite_file_rules`, `tools/test_versions.py::VersionsTest.test_ranges` |
 | R6 | `tools/versions.py::release_problems`, `tools/versions.py::satisfies` | `tools/test_versions.py::VersionsTest.test_release_gate`, `tools/test_versions.py::VersionsTest.test_newer_major_is_a_notice`, `tools/test_versions.py::VersionsTest.test_range_needs_a_final_release` |
-| R7 | `tools/versions.py::remote_tags` | `tools/test_versions.py::VersionsTest.test_unreadable_tags_fail` |
+| R7 | `tools/versions.py::remote_tags`, `tools/versions.py::TagsUnreadable`, `tools/versions.py::main` | `tools/test_versions.py::VersionsTest.test_unreadable_tags_fail` |
 
 ### Decisions and pitfalls
 
