@@ -33,6 +33,9 @@ The owner's decision of 2026-12-09:
 5. **A Kairos spec that must change is rewritten** in the common format, in English, in the same pull request as the
    change that needs it, and stays bijective with the code. A partial rewrite (one section in English) is not allowed:
    a spec is in one format.
+6. **Exception for tooling and references** (owner's choice of 2026-12-14, SKOHscripts/Kairos#328): a change that
+   only updates a reference (a renamed file, test or skill) or describes repository tooling (CI, workflows, scripts),
+   with nothing changing for the user, is made in place in an older spec, in its language, without rewriting it.
 
 ## Consequences
 
