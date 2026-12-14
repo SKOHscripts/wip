@@ -29,14 +29,14 @@ class SyncClaudeTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         base = Path(tmp.name)
-        self.source = base / "wip" / ".claude"
-        self.skills = self.source / "skills"
+        self.source = base / "wip"
+        self.skills = self.source / ".claude" / "skills"
         (self.skills / "commit" / "references").mkdir(parents=True)
         (self.skills / "commit" / "SKILL.md").write_text("---\nname: commit\n---\nShared.\n", encoding="utf-8")
         (self.skills / "commit" / "references" / "types.md").write_text("feat, fix\n", encoding="utf-8")
         (self.skills / "notes").mkdir()  # no SKILL.md: not a skill
-        (self.source / "suite.md").write_text("# Rules of the suite\n", encoding="utf-8")
-        (self.source / "settings.json").write_text("{}\n", encoding="utf-8")  # not shared
+        (self.source / ".claude" / "suite.md").write_text("# Rules of the suite\n", encoding="utf-8")
+        (self.source / ".claude" / "settings.json").write_text("{}\n", encoding="utf-8")  # not shared
         self.root = base / "tool"
         self.root.mkdir()
 
@@ -56,7 +56,7 @@ class SyncClaudeTest(unittest.TestCase):
         for name in ("SKILL.md", "references/types.md"):
             self.assertEqual((copy / "skills" / "commit" / name).read_bytes(),
                              (self.skills / "commit" / name).read_bytes())
-        self.assertIn("claude: 1 shared skill(s) and the suite rules, 3 file(s) written, 0 deleted", out)
+        self.assertIn("claude: 1 shared skill(s), the suite rules and the templates, 3 file(s) written, 0 deleted", out)
 
     def test_copy_deletes_extra_files(self):
         """shared-skills R5: over a stale copy, a changed file is rewritten and a file wip lacks is deleted."""
@@ -88,13 +88,13 @@ class SyncClaudeTest(unittest.TestCase):
         self.copy()
         code, out = self.copy()
         self.assertEqual(code, 0)
-        self.assertEqual(out.strip(), "claude: 1 shared skill(s) and the suite rules, 0 file(s) written, 0 deleted")
+        self.assertEqual(out.strip(), "claude: 1 shared skill(s), the suite rules and the templates, 0 file(s) written, 0 deleted")
 
     def test_check_passes_on_identical_copy(self):
         """shared-skills R6: no difference, exit 0 with the summary line."""
         self.copy()
         self.assertEqual(self.check(),
-                         (0, "claude check: 1 shared skill(s) and the suite rules, 0 difference(s)\n"))
+                         (0, "claude check: 1 shared skill(s), the suite rules and the templates, 0 difference(s)\n"))
 
     def test_check_reports_each_difference(self):
         """shared-skills R6: a modified, a missing and an extra file are each listed, nothing is written, exit 1."""
@@ -109,7 +109,7 @@ class SyncClaudeTest(unittest.TestCase):
             "differs .claude/skills/commit/SKILL.md",
             "extra .claude/skills/commit/extra.md",
             "missing .claude/skills/commit/references/types.md",
-            "claude check: 1 shared skill(s) and the suite rules, 3 difference(s)",
+            "claude check: 1 shared skill(s), the suite rules and the templates, 3 difference(s)",
         ])
         self.assertEqual((copy / "SKILL.md").read_text(encoding="utf-8"), "Edited in place.\n")
 
@@ -124,6 +124,28 @@ class SyncClaudeTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("differs .claude/suite.md", out)
 
+    def test_templates_are_copied_and_checked(self):
+        """templates R4, R5: the PR template and each form of wip are copied and checked; a form of the tool that wip
+        does not have is left untouched and not reported."""
+        github = self.source / ".github"
+        (github / "ISSUE_TEMPLATE").mkdir(parents=True)
+        (github / "pull_request_template.md").write_text("## Summary\n", encoding="utf-8")
+        (github / "ISSUE_TEMPLATE" / "bug_report.yml").write_text("name: Bug report\n", encoding="utf-8")
+        local = self.root / ".github" / "ISSUE_TEMPLATE" / "feedback.yml"
+        local.parent.mkdir(parents=True)
+        local.write_text("name: Feedback\n", encoding="utf-8")
+        self.assertEqual(self.check()[1].splitlines()[-3:-1], ["missing .github/ISSUE_TEMPLATE/bug_report.yml",
+                                                                "missing .github/pull_request_template.md"])
+        self.copy()
+        self.assertEqual((self.root / ".github" / "pull_request_template.md").read_text(encoding="utf-8"),
+                         "## Summary\n")
+        self.assertEqual(local.read_text(encoding="utf-8"), "name: Feedback\n")
+        self.assertEqual(self.check()[0], 0)
+        (self.root / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml").write_text("Edited.\n", encoding="utf-8")
+        self.assertEqual(self.check(), (1, "differs .github/ISSUE_TEMPLATE/bug_report.yml\n"
+                                           "claude check: 1 shared skill(s), the suite rules and the templates, "
+                                           "1 difference(s)\n"))
+
     def test_missing_root_exits_2(self):
         """shared-skills R7: a root that is not a directory stops the command before anything is written."""
         missing = self.root / "nowhere"
@@ -132,11 +154,11 @@ class SyncClaudeTest(unittest.TestCase):
         self.assertFalse(missing.exists())
 
     def test_source_is_own_checkout(self):
-        """shared-skills R8: the source is the .claude/ of the wip checkout holding the script, so checking wip against
+        """shared-skills R8: the source is the wip checkout holding the script, so checking wip against
         itself finds nothing."""
-        self.assertEqual(sync_claude.SOURCE, WIP / ".claude")
+        self.assertEqual(sync_claude.SOURCE, WIP)
         self.assertIn("commit", sync_claude.shared_skills(sync_claude.SOURCE))
-        self.assertIn(Path("suite.md"), sync_claude.shared_files(sync_claude.SOURCE))
+        self.assertIn(Path(".claude/suite.md"), sync_claude.shared_files(sync_claude.SOURCE))
         self.assertEqual(run(["--check", "--into", str(WIP)], sync_claude.SOURCE)[0], 0)
 
 

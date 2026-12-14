@@ -103,13 +103,14 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   wip has no local-only skill.
 - **Suite rules**: the file `.claude/suite.md` of wip. Each `CLAUDE.md` of the suite imports it with the line
   `@.claude/suite.md`, which Claude Code replaces by the file's content.
-- **Source**: the `.claude/` of the wip checkout that holds the running `sync_claude.py` (the script's own
-  repository), so a tool always copies from its pinned submodule, never from the network.
+- **Source**: the wip checkout that holds the running `sync_claude.py` (the script's own repository), so a tool
+  always copies from its pinned submodule, never from the network.
 - **Copy**: `<root>/.claude/skills/<name>/` in a tool, for each shared `<name>`, and `<root>/.claude/suite.md`. Files
-  are compared byte for byte. Nothing else of `<root>/.claude/` is touched (settings, local skills).
+  are compared byte for byte. Nothing else of `<root>/.claude/` is touched (settings, local skills). The same command
+  copies the GitHub templates (`docs/spec/templates.md`).
 - `--into` defaults to the current directory.
-- Summary line: `claude: <n> shared skill(s) and the suite rules, <k> file(s) written, <d> deleted` (copy) or
-  `claude check: <n> shared skill(s) and the suite rules, <k> difference(s)` (check).
+- Summary line: `claude: <n> shared skill(s), the suite rules and the templates, <k> file(s) written, <d> deleted`
+  (copy) or `claude check: <n> shared skill(s), the suite rules and the templates, <k> difference(s)` (check).
 
 ### Errors and edge cases
 
@@ -193,8 +194,9 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - `.claude/suite.md`: the suite rules, taken from the parts of the three `CLAUDE.md` files that said the same thing,
   with the owner's choices of 2026-12-09 (Decisions). wip's `CLAUDE.md` imports it and keeps its own rules: its
   content, the push to `main`, its commit scopes, its epics and Gantt, its checks.
-- `tools/sync_claude.py`: `shared_skills(source)` lists the shared skills; `shared_files(source)` lists every shared
-  file, suite rules included; `plan(source, root)` compares each shared file with its copy and returns each file that is missing, differs or is extra; `apply()` writes the
+- `tools/sync_claude.py`: `shared_skills(source)` lists the shared skills; `single_files(source)` lists the files that
+  stand alone (suite rules, and the templates of `docs/spec/templates.md`); `shared_files(source)` lists every shared
+  file; `plan(source, root)` compares each shared file with its copy and returns each file that is missing, differs or is extra; `apply()` writes the
   missing and differing files and deletes the extra ones with the directories they leave empty; `main()` applies the
   plan (copy) or prints it (check).
 

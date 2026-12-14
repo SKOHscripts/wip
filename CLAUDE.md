@@ -23,6 +23,9 @@ holds decisions, the plan, the common labels, the portal and the shared Claude C
   re-decided silently: reopen it explicitly, in a new decision if needed.
 - `docs/plan/README.md`: the steps of the suite, their exit criteria, their epics.
 - `.github/labels.json`: the label families common to the three repositories.
+- `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`: the issue forms and pull-request template of the
+  suite, copied into HERMES and Kairos by `tools/sync_claude.py` like the shared Claude Code files
+  ([spec](docs/spec/templates.md)).
 - `portal/`: the portal's pages in English (`en/`) and French (`fr/`), built with the plan and the decisions by
   `tools/make_portal.py` ([spec](docs/spec/portal.md)).
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
