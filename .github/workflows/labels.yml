@@ -1,0 +1,24 @@
+# Apply the common labels of .github/labels.json to this repository: create the missing ones, update the others,
+# never delete a label (docs/spec/labels.md). HERMES and Kairos run the same script from their wip submodule.
+name: wip labels
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/labels.json]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apply the common labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/apply_labels.py --repo "$GITHUB_REPOSITORY"
