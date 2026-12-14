@@ -1,5 +1,6 @@
 # [wip] checks (CLAUDE.md § Checks), on every push to main and on demand:
 # - unit tests of tools/ and the common labels file (.github/labels.json);
+# - the specs cite only code that exists (code map check);
 # - the suite Gantt (docs/plan/gantt.md) matches its committed snapshot, offline;
 # - the portal builds (docs/spec/portal.md R5);
 # - links between the Markdown files, offline: a broken relative link fails, external links are not fetched.
@@ -28,6 +29,8 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Common labels file
         run: python3 tools/check_labels.py
+      - name: Specs cite code that exists (docs/spec/code-map.md R8)
+        run: python3 tools/make_code_map.py --check
       - name: Suite Gantt is up to date (docs/spec/gantt.md R9)
         run: python3 tools/make_gantt.py --check
       - name: Portal builds (docs/spec/portal.md R5)

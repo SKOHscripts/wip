@@ -41,8 +41,9 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 
 ## Workflow
 
-1. **Specify first**, as the `spec` skill describes, with its template `.claude/skills/spec/template.md`. There is no
-   code map yet: locate code with `grep` in `tools/` and `docs/spec/`. Tests live in `tools/test_*.py`, and each test
+1. **Specify first**, as the `spec` skill describes, with its template `.claude/skills/spec/template.md`. Locate code
+   with `python3 tools/make_code_map.py --index <filter>` ([spec](docs/spec/code-map.md)), the generator HERMES and
+   Kairos run from their `wip` submodule. Tests live in `tools/test_*.py`, and each test
    that proves a requirement starts its docstring with it (`"""shared-skills R5: …"""`).
 2. **Users read the portal**, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
    [spec](docs/spec/portal.md)): what the suite is, its story, progress, roadmap, plan and decisions.
@@ -69,6 +70,7 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 ```bash
 python3 -m unittest discover -s tools -p 'test_*.py'
 python3 tools/check_labels.py
+python3 tools/make_code_map.py --check   # the specs cite only files, functions and tests that exist
 python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
 python3 tools/make_portal.py --check  # the portal builds: pages in both languages, links, placeholders, decisions
 lychee --offline --no-progress './**/*.md'   # links between Markdown files, when lychee is installed
