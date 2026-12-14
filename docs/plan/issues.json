@@ -72,57 +72,12 @@
     },
     {
       "repo": "wip",
-      "number": 8,
-      "title": "Common labels: keep the three repositories in step with wip",
-      "labels": [
-        "infrastructure",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 9,
-      "title": "Common issue and PR templates, with a drift check",
-      "labels": [
-        "infrastructure",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 11,
-      "title": "One Monte Carlo skill for HERMES and Kairos",
-      "labels": [
-        "documentation",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 15,
       "title": "Project dates for the Gantt view",
       "labels": [
         "decision",
         "deferred",
         "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 17,
-      "title": "Code map generator: one version in wip",
-      "labels": [
-        "infrastructure",
-        "needs-spec",
-        "suite: 2 shared tooling"
       ],
       "milestone": null,
       "blocked_by": []
@@ -221,6 +176,29 @@
       "title": "Decision: users read the sites; the READMEs point to them",
       "labels": [
         "decision",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 34,
+      "title": "Decision: coherent versions of wip, HERMES and Kairos",
+      "labels": [
+        "decision",
+        "suite: 1 foundations"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 36,
+      "title": "Portal: compatibility table of wip, HERMES and Kairos",
+      "labels": [
+        "enhancement",
+        "needs-spec",
         "suite: 1 foundations"
       ],
       "milestone": null,
@@ -517,20 +495,6 @@
     },
     {
       "repo": "hermes",
-      "number": 34,
-      "title": "Adopt the suite foundations: labels, templates, skills, conventions",
-      "labels": [
-        "infrastructure",
-        "suite: 1 foundations"
-      ],
-      "milestone": "Phase 3 - Specifications",
-      "blocked_by": [
-        "wip#8",
-        "wip#9"
-      ]
-    },
-    {
-      "repo": "hermes",
       "number": 35,
       "title": "Use the code map and site generators from wip",
       "labels": [
@@ -539,7 +503,6 @@
       ],
       "milestone": "Phase 3 - Specifications",
       "blocked_by": [
-        "wip#17",
         "wip#18"
       ]
     },
@@ -659,34 +622,6 @@
     },
     {
       "repo": "Kairos",
-      "number": 312,
-      "title": "Adopt the suite foundations: labels, templates, skills, conventions",
-      "labels": [
-        "infrastructure",
-        "suite: 1 foundations"
-      ],
-      "milestone": "4.7.0",
-      "blocked_by": [
-        "wip#8",
-        "wip#9"
-      ]
-    },
-    {
-      "repo": "Kairos",
-      "number": 313,
-      "title": "Use the code map generator from wip",
-      "labels": [
-        "distribution",
-        "infrastructure",
-        "suite: 2 shared tooling"
-      ],
-      "milestone": "4.7.0",
-      "blocked_by": [
-        "wip#17"
-      ]
-    },
-    {
-      "repo": "Kairos",
       "number": 314,
       "title": "Documentation site for the Kairos specifications",
       "labels": [
@@ -772,18 +707,6 @@
     },
     {
       "repo": "Kairos",
-      "number": 324,
-      "title": "Count Up/Pomodoro Timer",
-      "labels": [
-        "android",
-        "enhancement",
-        "interface"
-      ],
-      "milestone": "4.7.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
       "number": 325,
       "title": "CalDAV task sync: read and write VTODO items",
       "labels": [
@@ -791,6 +714,50 @@
         "sync"
       ],
       "milestone": "4.11.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 329,
+      "title": "Declare compatibility with HERMES and gate releases on a wip version",
+      "labels": [
+        "infrastructure",
+        "suite: 1 foundations"
+      ],
+      "milestone": "4.7.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 331,
+      "title": "Run the code map check in CI and fix the 31 broken spec citations",
+      "labels": [
+        "infrastructure",
+        "suite: 2 shared tooling"
+      ],
+      "milestone": "4.8.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 335,
+      "title": "Custom recurrences: every N days, weeks, months or years, one rule for tasks and slots",
+      "labels": [
+        "enhancement",
+        "recurrence"
+      ],
+      "milestone": "4.8.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 337,
+      "title": "One recurrence engine: compute every rule as a repeat rule",
+      "labels": [
+        "enhancement",
+        "recurrence"
+      ],
+      "milestone": "4.8.0",
       "blocked_by": []
     }
   ],
@@ -800,14 +767,14 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 9,
-        "total": 15
+        "done": 16,
+        "total": 20
       },
       {
         "step": 2,
         "name": "shared tooling",
         "number": 3,
-        "done": 0,
+        "done": 2,
         "total": 5
       },
       {
@@ -858,8 +825,8 @@
         "repo": "hermes",
         "number": 4,
         "title": "Phase 3 - Specifications",
-        "done": 2,
-        "total": 6
+        "done": 4,
+        "total": 7
       },
       {
         "repo": "hermes",
@@ -900,15 +867,15 @@
         "repo": "Kairos",
         "number": 17,
         "title": "4.7.0",
-        "done": 1,
-        "total": 4
+        "done": 4,
+        "total": 5
       },
       {
         "repo": "Kairos",
         "number": 18,
         "title": "4.8.0",
         "done": 0,
-        "total": 2
+        "total": 5
       },
       {
         "repo": "Kairos",
