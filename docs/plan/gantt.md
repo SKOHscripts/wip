@@ -23,8 +23,8 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | — | 0 / 0 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ░░░░░░░░░░ 0 % | 0 / 2 |
-| [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ████████░░ 80 % | 4 / 5 |
-| [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ░░░░░░░░░░ 0 % | 0 / 5 |
+| [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██████████ 100 % | 4 / 4 |
+| [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ███░░░░░░░ 33 % | 2 / 6 |
 | [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ░░░░░░░░░░ 0 % | 0 / 1 |
@@ -87,15 +87,11 @@ gantt
     section HERMES · Phase 8 - Kairos integration and ML forecasting
     hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
-    section Kairos · 4.7.0
-    Kairos№329 Declare compatibility with HERMES and gate releases on a wi… :Kairos_329, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos 4.7.0 :milestone, release_4_7_0, 2000-01-01 00:00:02, 0s
     section Kairos · 4.8.0
+    Kairos№329 Declare compatibility with HERMES and gate releases on a wi… :Kairos_329, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№331 Run the code map check in CI and fix the 31 broken spec cit… :Kairos_331, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№314 Documentation site for the Kairos specifications :crit, Kairos_314, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos№315 Kairos site - suite bar and search across the suite :Kairos_315, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos№331 Run the code map check in CI and fix the 31 broken spec cit… :Kairos_331, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos№335 Custom recurrences - every N days, weeks, months or years, o… :Kairos_335, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos№337 One recurrence engine - compute every rule as a repeat rule :Kairos_337, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos 4.8.0 :milestone, release_4_8_0, 2000-01-01 00:00:03, 0s
     section Kairos · 4.9.0
     Kairos№317 Use the shared public-holiday module :Kairos_317, 2000-01-01 00:00:03, 2000-01-01 00:00:04
@@ -131,7 +127,8 @@ gantt
 | [Kairos#119](https://github.com/SKOHscripts/Kairos/issues/119) | Team space: Jira and GitLab integrations (file import and export) | Kairos · Backlog | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · Backlog | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
-| [Kairos#329](https://github.com/SKOHscripts/Kairos/issues/329) | Declare compatibility with HERMES and gate releases on a wip version | Kairos · 4.7.0 | — |
+| [Kairos#329](https://github.com/SKOHscripts/Kairos/issues/329) | Declare compatibility with HERMES and gate releases on a wip version | Kairos · 4.8.0 | — |
+| [Kairos#331](https://github.com/SKOHscripts/Kairos/issues/331) | Run the code map check in CI and fix the 31 broken spec citations | Kairos · 4.8.0 | — |
 
 ## Wave 2
 
@@ -156,9 +153,6 @@ gantt
 | [hermes#24](https://github.com/SKOHscripts/hermes/issues/24) | Inventory: desktop application and running modes (DSK) | HERMES · Phase 1 - Inventory | — |
 | [Kairos#314](https://github.com/SKOHscripts/Kairos/issues/314) | Documentation site for the Kairos specifications | Kairos · 4.8.0 | wip#18 |
 | [Kairos#315](https://github.com/SKOHscripts/Kairos/issues/315) | Kairos site: suite bar and search across the suite | Kairos · 4.8.0 | wip#21 |
-| [Kairos#331](https://github.com/SKOHscripts/Kairos/issues/331) | Run the code map check in CI and fix the 31 broken spec citations | Kairos · 4.8.0 | — |
-| [Kairos#335](https://github.com/SKOHscripts/Kairos/issues/335) | Custom recurrences: every N days, weeks, months or years, one rule for tasks and slots | Kairos · 4.8.0 | — |
-| [Kairos#337](https://github.com/SKOHscripts/Kairos/issues/337) | One recurrence engine: compute every rule as a repeat rule | Kairos · 4.8.0 | — |
 
 ## Wave 3
 

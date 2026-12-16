@@ -724,7 +724,7 @@
         "infrastructure",
         "suite: 1 foundations"
       ],
-      "milestone": "4.7.0",
+      "milestone": "4.8.0",
       "blocked_by": []
     },
     {
@@ -734,28 +734,6 @@
       "labels": [
         "infrastructure",
         "suite: 2 shared tooling"
-      ],
-      "milestone": "4.8.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 335,
-      "title": "Custom recurrences: every N days, weeks, months or years, one rule for tasks and slots",
-      "labels": [
-        "enhancement",
-        "recurrence"
-      ],
-      "milestone": "4.8.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 337,
-      "title": "One recurrence engine: compute every rule as a repeat rule",
-      "labels": [
-        "enhancement",
-        "recurrence"
       ],
       "milestone": "4.8.0",
       "blocked_by": []
@@ -868,14 +846,14 @@
         "number": 17,
         "title": "4.7.0",
         "done": 4,
-        "total": 5
+        "total": 4
       },
       {
         "repo": "Kairos",
         "number": 18,
         "title": "4.8.0",
-        "done": 0,
-        "total": 5
+        "done": 2,
+        "total": 6
       },
       {
         "repo": "Kairos",
