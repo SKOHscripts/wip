@@ -737,6 +737,16 @@
       ],
       "milestone": "4.8.0",
       "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 341,
+      "title": "Docker support",
+      "labels": [
+        "feedback"
+      ],
+      "milestone": null,
+      "blocked_by": []
     }
   ],
   "progress": {

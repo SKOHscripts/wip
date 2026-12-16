@@ -107,6 +107,8 @@ gantt
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
+    section Kairos · no milestone
+    Kairos№341 Docker support :Kairos_341, 2000-01-01 00:00:01, 2000-01-01 00:00:02
 ```
 
 ## Wave 1
@@ -129,6 +131,7 @@ gantt
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
 | [Kairos#329](https://github.com/SKOHscripts/Kairos/issues/329) | Declare compatibility with HERMES and gate releases on a wip version | Kairos · 4.8.0 | — |
 | [Kairos#331](https://github.com/SKOHscripts/Kairos/issues/331) | Run the code map check in CI and fix the 31 broken spec citations | Kairos · 4.8.0 | — |
+| [Kairos#341](https://github.com/SKOHscripts/Kairos/issues/341) | Docker support | Kairos · no milestone | — |
 
 ## Wave 2
 
