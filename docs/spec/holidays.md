@@ -333,6 +333,9 @@ Each tool does this in its own pull request; nothing here changes them.
   Kairos declares it anyway, at the same version.
 - **Pitfall: `--check` compares dates only**: the header and `SOURCE` name the python-holidays version, and a new
   version that changes no date must not fail a release.
+- **Pitfall: kotlinx-datetime pulls an npm package on wasmJs** (2026-12-18): `@js-joda/core`, fetched by the wasmJs
+  tests from the Yarn registry (`shared-kotlin.md`, Errors). Kairos's web build already fetches it; F-Droid builds
+  Android only and HERMES no wasm target, so neither is affected.
 - **Pitfall: `UK` is not ISO 3166-1**: some systems report it for the United Kingdom; R4 reads it as `GB`.
 
 ### Open questions
@@ -342,9 +345,5 @@ this module.
 
 ### Impacts on existing specs
 
-- `shared-kotlin.md`: the placeholder module `skeleton` is removed (its R6 announced it): R6, the files covered, the
-  tests, the success criteria and traceability of R1 and R6, the design, the errors (`:skeleton:jvmTest`) and the
-  decision on the placeholder now name the `holidays` module; R4 and its business rules list the catalog entries
-  `datetime` and `kotlinx-datetime`.
 - `CLAUDE.md`: `kotlin/` holds the `holidays` module; `tools/make_holidays.py` is the second tool that needs a library
   (python-holidays), at generation time only.

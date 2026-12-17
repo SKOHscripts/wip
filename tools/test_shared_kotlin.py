@@ -23,12 +23,14 @@ class SharedKotlinTest(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/checks.yml", release)
 
     def test_versions_are_the_ones_of_kairos(self):
-        """shared-kotlin R4: only the entries the modules use, at the values read in Kairos on 2026-12-17 (catalog
-        keys, wrapper, Java and SDK levels). An upgrade changes them here with the build (decision 0006, point 2)."""
+        """shared-kotlin R4: only the entries the modules use, at the values read in Kairos on 2026-12-17 and
+        2026-12-18 (catalog keys, wrapper, Java and SDK levels). An upgrade changes them here with the build (decision
+        0006, point 2)."""
         catalog = tomllib.loads((KOTLIN / "gradle" / "libs.versions.toml").read_text(encoding="utf-8"))
-        self.assertEqual({"kotlin": "2.4.20", "agp": "9.4.1"}, catalog["versions"])
+        self.assertEqual({"kotlin": "2.4.20", "agp": "9.4.1", "datetime": "0.8.0"}, catalog["versions"])
         self.assertEqual({"kotlin-multiplatform", "android-kmp-library"}, set(catalog["plugins"]))
-        self.assertNotIn("libraries", catalog)
+        self.assertEqual({"kotlinx-datetime": {"module": "org.jetbrains.kotlinx:kotlinx-datetime",
+                                               "version": {"ref": "datetime"}}}, catalog["libraries"])
         wrapper = (KOTLIN / "gradle" / "wrapper" / "gradle-wrapper.properties").read_text(encoding="utf-8")
         self.assertIn("gradle-9.8.0-bin.zip", wrapper)
         for module in (p.parent for p in KOTLIN.glob("*/build.gradle.kts")):
@@ -48,6 +50,25 @@ class SharedKotlinTest(unittest.TestCase):
         self.assertEqual({"google()", "mavenCentral()", "gradlePluginPortal()"}, declared)
         for script in [KOTLIN / "build.gradle.kts", *KOTLIN.glob("*/build.gradle.kts")]:
             self.assertNotIn("repositories", script.read_text(encoding="utf-8"), script)
+
+    def test_modules_follow_the_layout(self):
+        """shared-kotlin R6: each module is included, has its namespace and its code in the package
+        com.skohscripts.wip.<module>, and a spec that cites its build script."""
+        settings = (KOTLIN / "settings.gradle.kts").read_text(encoding="utf-8")
+        specs = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "docs" / "spec").glob("*.md"))
+        modules = [p.parent.name for p in KOTLIN.glob("*/build.gradle.kts")]
+        self.assertTrue(modules)
+        for module in modules:
+            with self.subTest(module=module):
+                self.assertIn(f'include(":{module}")', settings)
+                script = (KOTLIN / module / "build.gradle.kts").read_text(encoding="utf-8")
+                self.assertIn(f'namespace = "com.skohscripts.wip.{module}"', script)
+                self.assertIn(f"`kotlin/{module}/build.gradle.kts`", specs)
+                sources = list((KOTLIN / module / "src").glob("*/kotlin/**/*.kt"))
+                self.assertTrue(sources)
+                for kt in sources:
+                    self.assertIn(f"/kotlin/com/skohscripts/wip/{module}/", kt.as_posix())
+                    self.assertIn(f"package com.skohscripts.wip.{module}\n", kt.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
