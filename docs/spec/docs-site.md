@@ -279,10 +279,10 @@ The site is public and read-only. Nobody needs a permission.
   `tools/test_make_site.py::SiteTest.test_about_broken_link`,
   `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing`.
 - R18: `tools/test_make_site.py::SiteTest.test_configuration`.
-- R20, and R4 and R10 as amended: test_spec_without_status_line_has_no_badge_and_no_count (to write).
-- R21: test_home_leaves_out_indented_html_and_foreign_images (to write).
-- R22: test_readme_link_to_heading_below_the_description (to write).
-- R16, as amended for images: test_image_from_another_origin_is_an_error (to write).
+- R20, and R4 and R10 as amended: `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count`.
+- R21: `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images`.
+- R22: `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description`.
+- R16, as amended for images: `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error`.
 - R19: `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`,
   `tools/test_make_site.py::SiteTest.test_no_bar_without_site`,
   `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`,
@@ -389,13 +389,13 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
 | R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`, `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
-| R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
+| R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.inline`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link`, `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
 | R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
-| R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | test_spec_without_status_line_has_no_badge_and_no_count (to write) |
-| R21 | `tools/make_site.py::home` | test_home_leaves_out_indented_html_and_foreign_images (to write) |
-| R22 | `tools/make_site.py::home`, `tools/make_site.py::Renderer.relative` | test_readme_link_to_heading_below_the_description (to write) |
+| R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count` |
+| R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
+| R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
