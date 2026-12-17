@@ -40,7 +40,6 @@
 }
 #suite-results .suite-group {
   margin: 0; padding: .5rem .75rem .25rem; font-size: 12px; font-weight: 700; color: var(--suite-muted);
-  text-transform: uppercase; letter-spacing: .04em;
 }
 #suite-results a { display: block; padding: .4rem .75rem; color: var(--suite-fg); text-decoration: none; }
 #suite-results a[aria-selected="true"], #suite-results a:hover { background: var(--suite-bg); }
