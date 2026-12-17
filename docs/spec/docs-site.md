@@ -7,8 +7,8 @@ HERMES and Kairos, configured per repository. Files covered: `tools/make_site.py
 stylesheet, script, fonts and their licence), `tools/requirements-site.txt`, `docs-site.json` and `code-map.json` (wip's
 configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`._
 
-Status: implemented on 2026-12-17; amended on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
-(R6, R12, R13 and R18 amended, R19 added), not implemented. Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
+(R6, R12, R13 and R18 amended, R19 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
@@ -248,7 +248,7 @@ The site is public and read-only. Nobody needs a permission.
 - R10: `tools/test_make_site.py::SiteTest.test_traceability_gaps`.
 - R11: `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues`.
 - R12, R13: `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`; the page has no field of its own
-  (test_suite_bar_on_every_page (to write)); the search behaviour is checked in a browser on a
+  (`tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`); the search behaviour is checked in a browser on a
   published site at 360 px and on desktop, in light and dark themes (manual check, listed in the pull request of the
   repository that publishes it).
 - R15: `tools/test_make_site.py::SiteTest.test_output_is_deterministic`.
@@ -256,9 +256,9 @@ The site is public and read-only. Nobody needs a permission.
   `tools/test_make_site.py::SiteTest.test_about_broken_link`,
   `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing`.
 - R18: `tools/test_make_site.py::SiteTest.test_configuration`.
-- R19: test_suite_bar_on_every_page (to write),
-  test_no_bar_without_site (to write),
-  test_stylesheet_follows_choice (to write); the look of the bar and the page, light and dark,
+- R19: `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`,
+  `tools/test_make_site.py::SiteTest.test_no_bar_without_site`,
+  `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`; the look of the bar and the page, light and dark,
   at 360 px and on desktop: manual check in Firefox, listed in the pull request.
 - Non-functional, third party: `tools/test_make_site.py::SiteTest.test_no_third_party_resource`.
 - Parity with HERMES, the proof for SKOHscripts/hermes#35: the HERMES site built by its own generator and by this one
@@ -355,12 +355,12 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R9 | `tools/make_site.py::register`, `tools/make_site.py::pitfalls` | `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order` |
 | R10 | `tools/make_site.py::traceability`, `tools/make_site.py::criteria`, `tools/make_site.py::test_state`, `tools/make_site.py::test_doc` | `tools/test_make_site.py::SiteTest.test_traceability_gaps` |
 | R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
-| R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`, test_suite_bar_on_every_page (to write) |
+| R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`, `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
-| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | test_suite_bar_on_every_page (to write), test_no_bar_without_site (to write), test_stylesheet_follows_choice (to write) |
+| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls

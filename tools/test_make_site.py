@@ -11,13 +11,14 @@ import tempfile
 import unittest
 
 import make_site as ms
+import suite_bar
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STAMP = "0123456789abcdef0123456789abcdef01234567"
 # The configuration of a tool with every section (the HERMES one); the fixture below is invented.
 CONFIG = {"name": "HERMES", "logo": "assets/logo.svg", "sections": ms.SECTIONS,
           "about": [["index", "What HERMES does"], ["story", "Story"], ["roadmap", "Roadmap"], ["use", "Using HERMES"]],
-          "decision_issue": True}
+          "decision_issue": True, "site": "hermes"}
 DATE = "2026-12-04"
 
 SYNC_SPEC = """# Sync
@@ -185,7 +186,7 @@ class SiteTest(unittest.TestCase):
         page = files["spec/sync/index.html"]
         self.assertIn('<a class="skip" href="#content">Skip to content</a>', page)
         self.assertIn('<a class="brand" href="../../">', page)
-        self.assertIn('id="search"', page)
+        self.assertNotIn('id="search"', page)  # the bar's field is the only one (R12)
         self.assertIn('<a class="repo" href="https://github.com/SKOHscripts/hermes">', page)
         self.assertIn('<details open><summary>Specifications</summary>', page)
         self.assertIn('<a href="../../spec/sync/" aria-current="page">Sync</a>', page)
@@ -288,17 +289,74 @@ class SiteTest(unittest.TestCase):
         self.assertIn("sync.py", by_url["spec/sync/#design"]["i"])
         self.assertIn("Items drift.", by_url["spec/sync/#problem-and-goal"]["x"])
         self.assertEqual("Specifications", by_url["spec/sync/#r1"]["s"])
-        self.assertIn('fetch(root + "search-index.json")', files["site.js"])
-        # The engine is the suite's (suite-bar spec), served by the site and loaded before site.js.
+        # The engine and the search are the suite's (suite-bar spec), served by the site and loaded before site.js.
+        self.assertNotIn("search-index", files["site.js"])
         self.assertIn("exports.wipSuite", files["suite/suite.js"])
-        self.assertIn('<script src="../../suite/suite.js" defer></script>\n<script src="../../site.js"',
-                      files["spec/sync/index.html"])
+        page = files["spec/sync/index.html"]
+        self.assertEqual(1, page.count("suite/suite.js"))
+        self.assertLess(page.index("suite/suite.js"), page.index("site.js"))
         # On the real repository: the index and every page stay under budget.
         real, _ = ms.build(ROOT, STAMP, DATE)
         self.assertLess(len(real["search-index.json"]), 1_500_000)
         for name, content in real.items():
             if name.endswith(".html"):
                 self.assertLess(len(content), 200_000, name)
+
+    def test_suite_bar_on_every_page(self):
+        """docs-site R19: with a `site`, every page starts with that site's bar, written by the helper, above the top
+        bar; the bar's head lines come before the stylesheet; the site serves the bar's files; one search field."""
+        files, _ = self.build()
+        pages = [name for name in files if name.endswith(".html")]
+        self.assertIn("code/index.html", pages)
+        for name in pages:
+            page = files[name]
+            root = "./" if name == "index.html" else "../" * name.count("/")
+            body = page[page.index("<body"):]
+            self.assertEqual(1, page.count('class="suite-bar"'), name)
+            self.assertIn(suite_bar.bar("hermes", "en", root) + "\n", body, name)
+            self.assertIn(suite_bar.head(root), page, name)
+            self.assertLess(page.index("suite/suite.css"), page.index("style.css"), name)
+            self.assertLess(body.index("suite-bar"), body.index('class="skip"'), name)
+            self.assertLess(body.index('class="skip"'), body.index('class="topbar"'), name)
+            self.assertEqual(1, page.count('role="search"'), name)
+            self.assertEqual(1, page.count('role="combobox"'), name)
+            self.assertEqual(1, page.count('aria-current="true"'), name)
+            self.assertIn('data-site="hermes" aria-current="true"', page, name)
+        for path, text in suite_bar.files().items():
+            self.assertEqual(text, files[path], path)
+        for key in ("wip", "Kairos"):
+            self.write("docs-site.json", json.dumps({**CONFIG, "site": key}))
+            self.assertIn(f'data-site="{key}" aria-current="true"', self.build()[0]["index.html"])
+
+    def test_no_bar_without_site(self):
+        """docs-site R19: without a `site`, the pages show no bar, no search field and no theme control, and still
+        load the engine's script for the filters; the index is still written; wip's own documents are such a site."""
+        config = {k: v for k, v in CONFIG.items() if k != "site"}
+        self.write("docs-site.json", json.dumps(config))
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        for name, page in files.items():
+            if name.endswith(".html"):
+                for gone in ("class=\"suite-bar\"", "suite-search", "suite-theme", "suite/suite.css", "wip-theme", 'id="search"'):
+                    self.assertNotIn(gone, page, name)
+                self.assertEqual(1, page.count("suite/suite.js"), name)
+        self.assertIn("search-index.json", files)
+        real, _ = ms.build(ROOT, STAMP, DATE)
+        self.assertNotIn(b"class=\"suite-bar\"", real["index.html"])
+
+    def test_stylesheet_follows_choice(self):
+        """docs-site R19: the dark colours apply under the kept choice and, with no choice, under the system's dark
+        setting, the same values both ways; the light colours are the defaults."""
+        css = (ROOT / "tools" / "site" / "style.css").read_text(encoding="utf-8")
+        chosen = re.search(r':root\[data-theme="dark"\] \{(.*?)\n\}', css, re.S).group(1)
+        system = re.search(r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{(.*?)\n  \}\n\}',
+                           css, re.S).group(1)
+        values = lambda block: re.findall(r"(--[\w-]+): ([^;]+);", block)
+        self.assertEqual(values(chosen), values(system))
+        self.assertGreater(len(values(chosen)), 20)
+        self.assertIn("--bg: #11161d", chosen)
+        self.assertIn("color-scheme: light dark", css)
+        self.assertNotRegex(css, r"@media \(prefers-color-scheme: dark\) \{\s*:root \{")
 
     def test_output_is_deterministic(self):
         """docs-site R15: same content and stamp, same bytes."""
@@ -391,6 +449,10 @@ class SiteTest(unittest.TestCase):
         self.assertIn("docs/decisions/0002-no-issue.md:3: the first line under the title must be `Status: <proposed |"
                       " accepted | rejected | superseded by NNNN> on YYYY-MM-DD. Issue: #<n>.`", site.errors)
         self.assertIn("docs-site.json:1: logo assets/gone.svg does not exist", site.errors)
+        # `site` is one of the suite's, case included.
+        self.write("docs-site.json", json.dumps({**CONFIG, "site": "kairos"}))
+        with self.assertRaisesRegex(ms.ConfigError, 'unknown site "kairos"'):
+            ms.build(self.root, STAMP, DATE)
         # Invalid configurations.
         for text, message in [
             ('{"name": "X", "sections": ["Blog"]}', 'unknown section "Blog"'),

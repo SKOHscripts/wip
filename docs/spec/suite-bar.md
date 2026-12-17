@@ -4,8 +4,8 @@ _Role: the bar that links the three sites of the suite, searches all three at on
 preference for all of them, and the search index format the three sites share. Files covered: `tools/suite_bar.py`,
 `tools/suite/suite.js`, `tools/suite/suite.css`. Tests: `tools/test_suite_bar.py`._
 
-Status: implemented on 2026-12-17; its use by the documentation-site generator ([#42](https://github.com/SKOHscripts/wip/issues/42))
-specified on 2026-12-17, not implemented. Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
+Status: implemented on 2026-12-17, and used by the documentation-site generator on 2026-12-17
+([#42](https://github.com/SKOHscripts/wip/issues/42)). Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
 Decisions: [0001](../decisions/0001-suite-and-common-repository.md) (points 3 and 5),
 [0002](../decisions/0002-sites-first.md).
 

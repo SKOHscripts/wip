@@ -1,107 +1,11 @@
-// Documentation site of the [wip] suite (docs/spec/docs-site.md): search (R12, R13), "On this page" highlight,
-// sidebar menu at phone width, copy of heading links (R8), table filters (R9) and the code map graph (R7). The search
-// engine is the suite's, wipSuite (tools/suite/suite.js, docs/spec/suite-bar.md), loaded before this script. No
-// dependency, no request outside the site: the search index is a file of the site, fetched on the first focus of the
-// search field.
+// Documentation site of the [wip] suite (docs/spec/docs-site.md): "On this page" highlight, sidebar menu at phone
+// width, copy of heading links (R8), table filters (R9) and the code map graph (R7). The search and the theme control
+// are the suite bar's (R12, R19). wipSuite (tools/suite/suite.js, docs/spec/suite-bar.md) is loaded before this
+// script, for its `fold`. No dependency, no request.
 (() => {
   "use strict";
-  const root = document.currentScript.dataset.root || "";
-  const SECTIONS = ["Overview", "Plan", "Inventory", "Specifications", "Decisions", "Traceability", "Code map",
-    "Contributor guide"];
-  const PER_SECTION = 6, MAX_RESULTS = 40;
-
   const ready = (fn) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn();
-  const { fold, escapeHtml, prepare, search, snippet, terms } = window.wipSuite;  // tools/suite/suite.js
-
-  // ---- Search ------------------------------------------------------------------------------------------------------
-  function setupSearch() {
-    const input = document.getElementById("search");
-    const list = document.getElementById("search-results");
-    const status = document.getElementById("search-status");
-    if (!input) return;
-    let index = null, loading = null, options = [], active = -1;
-
-    function load() {
-      if (!loading) {
-        loading = fetch(root + "search-index.json").then((r) => r.json()).then((entries) => {
-          index = prepare(entries);
-          if (!index) throw new TypeError("not an array");
-          if (input.value.trim()) run();
-        }).catch(() => { status.textContent = "The search index could not be loaded."; });
-      }
-      return loading;
-    }
-
-    function close() {
-      list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
-      active = -1;
-    }
-
-    function move(to) {
-      if (!options.length) return;
-      if (active >= 0) options[active].setAttribute("aria-selected", "false");
-      active = (to + options.length) % options.length;
-      const option = options[active];
-      option.setAttribute("aria-selected", "true");
-      input.setAttribute("aria-activedescendant", option.id);
-      option.scrollIntoView({ block: "nearest" });
-    }
-
-    function run() {
-      const query = input.value;
-      if (!query.trim()) { close(); list.innerHTML = ""; status.textContent = ""; return; }
-      if (!index) { load(); return; }
-      const words = terms(query);
-      const hits = search(index, query);
-      const groups = new Map(SECTIONS.map((s) => [s, []]));
-      let shown = 0;
-      for (const h of hits) {
-        const group = groups.get(h.e.s) || [];
-        if (group.length < PER_SECTION && shown < MAX_RESULTS) { group.push(h); shown++; }
-        groups.set(h.e.s, group);
-      }
-      // A section holding an exact match comes first.
-      const order = [...groups.keys()].sort((a, b) =>
-        (groups.get(b)[0]?.score >= 1000) - (groups.get(a)[0]?.score >= 1000) || SECTIONS.indexOf(a) - SECTIONS.indexOf(b));
-      let html = "", id = 0;
-      for (const section of order) {
-        const group = groups.get(section);
-        if (!group.length) continue;
-        html += `<div role="group" aria-label="${escapeHtml(section)}"><p class="group" aria-hidden="true">${escapeHtml(section)}</p>`;
-        for (const { e } of group) {
-          const where = e.h === e.p ? escapeHtml(e.p) : `${escapeHtml(e.h)} <span>· ${escapeHtml(e.p)}</span>`;
-          html += `<a role="option" id="result-${id++}" aria-selected="false" href="${root}${e.u}">` +
-            `<span class="where">${where}</span><span class="snippet">${snippet(e.x, words)}</span></a>`;
-        }
-        html += "</div>";
-      }
-      if (!shown) html = `<p class="empty">No result for "${escapeHtml(query.trim())}"</p>`;
-      list.innerHTML = html;
-      options = [...list.querySelectorAll("[role=option]")];
-      active = -1;
-      list.hidden = false;
-      input.setAttribute("aria-expanded", "true");
-      status.textContent = shown ? `${hits.length} result${hits.length > 1 ? "s" : ""}` : `No result for "${query.trim()}"`;
-    }
-
-    input.addEventListener("focus", load, { once: true });
-    input.addEventListener("input", run);
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown") { e.preventDefault(); if (list.hidden) run(); move(active + 1); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); move(active - 1); }
-      else if (e.key === "Enter") {
-        const target = options[active >= 0 ? active : 0];
-        if (target && !list.hidden) { e.preventDefault(); window.location.href = target.href; close(); }
-      } else if (e.key === "Escape") { if (!list.hidden) { e.preventDefault(); close(); } else input.blur(); }
-    });
-    list.addEventListener("mousedown", (e) => e.preventDefault());  // keep the focus in the field while clicking
-    list.addEventListener("click", () => close());
-    input.addEventListener("blur", () => setTimeout(close, 100));
-    document.addEventListener("keydown", (e) => {
-      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
-      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); input.focus(); }
-    });
-  }
+  const { fold } = window.wipSuite;  // tools/suite/suite.js
 
   // ---- "On this page": the heading being read ----------------------------------------------------------------------
   function setupToc() {
@@ -133,12 +37,20 @@
     const button = document.querySelector(".menu");
     const sidebar = document.getElementById("sidebar");
     if (!button || !sidebar) return;
+    // At phone width the sidebar is fixed under the top bar, which sits under the suite bar until the page scrolls.
+    const place = () => {
+      const top = Math.max(0, document.querySelector(".topbar").getBoundingClientRect().bottom);
+      sidebar.style.top = `${top}px`; sidebar.style.height = `calc(100vh - ${top}px)`;
+    };
     const set = (open) => {
       document.body.classList.toggle("menu-open", open);
       button.setAttribute("aria-expanded", String(open));
+      if (open) place();
       if (open) (sidebar.querySelector("[aria-current=page]") || sidebar.querySelector("a, summary")).focus();
     };
     button.addEventListener("click", () => set(!document.body.classList.contains("menu-open")));
+    window.addEventListener("scroll", () => { if (document.body.classList.contains("menu-open")) place(); },
+      { passive: true });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && document.body.classList.contains("menu-open")) { set(false); button.focus(); }
     });
@@ -222,5 +134,5 @@
     if (target && deps.has(target)) { select(target); document.getElementById(target).scrollIntoView(); }
   }
 
-  ready(() => { setupSearch(); setupToc(); setupMenu(); setupAnchors(); setupFilters(); setupGraph(); });
+  ready(() => { setupToc(); setupMenu(); setupAnchors(); setupFilters(); setupGraph(); });
 })();

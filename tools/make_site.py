@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 
 # The code map generator, its sibling: one source for what a citation is (docs/spec/code-map.md).
 import make_code_map as cm
+import suite_bar
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 from mdit_py_plugins.front_matter import front_matter_plugin
@@ -34,9 +35,10 @@ from mdit_py_plugins.tasklists import tasklists_plugin
 
 SITE_DIR = pathlib.Path(__file__).resolve().parent / "site"
 # Per-repository settings (R18): "name" and "sections" are required; "logo" (an SVG file), "about" (the About pages,
-# [page, sidebar label] in order) and "decision_issue" (a decision's status line ends with its issue) are optional.
+# [page, sidebar label] in order), "decision_issue" (a decision's status line ends with its issue) and "site" (the
+# repository's site among the suite's, which bar its pages show, R19) are optional.
 CONFIG = "docs-site.json"
-DEFAULTS = {"logo": "", "about": [], "decision_issue": False}
+DEFAULTS = {"logo": "", "about": [], "decision_issue": False, "site": ""}
 # The sections a repository may list, after "Overview" (the home page), which is always first.
 SECTIONS = ["About", "Plan", "Inventory", "Specifications", "Decisions", "Traceability", "Code map",
             "Contributor guide"]
@@ -103,6 +105,8 @@ def load_config(root: pathlib.Path) -> dict:
         raise ConfigError(f"{path}: not valid JSON ({e})") from None
     problems = [f'no "{key}"' for key in ("name", "sections") if not config.get(key)]
     problems += [f'unknown section "{s}"' for s in config.get("sections") or [] if s not in SECTIONS]
+    if config["site"] and config["site"] not in [key for key, _, _ in suite_bar.SITES]:
+        problems.append(f'unknown site "{config["site"]}" (one of {", ".join(key for key, _, _ in suite_bar.SITES)})')
     config["repo"] = cm.load_config(root)["repo"].rstrip("/")
     if not config["repo"]:
         problems.append(f'no "repo" in {root / cm.CONFIG}')
@@ -927,7 +931,14 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
     logo = site.config["logo"]
     icon = f'<link rel="icon" href="{root}logo.svg" type="image/svg+xml">' if logo else ""
     image = f'<img src="{root}logo.svg" alt="" width="28" height="28">' if logo else ""
-    values = {"ROOT": root, "TITLE": esc(doc.title if doc.kind != "home" else f"{name} documentation"),
+    # R19: the bar of the repository's site above the top bar; without a `site`, only the engine's script (site.js
+    # uses it for the filters).
+    if site.config["site"]:
+        suite_head = suite_bar.head(root or "./")
+        suite_top = suite_bar.bar(site.config["site"], "en", root or "./") + "\n"
+    else:
+        suite_head, suite_top = f'<script src="{root}suite/suite.js" defer></script>', ""
+    values = {"ROOT": root, "SUITEHEAD": suite_head, "SUITEBAR": suite_top, "TITLE": esc(doc.title if doc.kind != "home" else f"{name} documentation"),
               "NAME": esc(name), "ICON": icon, "LOGO": image,
               "DESCRIPTION": esc(description), "NAV": sidebar(site, doc), "TOC": toc(doc), "HEADER": header,
               "BODY": doc.body, "EDIT": edit, "STAMP": stamp, "KIND": doc.kind, "REPO": site.repo}
@@ -964,8 +975,8 @@ def build(root: pathlib.Path, stamp: str | None = None, date: str | None = None)
     out["search-index.json"] = json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     for asset in sorted(p for p in SITE_DIR.rglob("*") if p.is_file() and p.name != "page.html"):
         out[asset.relative_to(SITE_DIR).as_posix()] = asset.read_bytes()
-    # The search engine is the suite's (docs/spec/suite-bar.md): site.js uses it.
-    out["suite/suite.js"] = (SITE_DIR.parent / "suite" / "suite.js").read_bytes()
+    # The suite's bar, search engine and stylesheet (docs/spec/suite-bar.md): the pages load them (R19).
+    out.update({path: text.encode("utf-8") for path, text in suite_bar.files().items()})
     if logo := site.config["logo"]:
         if (root / logo).is_file():
             out["logo.svg"] = (root / logo).read_bytes()
