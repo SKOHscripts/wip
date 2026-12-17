@@ -11,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import make_portal
+import suite_bar
 
 PLAN = """# [wip] plan
 
@@ -150,7 +151,8 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(sorted(files), [
             "compatibility/index.html", "decisions/0001-first/index.html", "decisions/index.html",
             "fr/compatibility/index.html", "fr/index.html", "fr/progress/index.html", "fr/story/index.html",
-            "index.html", "plan/index.html", "progress/index.html", "story/index.html", "style.css"])
+            "index.html", "plan/index.html", "progress/index.html", "search-index.json", "story/index.html", "style.css",
+            "suite/suite.css", "suite/suite.js"])
         self.assertEqual(menu(files["index.html"]), [
             ("./", "Home"), ("progress/", "Progress and roadmap"), ("compatibility/", "Compatibility"),
             ("story/", "Story"), ("plan/", "Plan"), ("decisions/", "Decisions")])
@@ -187,8 +189,56 @@ class PortalTest(unittest.TestCase):
                       files["progress/index.html"])
         for name, text in files.items():
             if name.endswith(".html"):
-                self.assertNotIn("<script", text, name)
                 self.assertNotRegex(text, r'(src|href)="//', name)
+
+    def test_pages_carry_the_suite_bar(self):
+        """portal R10: every page starts with the suite bar in its language, the portal marked current, and the
+        portal serves the bar's files."""
+        with tempfile.TemporaryDirectory() as tmp:
+            files = make_portal.build(fixture(tmp), SNAPSHOT)
+        pages = {name: text for name, text in files.items() if name.endswith(".html")}
+        self.assertEqual(11, len(pages))
+        for name, text in pages.items():
+            root = make_portal.relative(name.rsplit("index.html", 1)[0], "")
+            language = re.search(r'<html lang="(\w+)">', text).group(1)
+            self.assertIn(suite_bar.head(root) + "\n<link rel=\"stylesheet\" href=\"" + root + "style.css\">", text, name)
+            self.assertIn("<body>\n" + suite_bar.bar("wip", language, root) + "\n<header>", text, name)
+            # The bar's head line and script are the page's only scripts (non-functional requirements).
+            self.assertEqual(["<script>", f'<script src="{root}suite/suite.js" defer>'],
+                             re.findall(r"<script[^>]*>", text), name)
+        self.assertIn('data-root="../../"', pages["fr/progress/index.html"])
+        self.assertIn('href="https://skohscripts.github.io/wip/fr/" data-site="wip" aria-current="true"',
+                      pages["fr/story/index.html"])
+        self.assertEqual(suite_bar.files()["suite/suite.js"], files["suite/suite.js"])
+        self.assertEqual(suite_bar.files()["suite/suite.css"], files["suite/suite.css"])
+
+    def test_search_index(self):
+        """portal R11: one entry per heading section of every page, in both languages, with its menu entry and its
+        language, each pointing to a page and an anchor that exist."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture(tmp)
+            (root / "portal" / "en" / "story.md").write_text(
+                "# Story\n\nWhy **[wip]** exists & more.\n\n## Two tools\n\n- HERMES\n- Kairos\n\n"
+                "| A | B |\n|---|---|\n| one | two |\n", encoding="utf-8")
+            files = make_portal.build(root, SNAPSHOT)
+        index = json.loads(files["search-index.json"])
+        by_url = {e["u"]: e for e in index}
+        self.assertEqual({"u": "story/", "p": "Story", "s": "Story", "h": "Story", "x": "Why [wip] exists & more.",
+                          "i": [], "l": "en"}, by_url["story/"])
+        self.assertEqual("HERMES Kairos A B one two", by_url["story/#two-tools"]["x"])  # block tags become spaces
+        self.assertEqual(("fr", "Avancement et feuille de route"),
+                         (by_url["fr/progress/"]["l"], by_url["fr/progress/"]["s"]))
+        self.assertEqual("Decisions", by_url["decisions/0001-first/#context"]["s"])
+        self.assertEqual("Compatibilité", by_url["fr/compatibility/#hermes"]["s"])  # generated blocks are indexed
+        self.assertIn("Aucune version publiée", by_url["fr/compatibility/#hermes"]["x"])
+        self.assertIn("decisions/", by_url)
+        for e in index:  # every entry points to a built page, at an anchor of that page
+            page, _, anchor = e["u"].partition("#")
+            self.assertIn(page + "index.html", files, e["u"])
+            if anchor:
+                self.assertIn(f'id="{anchor}"', files[page + "index.html"], e["u"])
+        self.assertEqual(json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+                         files["search-index.json"])
 
     def test_markdown_subset(self):
         """portal R2: headings, paragraphs, nested lists, tables, emphasis, code and links render without loss."""

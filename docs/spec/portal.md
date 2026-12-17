@@ -4,9 +4,10 @@ _Role: the [wip] site, where users read what the suite is, how far it has come a
 `tools/make_portal.py`, `portal/` (page sources), `portal/compatibility.json`, `.github/workflows/portal.yml`,
 `README.md`. Tests: `tools/test_make_portal.py`._
 
-Status: implemented on 2026-12-06; R7 to R9 implemented on 2026-12-17. Tickets:
+Status: implemented on 2026-12-06; R7 to R11 implemented on 2026-12-17. Tickets:
 [#19](https://github.com/SKOHscripts/wip/issues/19) (this spec), [#20](https://github.com/SKOHscripts/wip/issues/20)
-(build and publish), [#36](https://github.com/SKOHscripts/wip/issues/36) (compatibility page). Decisions:
+(build and publish), [#36](https://github.com/SKOHscripts/wip/issues/36) (compatibility page),
+[#21](https://github.com/SKOHscripts/wip/issues/21) (suite bar and search index). Decisions:
 [0002](../decisions/0002-sites-first.md), [0005](../decisions/0005-coherent-versions.md) (point 4).
 
 ## 1. Business need
@@ -60,6 +61,10 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - **R9.** The daily refresh of the suite Gantt ([gantt spec](gantt.md) R12) also runs `--fetch`, and commits
   `portal/compatibility.json` when it changed; the portal republishes after it (R1). A release of a tool appears on
   the page at the next refresh, a day later at most, or at once when the owner starts the refresh from the Actions tab.
+- **R10.** Every page of the portal starts with the suite bar ([suite-bar spec](suite-bar.md) R1), in the page's
+  language, with the portal marked as the current site; the portal serves the bar's files.
+- **R11.** The build writes the portal's `search-index.json` at its root in the suite's format (suite-bar R6): one
+  entry per heading section of every page, in both languages, so that the bar's search finds the portal's pages.
 
 ### Business rules and data
 
@@ -94,6 +99,12 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - `portal/compatibility.json` holds, per tool (`hermes`, `kairos`), one entry per final release, newest first:
   `version`, `pin` (the commit, or null without a `wip` submodule), `wip` (the matching wip version, or null) and
   `compatible` (the range, null without `suite.json`, `"invalid"`). Public data only: versions, commits and ranges.
+- **Search index** (R11): per page, one entry for the text under its title and one per level-2 to level-6 heading,
+  with the heading's anchor (none for the title), in the order of the build (English pages, French pages, plan,
+  decisions, register). `p` is the page's title, `s` its menu entry in its language ("Progress and roadmap",
+  "Avancement et feuille de route", "Decisions" for a decision), `l` its language, `i` empty: the portal has no IDs. A
+  section without text and without anchor is left out. Generated blocks (progress, Gantt, steps, compatibility) are
+  indexed as the page shows them.
 
 ### Errors and edge cases
 
@@ -114,7 +125,8 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 
 - Standard library only: the portal does not need the pinned dependencies of the documentation site (`--fetch` calls
   the `gh` and `git` command lines).
-- No third party at run time: no script, font or stylesheet from another origin; no JavaScript at all.
+- No third party at run time: no script, font or stylesheet from another origin. No JavaScript but the suite bar's
+  (R10): its head line and `suite/suite.js`, served by the portal; every page reads and every link works without it.
 - Each page readable at 360 px wide without horizontal scrolling, the Gantt chart excepted, which scrolls inside its
   own box.
 
@@ -130,11 +142,15 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - R8: from fake tags and API answers, the fetch keeps final releases only, reads the pin and `suite.json` only where
   they exist, and gives the same file twice (`tools/test_make_portal.py::test_compatibility_is_fetched`); a rate limit, unreadable tags or `gh` missing exit with status 1 and leave the file as it was (`tools/test_make_portal.py::test_fetch_failure_writes_nothing`).
 - R9: the daily workflow runs `--fetch` with the built-in token and commits the snapshot only on change (`tools/test_make_portal.py::test_compatibility_refresh_workflow`).
+- R10: every page carries the bar's head and markup in its language, with its root, the portal current, and the bar's
+  files served; no other script (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`).
+- R11: one entry per heading section in both languages, with its menu entry and its language, each pointing to a page
+  and an anchor that exist (`tools/test_make_portal.py::PortalTest.test_search_index`); the index's format is checked
+  by the suite-bar spec's R6.
 
 ### Out of scope / deferred
 
 - **Design**: provisional styling only (decision 0002, point 4); the suite theme comes with #1.
-- **Suite bar and search across the three sites**: [#21](https://github.com/SKOHscripts/wip/issues/21).
 - **Custom domain**: [#22](https://github.com/SKOHscripts/wip/issues/22).
 - **Rebuilding the portal on the shared documentation generator** ([docs-site spec](docs-site.md)), as decision 0002
   plans: the generator is in wip since [#18](https://github.com/SKOHscripts/wip/issues/18), and the portal keeps
@@ -150,7 +166,8 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 `tools/make_portal.py` reads the sources, renders Markdown with a small renderer for the subset the pages use
 (`markdown`: headings with anchors, paragraphs, nested lists, tables, block quotes, fenced code, bold, italic, inline
 code, links, images), inserts the generated blocks, wraps each page in one HTML template (`wrap`: menu, language
-link, footer), and writes `index.html` files, one folder per page, with a provisional `style.css`. It imports
+link, footer, and the suite bar of `suite_bar.head` and `suite_bar.bar`), and writes `index.html` files, one folder
+per page, with a provisional `style.css`, the bar's files (`suite_bar.files`) and `search-index.json`. It imports
 `make_gantt` for the schedule (`schedule`, `group_of`) and the progress bars (`bar`):
 
 - `build(root, snapshot)` returns every file of the site, or raises `BuildError` with all the errors at once;
@@ -158,6 +175,11 @@ link, footer), and writes `index.html` files, one folder per page, with a provis
 - `progress_html`, `gantt_html` and `steps_markdown` produce `{{progress}}`, `{{gantt}}` and `{{steps}}`
   (`compatibility_html` produces `{{compatibility}}`, below); a placeholder stands alone in its paragraph;
 - the decision register reads each decision's title and status line (`STATUS`);
+- `search_entries` cuts each rendered page at the headings `markdown` wrote (`HEADING`), so the index's anchors are
+  the page's own, and `plain` turns each part into text (`BLOCK_TAG`); `section_of` gives the menu entry of a page,
+  for the menu and for `s` (R11);
+- `STYLE` writes its colours as `light-dark(light, dark)`, so the system or the reader's choice in the bar picks the
+  theme (suite-bar R12);
 - `compatibility_html` produces `{{compatibility}}` from `portal/compatibility.json` (R7);
 - `fetch_compatibility` builds that snapshot (R8): the final tags of wip, HERMES and Kairos come from
   `versions.remote_tags` (`git ls-remote`, annotated tags peeled, no API call), and for each final tag of a tool,
@@ -200,6 +222,8 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | R7 | `tools/make_portal.py::compatibility_html`, `portal/en/compatibility.md`, `portal/fr/compatibility.md` | `tools/test_make_portal.py::test_compatibility_html`, `test_pages_and_menu` |
 | R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `suite_range`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
 | R9 | `.github/workflows/gantt.yml` | `tools/test_make_portal.py::test_compatibility_refresh_workflow` |
+| R10 | `tools/make_portal.py::wrap`, `tools/make_portal.py::build`, `tools/make_portal.py::STYLE` | `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar` |
+| R11 | `tools/make_portal.py::search_entries`, `tools/make_portal.py::plain`, `tools/make_portal.py::section_of`, `tools/make_portal.py::build` | `tools/test_make_portal.py::PortalTest.test_search_index` |
 
 ### Decisions and pitfalls
 
@@ -261,12 +285,25 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   need the other tool's tags in each row for no use while every range is `*`.
 - **Menu: after "Progress and roadmap"** (2026-12-17): both pages are generated from GitHub data; the table is
   reference matter a user looks up, unlike the Story. French: "Compatibilité".
+- **The suite bar above the portal's own header** (2026-12-17, #21): the bar is the same on the three sites, and each
+  site keeps its own header under it, so the portal's "[wip]" link to its home in the page's language stays. Rejected:
+  dropping the header's name on the portal only, which would make it the one site whose header differs.
+- **The index cut from the rendered page** (2026-12-17, #21): the renderer already wrote each heading with its anchor;
+  cutting its HTML there gives the same anchors as the page, with no second Markdown parser. Rejected: parsing the
+  sources again, which could disagree with the page on an anchor. Generated blocks are indexed: the compatibility
+  headings and the Gantt's issue titles are what a reader searches for; the Gantt's hidden "Wave n" labels come with
+  them.
+- **Both languages in one index** (2026-12-17, #21): one file at the root, as for HERMES; `l` lets the bar show each
+  section once, in the page's language (suite-bar R10). Rejected: one index per language.
 
 ### Open questions
 
 None. Q1 (README: progress table or link only) was answered on 2026-12-06: link only.
 
 ### Impacts on existing specs (applied)
+
+- R10 and R11 (2026-12-17, #21) come from the [suite-bar spec](suite-bar.md); the non-functional "no JavaScript at
+  all" has the bar's script as its one exception, and the out-of-scope entry about #21 is gone.
 
 - `gantt.md`: R11 (README section) withdrawn; R12 republishes the portal through `workflow_run`.
 - `docs/plan/README.md` and `CLAUDE.md`: the portal is where users read the plan and the progress.

@@ -4,7 +4,7 @@ _Role: the bar that links the three sites of the suite, searches all three at on
 preference for all of them, and the search index format the three sites share. Files covered: `tools/suite_bar.py`,
 `tools/suite/suite.js`, `tools/suite/suite.css`. Tests: `tools/test_suite_bar.py`._
 
-Status: specified on 2026-12-17, not implemented. Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
+Status: implemented on 2026-12-17. Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
 Decisions: [0001](../decisions/0001-suite-and-common-repository.md) (points 3 and 5),
 [0002](../decisions/0002-sites-first.md).
 
@@ -167,26 +167,26 @@ The sites are public and read-only. Nobody needs a permission.
 
 - R1, R2, R4, R5: the bar's markup has the name, the links with the current one marked, the French portal link, the
   hidden field and control, the landmark, combobox, list box, live region and toggle, and its texts in English, in
-  French and in English for another language (`tools/test_suite_bar.py::test_bar_markup`).
+  French and in English for another language (`tools/test_suite_bar.py::SuiteBarTest.test_bar_markup`).
 - R3: the stylesheet puts the search field on its own line under 40 rem (640 px) and keeps the results within the bar
-  (`tools/test_suite_bar.py::test_stylesheet`); looked at in Firefox at 360 px and on a desktop, light and dark (manual
+  (`tools/test_suite_bar.py::SuiteBarTest.test_stylesheet`); looked at in Firefox at 360 px and on a desktop, light and dark (manual
   check, listed in the pull request).
-- R6: the portal's index and wip's documentation-site index follow the format and stay under 1.5 MB
-  (`tools/test_suite_bar.py::test_index_format`); the HERMES format is unchanged
-  (`tools/test_make_site.py::SiteTest.test_search_index_content_and_size`).
+- R6: the portal's index and wip's documentation-site index follow the format, the latter without `l`, and stay under
+  1.5 MB (`tools/test_suite_bar.py::SuiteBarTest.test_index_format`); the HERMES site built before and after this
+  change has the same `search-index.json` (manual check, listed in the pull request).
 - R7, R8: on the suite's origin, the three indexes; elsewhere, the current site's only
-  (`tools/test_suite_bar.py::test_sources_by_origin`).
+  (`tools/test_suite_bar.py::SuiteBarTest.test_sources_by_origin`).
 - R9: three indexes give results grouped by site, the current site first, ranked, at most 8 per site, each linking into
-  its site (`tools/test_suite_bar.py::test_results_grouped_by_site`).
+  its site (`tools/test_suite_bar.py::SuiteBarTest.test_results_grouped_by_site`).
 - R10: entries in the page's language, English when the index has none in it, entries without a language always
-  (`tools/test_suite_bar.py::test_language_of_entries`).
+  (`tools/test_suite_bar.py::SuiteBarTest.test_language_of_entries`).
 - R11: a 404, a network error, invalid JSON and a JSON object skip their site and keep the others; a malformed entry is
-  left out alone (`tools/test_suite_bar.py::test_failed_index_is_skipped`).
-- R12: the next kept value from the shown and the system theme (`tools/test_suite_bar.py::test_theme_choice`).
+  left out alone (`tools/test_suite_bar.py::SuiteBarTest.test_failed_index_is_skipped`).
+- R12: the next kept value from the shown and the system theme (`tools/test_suite_bar.py::SuiteBarTest.test_theme_choice`).
 - R13: the line in the page's head applies "dark" or "light", ignores another value and survives a storage that throws
-  (`tools/test_suite_bar.py::test_theme_before_first_paint`).
+  (`tools/test_suite_bar.py::SuiteBarTest.test_theme_before_first_paint`).
 - No third party, weight: the bar's files and markup load nothing from another origin and weigh under 20 kB
-  (`tools/test_suite_bar.py::test_no_third_party_resource`).
+  (`tools/test_suite_bar.py::SuiteBarTest.test_no_third_party_resource`).
 
 ### Out of scope / deferred
 
@@ -218,7 +218,7 @@ The sites are public and read-only. Nobody needs a permission.
 - `tools/suite_bar.py`, standard library only, imported by the Python generators of the three sites: `SITES` and
   `TEXT` (§ Business rules), `head(root)` and `bar(site, language, root)`, the markup each page carries, and
   `files()`, the component's files, served under `suite/`.
-- The portal ([portal spec](portal.md)) shows the bar on every page and writes its own index (impacts below).
+- The portal shows the bar on every page and writes its own index ([portal spec](portal.md) R10, R11).
 
 ### Data model and migrations
 
@@ -270,16 +270,16 @@ named by R4 with the three links (`data-site` on each, `aria-current="true"` on 
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1, R2, R4, R5 | `tools/suite_bar.py::bar`, `tools/suite_bar.py::TEXT`, `tools/suite_bar.py::SITES`, `tools/suite/suite.js` | `tools/test_suite_bar.py::test_bar_markup` |
-| R3 | `tools/suite/suite.css` | `tools/test_suite_bar.py::test_stylesheet` |
-| R6 | `tools/suite/suite.js` (`prepare`) | `tools/test_suite_bar.py::test_index_format`, `tools/test_make_site.py::SiteTest.test_search_index_content_and_size` |
-| R7, R8 | `tools/suite/suite.js` (`sources`) | `tools/test_suite_bar.py::test_sources_by_origin` |
-| R9 | `tools/suite/suite.js` (`search`, `searchAll`, `snippet`) | `tools/test_suite_bar.py::test_results_grouped_by_site` |
-| R10 | `tools/suite/suite.js` (`language`) | `tools/test_suite_bar.py::test_language_of_entries` |
-| R11 | `tools/suite/suite.js` (`load`, `prepare`) | `tools/test_suite_bar.py::test_failed_index_is_skipped` |
-| R12 | `tools/suite/suite.js` (`nextTheme`) | `tools/test_suite_bar.py::test_theme_choice` |
-| R13 | `tools/suite_bar.py::head`, `tools/suite/suite.css` | `tools/test_suite_bar.py::test_theme_before_first_paint` |
-| Third party, weight | `tools/suite_bar.py::files`, `tools/suite_bar.py::head` | `tools/test_suite_bar.py::test_no_third_party_resource` |
+| R1, R2, R4, R5 | `tools/suite_bar.py::bar`, `tools/suite_bar.py::TEXT`, `tools/suite_bar.py::SITES`, `tools/suite/suite.js` | `tools/test_suite_bar.py::SuiteBarTest.test_bar_markup` |
+| R3 | `tools/suite/suite.css` | `tools/test_suite_bar.py::SuiteBarTest.test_stylesheet` |
+| R6 | `tools/suite/suite.js` (`prepare`), `tools/make_site.py::search_entries`, `tools/make_portal.py::search_entries` | `tools/test_suite_bar.py::SuiteBarTest.test_index_format` |
+| R7, R8 | `tools/suite/suite.js` (`sources`) | `tools/test_suite_bar.py::SuiteBarTest.test_sources_by_origin` |
+| R9 | `tools/suite/suite.js` (`search`, `searchAll`, `snippet`) | `tools/test_suite_bar.py::SuiteBarTest.test_results_grouped_by_site` |
+| R10 | `tools/suite/suite.js` (`language`) | `tools/test_suite_bar.py::SuiteBarTest.test_language_of_entries` |
+| R11 | `tools/suite/suite.js` (`load`, `prepare`) | `tools/test_suite_bar.py::SuiteBarTest.test_failed_index_is_skipped` |
+| R12 | `tools/suite/suite.js` (`nextTheme`) | `tools/test_suite_bar.py::SuiteBarTest.test_theme_choice` |
+| R13 | `tools/suite_bar.py::head`, `tools/suite/suite.css` | `tools/test_suite_bar.py::SuiteBarTest.test_theme_before_first_paint` |
+| Third party, weight | `tools/suite_bar.py::files`, `tools/suite_bar.py::head` | `tools/test_suite_bar.py::SuiteBarTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
 

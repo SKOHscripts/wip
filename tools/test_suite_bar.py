@@ -11,6 +11,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
+import make_portal
+import make_site
 import suite_bar
 
 SCRIPT = Path(__file__).resolve().parent / "suite" / "suite.js"
@@ -65,6 +67,24 @@ class SuiteBarTest(unittest.TestCase):
         de = suite_bar.bar("Kairos", "de", "../")
         self.assertIn('href="https://skohscripts.github.io/wip/" data-site="wip">', de)
         self.assertIn("Search the suite", de)
+
+    def test_index_format(self):
+        """suite-bar R6: the portal's index and wip's documentation-site index follow the format, under 1.5 MB."""
+        portal = make_portal.build()["search-index.json"]
+        docs = make_site.build(make_portal.ROOT, "0" * 40, "2026-12-17")[0]["search-index.json"].decode()
+        for name, raw in (("portal", portal), ("docs site", docs)):
+            index = json.loads(raw)
+            self.assertIsInstance(index, list, name)
+            self.assertTrue(index, name)
+            self.assertLess(len(raw.encode()), 1_500_000, name)
+            for e in index:
+                self.assertLessEqual({"u", "p", "s", "h", "x", "i"}, set(e), e)
+                self.assertLessEqual(set(e), {"u", "p", "s", "h", "x", "i", "l"}, e)
+                self.assertTrue(all(isinstance(e[k], str) for k in "upshx"), e)
+                self.assertTrue(all(isinstance(i, str) for i in e["i"]), e)
+                self.assertNotRegex(e["u"], r"^([a-z][a-z0-9+.-]*:|/)", e)
+        self.assertEqual({"en", "fr"}, {e["l"] for e in json.loads(portal)})
+        self.assertFalse(any("l" in e for e in json.loads(docs)))  # the HERMES format, unchanged
 
     def test_stylesheet(self):
         """suite-bar R3, R12: the field alone on its line at phone width, results within the bar, hidden stays hidden,

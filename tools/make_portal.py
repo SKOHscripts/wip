@@ -10,6 +10,9 @@ portal/compatibility.json, so the portal shows what the daily refresh committed.
     python3 tools/make_portal.py --check       # build in memory and report errors (CI)
     python3 tools/make_portal.py --fetch       # refresh portal/compatibility.json from the tools' tags (gh, git)
 
+Every page carries the suite bar (docs/spec/suite-bar.md), and the build writes the portal's search-index.json in the
+suite's format.
+
 Standard library only. The Markdown renderer covers the subset these pages use; the shared documentation generator
 (issue #18) replaces it later.
 """
@@ -27,6 +30,7 @@ import tempfile
 from pathlib import Path
 
 import make_gantt
+import suite_bar
 import versions
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,13 +90,11 @@ TEXT = {
 }
 
 STYLE = """/* Provisional theme of the [wip] portal (docs/decisions/0002-sites-first.md, point 4): the suite theme replaces it
-   (issue #1). No font, script or stylesheet from another origin. */
-:root { color-scheme: light dark; --fg: #1b1b1f; --muted: #5d5e66; --bg: #fbfbfe; --line: #d6d7de; --accent: #3557b7;
-  --bar: #7d93d6; --decision: #c0466c; }
-@media (prefers-color-scheme: dark) {
-  :root { --fg: #e4e4ea; --muted: #a8a9b3; --bg: #16171b; --line: #3a3b43; --accent: #a8bcff; --bar: #5a70b3;
-    --decision: #e07898; }
-}
+   (issue #1). No font, script or stylesheet from another origin. Colours as light-dark(light, dark): the system or the
+   reader's choice in the suite bar picks one (docs/spec/suite-bar.md, Interfaces). */
+:root { color-scheme: light dark; --fg: light-dark(#1b1b1f, #e4e4ea); --muted: light-dark(#5d5e66, #a8a9b3);
+  --bg: light-dark(#fbfbfe, #16171b); --line: light-dark(#d6d7de, #3a3b43); --accent: light-dark(#3557b7, #a8bcff);
+  --bar: light-dark(#7d93d6, #5a70b3); --decision: light-dark(#c0466c, #e07898); }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
 header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
@@ -330,10 +332,15 @@ def make_href(root, source, page, errors):
     return href
 
 
+def section_of(page):
+    """The menu entry a page belongs to: its own folder, or "decisions" for a decision."""
+    return "decisions" if page.startswith("decisions") else page.strip("/")
+
+
 def wrap(page, language, title, body, other_page):
-    """The HTML page: menu, link to the other language, footer."""
+    """The HTML page: suite bar, menu, link to the other language, footer."""
     text = TEXT[language]
-    section = "decisions" if page.startswith("decisions") else page.strip("/")
+    section = section_of(page)
     items = []
     for target, label in text["menu"]:
         current = ' aria-current="page"' if target.strip("/") == section else ""
@@ -344,9 +351,11 @@ def wrap(page, language, title, body, other_page):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · [wip]</title>
+{suite_bar.head(relative(page, ''))}
 <link rel="stylesheet" href="{relative(page, '')}style.css">
 </head>
 <body>
+{suite_bar.bar("wip", language, relative(page, ''))}
 <header>
 <a class="brand" href="{relative(page, PREFIX[language])}">[wip]</a>
 <nav aria-label="{text['menu_label']}"><ul>
@@ -363,6 +372,29 @@ def wrap(page, language, title, body, other_page):
 </body>
 </html>
 """
+
+
+HEADING = re.compile(r'<h([1-6]) id="([^"]*)">(.*?)</h\1>', flags=re.S)
+BLOCK_TAG = re.compile(r"</?(?:p|li|ul|ol|table|thead|tbody|tr|th|td|blockquote|pre|hr|br)\b[^>]*>")
+
+
+def plain(fragment):
+    """The text of rendered HTML: block tags become spaces, other tags go, entities are decoded, spaces collapsed."""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", BLOCK_TAG.sub(" ", fragment))).split())
+
+
+def search_entries(page, language, title, body):
+    """portal R11: one entry per heading section of a rendered page, in the suite's format (suite-bar R6). The page's
+    own headings give the anchors, so the index and the page cannot disagree."""
+    label = next(label for target, label in TEXT[language]["menu"] if target.strip("/") == section_of(page))
+    sections, anchor, heading, start = [], "", title, 0
+    for m in HEADING.finditer(body):
+        sections.append((anchor, heading, body[start:m.start()]))
+        anchor, heading, start = ("" if m.group(1) == "1" else m.group(2)), plain(m.group(3)), m.end()
+    sections.append((anchor, heading, body[start:]))
+    url = page + "/" if page else ""
+    return [{"u": url + (f"#{anchor}" if anchor else ""), "p": title, "s": label, "h": heading, "x": plain(text),
+             "i": [], "l": language} for anchor, heading, text in sections if anchor or plain(text)]
 
 
 def title_of(body_html, fallback):
@@ -522,7 +554,8 @@ def decision_files(root):
 def build(root=ROOT, snapshot=None):
     """Every page of the portal as {relative file path: content}; raises BuildError listing every error."""
     errors = []
-    files = {"style.css": STYLE}
+    files = {"style.css": STYLE, **suite_bar.files()}
+    entries = []  # the search index (portal R11)
     if snapshot is None:
         snapshot = json.loads((root / make_gantt.SNAPSHOT.relative_to(make_gantt.ROOT)).read_text(encoding="utf-8"))
     compatibility_path = root / COMPATIBILITY
@@ -545,8 +578,9 @@ def build(root=ROOT, snapshot=None):
         for name in PLACEHOLDERS:
             if f"<p>@@{name}@@</p>" in body:
                 body = body.replace(f"<p>@@{name}@@</p>", blocks[name](href) if blocks else "")
-        files[(page + "/" if page else "") + "index.html"] = wrap(page, language, title_of(body, "[wip]"), body,
-                                                                 other_page)
+        title = title_of(body, "[wip]")
+        files[(page + "/" if page else "") + "index.html"] = wrap(page, language, title, body, other_page)
+        entries.extend(search_entries(page, language, title, body))
 
     for language in LANGUAGES:
         other = TEXT[language]["other_lang"]
@@ -588,6 +622,8 @@ def build(root=ROOT, snapshot=None):
     href = make_href(root, DECISIONS + "/README.md", "decisions", errors)
     body = markdown(index, href)
     files["decisions/index.html"] = wrap("decisions", "en", "Decisions", body, "fr/")
+    entries.extend(search_entries("decisions", "en", "Decisions", body))
+    files["search-index.json"] = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
     if errors:
         raise BuildError(errors)
