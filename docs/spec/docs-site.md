@@ -294,7 +294,7 @@ The site is public and read-only. Nobody needs a permission.
 - R9: `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order`.
 - R10: `tools/test_make_site.py::SiteTest.test_traceability_gaps`.
 - R11: `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues`.
-- R24: tools/test_make_site.py → SiteTest.test_index_is_cut_to_the_budget.
+- R24: `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget`.
 - R12, R13: `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`; the page has no field of its own
   (`tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`); the search behaviour is checked in a browser on a
   published site at 360 px and on desktop, in light and dark themes (manual check, listed in the pull request of the
@@ -315,8 +315,8 @@ The site is public and read-only. Nobody needs a permission.
   and `/` key on a generated page, the look light and dark, at 360 px and on desktop (a sidebar and a table of contents
   taller than the window, at several scroll positions): manual check in Firefox, listed in the pull request (the
   placement is plain DOM measurement, which the unit tests cannot run).
-- R23: tools/test_make_site.py → SiteTest.test_page_language.
-- R25: tools/test_make_site.py → SiteTest.test_code_map_links_need_the_section.
+- R23: `tools/test_make_site.py::SiteTest.test_page_language`.
+- R25: `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section`.
 - Non-functional, third party: `tools/test_make_site.py::SiteTest.test_no_third_party_resource`.
 - Parity with HERMES, the proof for SKOHscripts/hermes#35: the HERMES site built by its own generator and by this one
   with the HERMES configuration, same commit and `--stamp`, compared with `diff -r` (manual check, results in the pull
@@ -425,9 +425,9 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count` |
 | R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
 | R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
-| R23 | tools/make_site.py → lang_attr, tools/make_site.py → doc_lang, `tools/make_site.py::page`, `tools/make_site.py::sidebar`, `tools/make_site.py::toc`, `tools/make_site.py::badge`, `tools/make_site.py::home`, `tools/make_site.py::load_config`, `tools/site/page.html` | tools/test_make_site.py → SiteTest.test_page_language |
-| R24 | tools/make_site.py → fit_index, `tools/make_site.py::build` | tools/test_make_site.py → SiteTest.test_index_is_cut_to_the_budget |
-| R25 | `tools/make_site.py::Renderer.citation` | tools/test_make_site.py → SiteTest.test_code_map_links_need_the_section |
+| R23 | `tools/make_site.py::lang_attr`, `tools/make_site.py::doc_lang`, `tools/make_site.py::page`, `tools/make_site.py::sidebar`, `tools/make_site.py::toc`, `tools/make_site.py::badge`, `tools/make_site.py::home`, `tools/make_site.py::load_config`, `tools/site/page.html` | `tools/test_make_site.py::SiteTest.test_page_language` |
+| R24 | `tools/make_site.py::fit_index`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget` |
+| R25 | `tools/make_site.py::Renderer.citation` | `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
