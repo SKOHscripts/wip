@@ -112,7 +112,8 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 
 ### Non-functional requirements
 
-- Standard library only, like every script of `tools/` (`--fetch` calls the `gh` and `git` command lines).
+- Standard library only: the portal does not need the pinned dependencies of the documentation site (`--fetch` calls
+  the `gh` and `git` command lines).
 - No third party at run time: no script, font or stylesheet from another origin; no JavaScript at all.
 - Each page readable at 360 px wide without horizontal scrolling, the Gantt chart excepted, which scrolls inside its
   own box.
@@ -135,8 +136,9 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - **Design**: provisional styling only (decision 0002, point 4); the suite theme comes with #1.
 - **Suite bar and search across the three sites**: [#21](https://github.com/SKOHscripts/wip/issues/21).
 - **Custom domain**: [#22](https://github.com/SKOHscripts/wip/issues/22).
-- **The shared documentation generator**: [#18](https://github.com/SKOHscripts/wip/issues/18) replaces
-  `make_portal.py` when it comes.
+- **Rebuilding the portal on the shared documentation generator** ([docs-site spec](docs-site.md)), as decision 0002
+  plans: the generator is in wip since [#18](https://github.com/SKOHscripts/wip/issues/18), and the portal keeps
+  `make_portal.py` until that is done.
 - **Compatibility**: the released versions inside a range are not listed, the range is shown as written; the versions
   of wip have no table of their own (`CHANGELOG.md` and its releases list them); a tool's release does not refresh the
   page at once, since a tool cannot start a wip workflow without a personal token (as for the Gantt, [gantt spec](gantt.md)).
@@ -214,9 +216,9 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 - **README: a link only** (owner, 2026-12-06, answer to this spec's open question): the README keeps its "Progress"
   heading with a sentence and a link to the portal; the generated table leaves it ([gantt spec](gantt.md) R11
   withdrawn). Rejected: keeping the daily table on the README as well.
-- **Links written as repository paths** (2026-12-06): the sources stay readable and checked on GitHub (lychee), and
-  the build maps them to pages. Rejected: writing portal URLs in the sources, which lychee cannot check and GitHub
-  shows broken.
+- **Links written as repository paths** (2026-12-06): the sources stay readable on GitHub and checked by the build
+  (R5), which maps them to pages. Rejected: writing portal URLs in the sources, which no offline check can follow and
+  GitHub shows broken.
 - **The register is generated** (2026-12-06): number, title, status and date come from each decision file, so a new
   decision appears without editing an index. A decision without a valid status line fails the build.
 - **Pitfall**: a hidden label (`visually-hidden`, absolutely positioned) escapes a scrolling table unless the table is

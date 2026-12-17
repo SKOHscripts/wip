@@ -20,7 +20,7 @@ Founding decision: [0001](../decisions/0001-suite-and-common-repository.md).
   dates ([#15](https://github.com/SKOHscripts/wip/issues/15), deferred).
 - **Decisions to take**: the
   [open issues labelled `decision` in the three repositories](https://github.com/search?q=repo%3ASKOHscripts%2Fwip+repo%3ASKOHscripts%2Fhermes+repo%3ASKOHscripts%2FKairos+is%3Aissue+is%3Aopen+label%3Adecision&type=issues).
-- **Questions to the owner**: the private register named in [`CLAUDE.md`](../../CLAUDE.md#questions-to-the-owner).
+- **Questions to the owner**: the private register named in [`.claude/suite.md`](../../.claude/suite.md#questions-to-the-owner).
 
 Labels: one type (`bug`, `enhancement`, `documentation`, `infrastructure`, `decision`, `epic`), a state while the
 issue cannot start (`needs-decision`, `needs-spec`, `deferred`), and the step. The exact list is

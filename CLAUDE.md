@@ -17,7 +17,7 @@ It holds what both tools share, and nothing that belongs to only one of them: th
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
 holds decisions, the plan, the common labels, the portal, the shared Claude Code files and GitHub templates, the
-code map generator and the version checks.
+code map generator, the documentation-site generator and the version checks.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -34,7 +34,10 @@ code map generator and the version checks.
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
-- `tools/`: standard-library Python scripts used by CI, each with its tests (`tools/test_*.py`).
+- `tools/`: Python scripts used by CI, each with its tests (`tools/test_*.py`), on the standard library alone except
+  the documentation-site generator `tools/make_site.py`, whose dependencies are pinned with their hashes in
+  `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)). HERMES and Kairos run it, and the code map generator,
+  from their `wip` submodule; wip runs its check on its own documents (`docs-site.json`).
 - `CHANGELOG.md` and `tools/versions.py`: the versions of wip and the version checks HERMES and Kairos run at their
   releases ([decision 0005](docs/decisions/0005-coherent-versions.md), [spec](docs/spec/versions.md)).
 
@@ -80,12 +83,13 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 ## Checks
 
 ```bash
+pip install --require-hashes -r tools/requirements-site.txt   # once, in a virtual environment: the site generator
 python3 -m unittest discover -s tools -p 'test_*.py'
 python3 tools/check_labels.py
 python3 tools/make_code_map.py --check   # the specs cite only files, functions and tests that exist
 python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
 python3 tools/make_portal.py --check  # the portal builds: pages in both languages, links, placeholders, decisions
-lychee --offline --no-progress './**/*.md'   # links between Markdown files, when lychee is installed
+python3 tools/make_site.py --check    # wip's documents: links and anchors, requirement references, decision files
 ```
 
 CI (`.github/workflows/checks.yml`) runs the same checks on every push.

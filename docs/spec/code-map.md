@@ -65,7 +65,8 @@ configures the generator. Nobody needs a permission.
 
 - `code-map.json` keys: `repo` (for example `https://github.com/SKOHscripts/Kairos`), `src` (directories relative to
   the root, default `["."]`), `specs` (default `docs/spec`), `strip` (for example `com.skohscripts.kairos.`), `graph`
-  (`file` or `package`), `template` (path relative to the root). `--src` overrides `src`.
+  (`file` or `package`), `template` (path relative to the root). `--src` overrides `src`. The documentation site
+  takes the repository's URL from `repo` too (`docs-site.md` R18).
 - Production module: any `.py` or `.kt` file in a source directory. Excluded: files named conftest.py, test_*.py or
   *_test.py, anything under a `tests` directory, Kotlin files in a test source set (a directory named `test` or ending
   in `Test`, such as `commonTest`), and the directories `.git`, `.venv`, `venv`, `__pycache__`, `node_modules`,
@@ -137,8 +138,8 @@ configures the generator. Nobody needs a permission.
 - An index file committed to a repository: it would go stale between commits; generating it on demand is always
   correct.
 - Failing on modules without a spec: deferred to a traceability check (SKOHscripts/hermes#26), see § Decisions.
-- The documentation-site generator ([#18](https://github.com/SKOHscripts/wip/issues/18)): until it moves here, HERMES
-  renders the page in its own site from `data`, `svg` and `module_list`.
+- The documentation site: its own generator ([docs-site spec](docs-site.md)) renders the page in the site from
+  `data`, `svg` and `module_list`.
 - Running `--check` in Kairos: its older French specs cite files loosely; it starts when they are rewritten
   (decision 0004).
 
@@ -183,8 +184,8 @@ order) and `modules` (the nodes: `id`, `label`, `package` (its column), `lines`,
 | `--html FILE` | Writes the page from the template; exit 2 without one. |
 | `--stamp TEXT` | Commit recorded in the model, shown on the page and used in its links. |
 
-Python interface for a documentation site: `build`, `data`, `svg`, `module_list(model, spec_href, file_href)`,
-`names_in`, `matches`, `source_files`, `NOT_IMPLEMENTED_RE`.
+Python interface for a documentation site: `build`, `load_config`, `CONFIG`, `data`, `svg`,
+`module_list(model, spec_href, file_href)`, `names_in`, `matches`, `source_files`, `NOT_IMPLEMENTED_RE`.
 
 ### Traceability
 
