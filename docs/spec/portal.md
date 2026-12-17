@@ -132,16 +132,17 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 
 ### Success criteria
 
-- R1: the workflow builds on push and after "Suite Gantt refresh" (`tools/test_make_portal.py::test_workflow_triggers`).
-- R2, R3: the built site holds every page in its languages, with the menu and the language link (`tools/test_make_portal.py::test_pages_and_menu`); the Markdown subset renders without loss (`tools/test_make_portal.py::test_markdown_subset`); links to the sites of the suite keep the repository's case (`tools/test_make_portal.py::test_site_links_keep_the_repository_case`).
-- R4: the chart puts each issue in its wave and links it (`tools/test_make_portal.py::test_gantt_html`).
-- R5: a missing French source, a broken link, an unknown placeholder and a bad status line are reported (`tools/test_make_portal.py::test_check_reports_errors`); `--out` writes the site (`tools/test_make_portal.py::test_out_writes_the_site`); the repository's portal builds (`tools/test_make_portal.py::test_repository_portal_builds`).
-- R6: the README holds the portal links and no planned-content table (`tools/test_make_portal.py::test_readme_points_to_portal`).
+- R1: the workflow builds on push and after "Suite Gantt refresh" (`tools/test_make_portal.py::PortalTest.test_workflow_triggers`).
+- R2, R3: the built site holds every page in its languages, with the menu and the language link (`tools/test_make_portal.py::PortalTest.test_pages_and_menu`).
+- R2: the Markdown subset renders without loss (`tools/test_make_portal.py::PortalTest.test_markdown_subset`); links to the sites of the suite keep the repository's case (`tools/test_make_portal.py::PortalTest.test_site_links_keep_the_repository_case`).
+- R4: the chart puts each issue in its wave and links it (`tools/test_make_portal.py::PortalTest.test_gantt_html`).
+- R5: a missing French source, a broken link, an unknown placeholder and a bad status line are reported (`tools/test_make_portal.py::PortalTest.test_check_reports_errors`); `--out` writes the site (`tools/test_make_portal.py::PortalTest.test_out_writes_the_site`); the repository's portal builds (`tools/test_make_portal.py::PortalTest.test_repository_portal_builds`).
+- R6: the README holds the portal links and no planned-content table (`tools/test_make_portal.py::PortalTest.test_readme_points_to_portal`).
 - R7: the table groups the releases before versions, links each version, and shows a pin that is no release, a
-  missing, a `*` and an invalid `suite.json`, a tool without release and a missing snapshot, in both languages (`tools/test_make_portal.py::test_compatibility_html`); the page is built in both languages and in the menu (`tools/test_make_portal.py::test_pages_and_menu`).
+  missing, a `*` and an invalid `suite.json`, a tool without release and a missing snapshot, in both languages (`tools/test_make_portal.py::PortalTest.test_compatibility_html`); the page is built in both languages and in the menu (`tools/test_make_portal.py::PortalTest.test_pages_and_menu`).
 - R8: from fake tags and API answers, the fetch keeps final releases only, reads the pin and `suite.json` only where
-  they exist, and gives the same file twice (`tools/test_make_portal.py::test_compatibility_is_fetched`); a rate limit, unreadable tags or `gh` missing exit with status 1 and leave the file as it was (`tools/test_make_portal.py::test_fetch_failure_writes_nothing`).
-- R9: the daily workflow runs `--fetch` with the built-in token and commits the snapshot only on change (`tools/test_make_portal.py::test_compatibility_refresh_workflow`).
+  they exist, and gives the same file twice (`tools/test_make_portal.py::PortalTest.test_compatibility_is_fetched`); a rate limit, unreadable tags or `gh` missing exit with status 1 and leave the file as it was (`tools/test_make_portal.py::PortalTest.test_fetch_failure_writes_nothing`).
+- R9: the daily workflow runs `--fetch` with the built-in token and commits the snapshot only on change (`tools/test_make_portal.py::PortalTest.test_compatibility_refresh_workflow`).
 - R10: every page carries the bar's head and markup in its language, with its root, the portal current, and the bar's
   files served; no other script (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`).
 - R11: one entry per heading section in both languages, with its menu entry and its language, each pointing to a page
@@ -214,14 +215,14 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1 | `.github/workflows/portal.yml` | `tools/test_make_portal.py::test_workflow_triggers` |
-| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::test_pages_and_menu`, `test_markdown_subset`, `test_site_links_keep_the_repository_case` |
-| R4 | `tools/make_portal.py::gantt_html` | `tools/test_make_portal.py::test_gantt_html` |
-| R5 | `tools/make_portal.py::main`, `build`, `.github/workflows/checks.yml` | `tools/test_make_portal.py::test_check_reports_errors`, `test_out_writes_the_site`, `test_repository_portal_builds` |
-| R6 | `README.md` | `tools/test_make_portal.py::test_readme_points_to_portal` |
-| R7 | `tools/make_portal.py::compatibility_html`, `portal/en/compatibility.md`, `portal/fr/compatibility.md` | `tools/test_make_portal.py::test_compatibility_html`, `test_pages_and_menu` |
-| R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `suite_range`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
-| R9 | `.github/workflows/gantt.yml` | `tools/test_make_portal.py::test_compatibility_refresh_workflow` |
+| R1 | `.github/workflows/portal.yml` | `tools/test_make_portal.py::PortalTest.test_workflow_triggers` |
+| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::PortalTest.test_pages_and_menu`, `test_markdown_subset`, `test_site_links_keep_the_repository_case` |
+| R4 | `tools/make_portal.py::gantt_html` | `tools/test_make_portal.py::PortalTest.test_gantt_html` |
+| R5 | `tools/make_portal.py::main`, `build`, `.github/workflows/checks.yml` | `tools/test_make_portal.py::PortalTest.test_check_reports_errors`, `test_out_writes_the_site`, `test_repository_portal_builds` |
+| R6 | `README.md` | `tools/test_make_portal.py::PortalTest.test_readme_points_to_portal` |
+| R7 | `tools/make_portal.py::compatibility_html`, `portal/en/compatibility.md`, `portal/fr/compatibility.md` | `tools/test_make_portal.py::PortalTest.test_compatibility_html`, `test_pages_and_menu` |
+| R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `suite_range`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::PortalTest.test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
+| R9 | `.github/workflows/gantt.yml` | `tools/test_make_portal.py::PortalTest.test_compatibility_refresh_workflow` |
 | R10 | `tools/make_portal.py::wrap`, `tools/make_portal.py::build`, `tools/make_portal.py::STYLE` | `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar` |
 | R11 | `tools/make_portal.py::search_entries`, `tools/make_portal.py::plain`, `tools/make_portal.py::section_of`, `tools/make_portal.py::build` | `tools/test_make_portal.py::PortalTest.test_search_index` |
 

@@ -145,7 +145,7 @@ class PortalTest(unittest.TestCase):
         self.assertIn("name: Suite Gantt refresh", gantt)
 
     def test_pages_and_menu(self):
-        """portal R2, R3: every page in its languages, the menu on each, the plan and decisions in English only."""
+        """portal R2, R3, R7: every page in its languages, the menu on each, the plan and decisions in English only."""
         with tempfile.TemporaryDirectory() as tmp:
             files = make_portal.build(fixture(tmp), SNAPSHOT)
         self.assertEqual(sorted(files), [
