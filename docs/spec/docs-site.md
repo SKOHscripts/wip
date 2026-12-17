@@ -179,8 +179,10 @@ The site is public and read-only. Nobody needs a permission.
   shown as code, never linked or checked.
 - A code citation links to GitHub at the commit given by `--stamp` (`main` without it), so the links of a published
   page always show the code that page was generated from.
-- The search index holds, per heading section: page title, section heading, anchor, plain text (Markdown removed), and
-  the IDs found in it.
+- The search index is `search-index.json` at the site's root, in the suite's format ([suite-bar spec](suite-bar.md),
+  § Business rules), with no `l`: one entry per heading section, plus one per requirement and per feature so that an ID
+  lands on its line; `s` is the entry's sidebar section (R3), `i` the requirement and feature IDs and the cited file
+  names found in it. Its ranking is the suite's.
 - The skills' front matter (`name`, `description`) is shown as the page title and lead, not as raw text.
 - The footer of the "Traceability" and "Code map" pages links to the generator that builds them: under `wip/tools/`
   in a repository that pins wip, under `tools/` in wip.
@@ -244,8 +246,10 @@ The site is public and read-only. Nobody needs a permission.
   portal keeps its own generator ([portal spec](portal.md)) until that is done.
 - **Each tool's adoption**: HERMES drops its copy and runs this one from its `wip` submodule
   (SKOHscripts/hermes#35); Kairos builds its site with it (SKOHscripts/Kairos#314).
-- **A search shared by the three sites**: [#21](https://github.com/SKOHscripts/wip/issues/21), which starts from this
-  search index.
+- **The suite bar, and its search across the three sites, on this site's pages**: SKOHscripts/hermes#36, from the
+  [suite-bar spec](suite-bar.md), which took this site's search index as the suite's format
+  ([#21](https://github.com/SKOHscripts/wip/issues/21)). Until then, the pages follow the system's light or dark
+  setting and ignore a choice made in the bar.
 - **A look per repository**: every site uses the stylesheet, script and fonts of `tools/site/` until the suite theme
   ([#1](https://github.com/SKOHscripts/wip/issues/1)); see § Decisions.
 - **Link checks of the Markdown files outside the site**: the check covers the documents of the listed sections and
@@ -283,7 +287,9 @@ The site is public and read-only. Nobody needs a permission.
 - `tools/site/page.html` is the single page template; `page` fills its placeholders (`@@NAME@@`, `@@ICON@@`,
   `@@LOGO@@`, `@@TITLE@@`, `@@NAV@@`, `@@BODY@@`…). `tools/site/style.css` holds the charter tokens and the layout.
   `tools/site/site.js` loads `search-index.json` and runs the search, highlights the table of contents, opens the
-  sidebar menu, filters the register and drives the code map graph. `tools/site/fonts/` holds IBM Plex Sans and Mono
+  sidebar menu, filters the register and drives the code map graph. Its search engine (`prepare`, `search`, `snippet`)
+  is the suite's, `wipSuite` of `tools/suite/suite.js` ([suite-bar spec](suite-bar.md)), which `build` serves as
+  `suite/suite.js` and every page loads before `site.js`. `tools/site/fonts/` holds IBM Plex Sans and Mono
   in WOFF2, with their licence (SIL OFL 1.1).
 - The code map page puts `make_code_map.svg` and `make_code_map.module_list` in the same template, with spec links to
   site pages.
@@ -320,7 +326,7 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R9 | `tools/make_site.py::register`, `tools/make_site.py::pitfalls` | `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order` |
 | R10 | `tools/make_site.py::traceability`, `tools/make_site.py::criteria`, `tools/make_site.py::test_state`, `tools/make_site.py::test_doc` | `tools/test_make_site.py::SiteTest.test_traceability_gaps` |
 | R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
-| R12, R13 | `tools/make_site.py::search_entries`, `tools/site/site.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size` |
+| R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/site/site.js`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
@@ -398,6 +404,9 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 None.
 
 ### Impacts on existing specs (applied)
+
+- [Suite-bar spec](suite-bar.md) (2026-12-17, #21): the format of the search index moved there, unchanged, and the
+  search engine of `tools/site/site.js` moved to `tools/suite/suite.js`, served as `suite/suite.js`.
 
 - [Portal spec](portal.md): "Standard library only, like every script of `tools/`" becomes standard library only for
   the portal; the "Links written as repository paths" decision names the portal's own check instead of the link check;

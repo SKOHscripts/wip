@@ -16,8 +16,8 @@ The common repository of **[wip]**, a suite of two tools, [HERMES](https://githu
 It holds what both tools share, and nothing that belongs to only one of them: the portal, the suite theme, the suite
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
-holds decisions, the plan, the common labels, the portal, the shared Claude Code files and GitHub templates, the
-code map generator, the documentation-site generator and the version checks.
+holds decisions, the plan, the common labels, the portal, the suite bar and search, the shared Claude Code files and
+GitHub templates, the code map generator, the documentation-site generator and the version checks.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -31,6 +31,9 @@ code map generator, the documentation-site generator and the version checks.
 - `portal/`: the portal's pages in English (`en/`) and French (`fr/`), built with the plan and the decisions by
   `tools/make_portal.py` ([spec](docs/spec/portal.md)), and `portal/compatibility.json`, the compatibility table of
   the releases of HERMES and Kairos, refreshed every day with the Gantt (`python3 tools/make_portal.py --fetch`).
+- `tools/suite/` and `tools/suite_bar.py`: the suite bar shown on the three sites, its search across their
+  `search-index.json` files, in one format, and the light or dark choice they share; the portal shows it, and HERMES
+  and Kairos take it from their `wip` submodule ([spec](docs/spec/suite-bar.md)).
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
@@ -84,7 +87,7 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 
 ```bash
 pip install --require-hashes -r tools/requirements-site.txt   # once, in a virtual environment: the site generator
-python3 -m unittest discover -s tools -p 'test_*.py'
+python3 -m unittest discover -s tools -p 'test_*.py'   # the suite bar's script runs in Node, skipped without it
 python3 tools/check_labels.py
 python3 tools/make_code_map.py --check   # the specs cite only files, functions and tests that exist
 python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
