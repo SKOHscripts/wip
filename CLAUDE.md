@@ -29,7 +29,8 @@ code map generator and the version checks.
   suite, copied into HERMES and Kairos by `tools/sync_claude.py` like the shared Claude Code files
   ([spec](docs/spec/templates.md)).
 - `portal/`: the portal's pages in English (`en/`) and French (`fr/`), built with the plan and the decisions by
-  `tools/make_portal.py` ([spec](docs/spec/portal.md)).
+  `tools/make_portal.py` ([spec](docs/spec/portal.md)), and `portal/compatibility.json`, the compatibility table of
+  the releases of HERMES and Kairos, refreshed every day with the Gantt (`python3 tools/make_portal.py --fetch`).
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
@@ -57,7 +58,7 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
    Kairos run from their `wip` submodule. Tests live in `tools/test_*.py`, and each test
    that proves a requirement starts its docstring with it (`"""shared-skills R5: …"""`).
 2. **Users read the portal**, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
-   [spec](docs/spec/portal.md)): what the suite is, its story, progress, roadmap, plan and decisions.
+   [spec](docs/spec/portal.md)): what the suite is, its story, progress, roadmap, compatibility, plan and decisions.
 3. **Push directly to `main`.** Owner's decision of 2026-12-04, for this repository only: it replaces the pull
    requests of the suite rules. HERMES and Kairos keep them.
 4. **Commit scopes**: `decisions`, `plan`, `labels`, `ci`, `workflow`, `tools`, `readme`, `portal`, `theme`, `skills`,

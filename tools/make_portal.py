@@ -1,44 +1,53 @@
 #!/usr/bin/env python3
 """Build the [wip] portal, the suite's site at https://skohscripts.github.io/wip/.
 
-Spec: docs/spec/portal.md. Pages are written in Markdown: Home, Progress and Story in portal/en/ and portal/fr/, the
-plan (docs/plan/README.md) and the decisions (docs/decisions/) in English only. Progress and the Gantt chart come from
-the committed snapshot through tools/make_gantt.py, so the portal shows what the daily refresh committed.
+Spec: docs/spec/portal.md. Pages are written in Markdown: Home, Progress, Compatibility and Story in portal/en/ and
+portal/fr/, the plan (docs/plan/README.md) and the decisions (docs/decisions/) in English only. Progress and the Gantt
+chart come from the committed snapshot through tools/make_gantt.py, the compatibility table from
+portal/compatibility.json, so the portal shows what the daily refresh committed.
 
     python3 tools/make_portal.py --out _site   # write the site into _site
     python3 tools/make_portal.py --check       # build in memory and report errors (CI)
+    python3 tools/make_portal.py --fetch       # refresh portal/compatibility.json from the tools' tags (gh, git)
 
 Standard library only. The Markdown renderer covers the subset these pages use; the shared documentation generator
 (issue #18) replaces it later.
 """
 
 import argparse
+import base64
 import html
+import itertools
 import json
 import posixpath
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import make_gantt
+import versions
 
 ROOT = Path(__file__).resolve().parent.parent
 OWNER = "SKOHscripts"
 GITHUB = f"https://github.com/{OWNER}/wip"
 LANGUAGES = ("en", "fr")
 # Pages written in both languages: portal/<language>/<source>.md, served at <prefix><page>/.
-BILINGUAL = (("index", ""), ("progress", "progress"), ("story", "story"))
+BILINGUAL = (("index", ""), ("progress", "progress"), ("compatibility", "compatibility"), ("story", "story"))
 PREFIX = {"en": "", "fr": "fr/"}
 PLAN = "docs/plan/README.md"
 CHART = "docs/plan/gantt.md"
 DECISIONS = "docs/decisions"
-PLACEHOLDERS = ("progress", "gantt", "steps")
+COMPATIBILITY = "portal/compatibility.json"
+TOOLS = {"hermes": "HERMES", "kairos": "Kairos"}
+PLACEHOLDERS = ("progress", "gantt", "steps", "compatibility")
 STATUS = re.compile(r"Status: (proposed|accepted|rejected|superseded by \d{4}) on (\d{4}-\d{2}-\d{2})\.")
 
 TEXT = {
     "en": {
-        "menu": [("", "Home"), ("progress", "Progress and roadmap"), ("story", "Story"), ("plan", "Plan"),
-                 ("decisions", "Decisions")],
+        "menu": [("", "Home"), ("progress", "Progress and roadmap"), ("compatibility", "Compatibility"),
+                 ("story", "Story"), ("plan", "Plan"), ("decisions", "Decisions")],
         "menu_label": "Portal", "other": "Français", "other_lang": "fr",
         "part": "Part", "progress": "Progress", "closed": "Closed issues", "step": "Suite step",
         "issue": "Issue", "wave": "Wave", "decision": "decision to take",
@@ -47,11 +56,17 @@ TEXT = {
                       "blocker. Highlighted rows are decisions to take. What each issue waits for, and the deferred "
                       "issues:",
         "register": ["Number", "Decision", "Status", "Date"],
+        "compat_head": ["{tool} version", "wip version", "Compatible {other} versions"],
+        "no_release": "No release yet.", "no_compatibility": "No compatibility data yet.",
+        "span": "{low} to {high} ({n} releases)", "before": "before versions",
+        "not_release": "not a release ({commit})", "any": "any version", "undeclared": "not declared",
+        "invalid": "invalid suite.json",
         "footer": "[wip] is free software under the GNU AGPL v3.0 or later.", "source": "Source code",
     },
     "fr": {
-        "menu": [("fr/", "Accueil"), ("fr/progress", "Avancement et feuille de route"), ("fr/story", "Histoire"),
-                 ("plan", "Plan (en anglais)"), ("decisions", "Décisions (en anglais)")],
+        "menu": [("fr/", "Accueil"), ("fr/progress", "Avancement et feuille de route"),
+                 ("fr/compatibility", "Compatibilité"), ("fr/story", "Histoire"), ("plan", "Plan (en anglais)"),
+                 ("decisions", "Décisions (en anglais)")],
         "menu_label": "Portail", "other": "English", "other_lang": "en",
         "part": "Partie", "progress": "Avancement", "closed": "Issues fermées", "step": "Étape de la suite",
         "issue": "Issue", "wave": "Vague", "decision": "décision à prendre",
@@ -60,6 +75,12 @@ TEXT = {
                       "dans la vague qui suit son dernier bloquant. Les lignes mises en avant sont des décisions à "
                       "prendre. Ce qu’attend chaque issue, et les issues reportées :",
         "register": ["Numéro", "Décision", "Statut", "Date"],
+        "compat_head": ["Version de {tool}", "Version de wip", "Versions compatibles de {other}"],
+        "no_release": "Aucune version publiée pour l’instant.",
+        "no_compatibility": "Pas encore de données de compatibilité.",
+        "span": "{low} à {high} ({n} versions)", "before": "avant les versions",
+        "not_release": "pas une version publiée ({commit})", "any": "toute version", "undeclared": "non déclaré",
+        "invalid": "suite.json invalide",
         "footer": "[wip] est un logiciel libre sous licence GNU AGPL v3.0 ou ultérieure.", "source": "Code source",
     },
 }
@@ -413,6 +434,85 @@ def steps_markdown(root):
     return "\n".join(line for line in section.splitlines() if line.startswith("|"))
 
 
+def compatibility_html(data, language):
+    """portal R7: per tool, its final releases newest first, with the wip of their pin and their declared range."""
+    text = TEXT[language]
+    if data is None:
+        return f"<p>{text['no_compatibility']}</p>"
+    out = []
+    for tool, name in TOOLS.items():
+        out.append(f'<h2 id="{tool}">{name}</h2>')
+        rows = data.get(tool) or []
+        if not rows:
+            out.append(f"<p>{text['no_release']}</p>")
+            continue
+        head = (h.format(tool=name, other=TOOLS[versions.OTHER[tool]]) for h in text["compat_head"])
+        out += ["<table>", "<thead><tr>" + "".join(f"<th>{html.escape(h)}</th>" for h in head) + "</tr></thead>",
+                "<tbody>"]
+        # Consecutive releases without a wip pin predate decision 0005: one row for the run, not one each.
+        for before, run in itertools.groupby(rows, key=lambda r: r["pin"] is None):
+            run = list(run)
+            if before:
+                low, high = run[-1]["version"], run[0]["version"]
+                span = low if len(run) == 1 else text["span"].format(low=low, high=high, n=len(run))
+                out.append(f"<tr><td>{span}</td><td>{text['before']}</td><td>{text['before']}</td></tr>")
+                continue
+            for r in run:
+                tool_cell = f'<a href="{versions.url(tool)}/releases/tag/v{r["version"]}">{r["version"]}</a>'
+                wip_cell = (f'<a href="{versions.url("wip")}/releases/tag/v{r["wip"]}">{r["wip"]}</a>' if r["wip"]
+                            else text["not_release"].format(commit=r["pin"][:7]))
+                compatible = r["compatible"]
+                range_cell = {None: text["undeclared"], "invalid": text["invalid"], "*": text["any"]}.get(
+                    compatible, html.escape(compatible or ""))
+                out.append(f"<tr><td>{tool_cell}</td><td>{wip_cell}</td><td>{range_cell}</td></tr>")
+        out += ["</tbody>", "</table>"]
+    return "\n".join(out)
+
+
+# --- Compatibility snapshot --------------------------------------------------------------------------------------
+
+def contents(api, tool, path, tag):
+    """portal R8: a file of a tool at a tag (contents API), None when absent; any error but a 404 is raised."""
+    try:
+        return api(f"repos/{versions.REPOS[tool]}/contents/{path}?ref={tag}")
+    except subprocess.CalledProcessError as error:
+        # gh fails alike on a 404 and on a rate limit: only a 404 means absent, or a failure reads "before versions".
+        if "HTTP 404" in (error.stderr or ""):
+            return None
+        raise
+
+
+def suite_range(raw, tool):
+    """The range a tool's suite.json declares for the other tool, or "invalid" when the versions check refuses it."""
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "suite.json").write_bytes(raw)
+        if versions.suite_problems(Path(tmp), tool):
+            return "invalid"
+    return json.loads(raw)["compatible"][versions.OTHER[tool]]
+
+
+def fetch_compatibility(api=make_gantt.gh_api, run=subprocess.run):
+    """portal R8: per tool, each final release newest first, with its wip pin, the wip version on it, and its range."""
+    # Sorted ascending, so the greatest wip tag wins when several point to the same commit.
+    wip = {commit: version for version, commit in sorted(versions.remote_tags("wip", run).items())}
+    data = {}
+    for tool in TOOLS:
+        rows = []
+        for version in sorted(versions.remote_tags(tool, run), reverse=True):
+            tag = "v" + versions.show(version)
+            item = contents(api, tool, "wip", tag)
+            pin = item["sha"] if item and item.get("type") == "submodule" else None
+            compatible = None
+            if pin:
+                suite = contents(api, tool, "suite.json", tag)
+                if suite is not None:
+                    compatible = suite_range(base64.b64decode(suite["content"]), tool)
+            rows.append({"version": versions.show(version), "pin": pin,
+                         "wip": versions.show(wip[pin]) if pin in wip else None, "compatible": compatible})
+        data[tool] = rows
+    return data
+
+
 # --- Build -------------------------------------------------------------------------------------------------------
 
 def decision_files(root):
@@ -425,6 +525,9 @@ def build(root=ROOT, snapshot=None):
     files = {"style.css": STYLE}
     if snapshot is None:
         snapshot = json.loads((root / make_gantt.SNAPSHOT.relative_to(make_gantt.ROOT)).read_text(encoding="utf-8"))
+    compatibility_path = root / COMPATIBILITY
+    compatibility = (json.loads(compatibility_path.read_text(encoding="utf-8")) if compatibility_path.exists()
+                     else None)
 
     def add(page, language, source, text, other_page, blocks=None):
         page = page.strip("/")
@@ -456,6 +559,7 @@ def build(root=ROOT, snapshot=None):
                 "progress": lambda href, lang=language: progress_html(snapshot, lang),
                 "gantt": lambda href, lang=language: gantt_html(snapshot, lang),
                 "steps": lambda href: markdown(steps_markdown(root), href),
+                "compatibility": lambda href, lang=language: compatibility_html(compatibility, lang),
             }
             add(PREFIX[language] + page, language, path, (root / path).read_text(encoding="utf-8"),
                 PREFIX[other] + page, blocks)
@@ -490,12 +594,28 @@ def build(root=ROOT, snapshot=None):
     return files
 
 
-def main(argv=None, root=ROOT, snapshot=None):
+def main(argv=None, root=ROOT, snapshot=None, api=make_gantt.gh_api, run=subprocess.run):
     parser = argparse.ArgumentParser(description="Build the [wip] portal (docs/spec/portal.md).")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--out", type=Path, help="write the site into this folder")
     mode.add_argument("--check", action="store_true", help="build in memory and report errors")
+    mode.add_argument("--fetch", action="store_true", help=f"refresh {COMPATIBILITY} from the tools' tags (gh, git)")
     args = parser.parse_args(argv)
+    if args.fetch:
+        try:
+            data = fetch_compatibility(api, run)
+        except subprocess.CalledProcessError as error:
+            print(f"gh failed: {error.stderr or error}", file=sys.stderr)
+            return 1
+        except FileNotFoundError as error:
+            print(f"{error.filename} is not installed", file=sys.stderr)
+            return 1
+        except versions.TagsUnreadable as error:
+            print(error, file=sys.stderr)
+            return 1
+        (root / COMPATIBILITY).write_text(make_gantt.dump(data), encoding="utf-8")
+        print(f"{COMPATIBILITY} written")
+        return 0
     try:
         files = build(root, snapshot)
     except BuildError as error:
