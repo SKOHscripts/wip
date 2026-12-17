@@ -7,7 +7,7 @@ HERMES and Kairos, configured per repository. Files covered: `tools/make_site.py
 stylesheet, script, fonts and their licence), `tools/requirements-site.txt`, `docs-site.json` and `code-map.json` (wip's
 configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`._
 
-Status: specified on 2026-12-17, not implemented. Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18). Moved
+Status: implemented on 2026-12-17. Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18). Moved
 from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 

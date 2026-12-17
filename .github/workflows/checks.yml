@@ -4,9 +4,9 @@
 # - the specs cite only code that exists (code map check);
 # - the suite Gantt (docs/plan/gantt.md) matches its committed snapshot, offline;
 # - the portal builds (docs/spec/portal.md R5);
-# - links between the Markdown files, offline: a broken relative link fails, external links are not fetched.
+# - wip's documents build as a documentation site: a broken link or anchor, an unknown requirement or a malformed
+#   decision fails (docs/spec/docs-site.md R2).
 # Also called by "wip release" before it tags a version (docs/spec/versions.md R2).
-# The link check gives way to the documentation-site generator's own check once it moves here (issue #18).
 name: wip checks
 
 on:
@@ -44,8 +44,5 @@ jobs:
         run: python3 tools/make_gantt.py --check
       - name: Portal builds (docs/spec/portal.md R5)
         run: python3 tools/make_portal.py --check
-      - name: Links between Markdown files
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: --offline --no-progress './**/*.md'
-          fail: true
+      - name: Documentation builds (docs/spec/docs-site.md R2)
+        run: python3 tools/make_site.py --check

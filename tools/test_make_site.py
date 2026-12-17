@@ -406,6 +406,16 @@ class SiteTest(unittest.TestCase):
             self.assertEqual(2, ms.main(["--root", str(self.root), "--check"]))
         self.assertIn("docs-site.json is missing", err.getvalue())
 
+    def test_wip_checks_run_the_site_check(self):
+        """docs-site R2: wip's checks install the pinned dependencies and run --check on wip, which builds without
+        error; the former link check is gone."""
+        workflow = (ROOT / ".github" / "workflows" / "checks.yml").read_text(encoding="utf-8")
+        self.assertIn("pip install --require-hashes -r tools/requirements-site.txt", workflow)
+        self.assertIn("python3 tools/make_site.py --check", workflow)
+        self.assertNotIn("lychee", workflow)
+        _, site = ms.build(ROOT, STAMP, DATE)
+        self.assertEqual([], site.errors)
+
 
 if __name__ == "__main__":
     unittest.main()
