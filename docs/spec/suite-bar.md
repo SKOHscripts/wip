@@ -322,13 +322,13 @@ named by R4 with the three links (`data-site` on each, `aria-current="true"` on 
 
 None.
 
-### Impacts on existing specs
+### Impacts on existing specs (applied)
 
-- [Portal spec](portal.md): two requirements, every page carries the bar, and the build writes `search-index.json`
-  (one entry per heading section of every page, in both languages, each with `l` and its menu entry as `s`); the
-  non-functional "no JavaScript at all" gets the bar's script and head line as its one exception; the out-of-scope
-  entry about #21 goes; its stylesheet writes its colours with `light-dark()`.
+- [Portal spec](portal.md): R10 (every page carries the bar) and R11 (the build writes `search-index.json`, one entry
+  per heading section of every page, in both languages, each with `l` and its menu entry as `s`); the non-functional
+  "no JavaScript at all" has the bar's script and head line as its one exception; the out-of-scope entry about #21 is
+  gone; its stylesheet writes its colours with `light-dark()`.
 - [Docs-site spec](docs-site.md): the business rule on the search index points to this format instead of defining it;
-  R12's ranking is described here; `tools/site/site.js` uses the engine of `tools/suite/suite.js`, which the generator
-  serves as `suite/suite.js`; the out-of-scope entry about #21 points here.
-- `CLAUDE.md`: the repository holds the suite bar and search.
+  `tools/site/site.js` uses the engine of `tools/suite/suite.js`, which the generator serves as `suite/suite.js`; the
+  out-of-scope entry about #21 points to SKOHscripts/hermes#36.
+- `CLAUDE.md`: the repository holds the suite bar and search; the unit tests run the bar's script in Node.

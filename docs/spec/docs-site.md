@@ -179,8 +179,10 @@ The site is public and read-only. Nobody needs a permission.
   shown as code, never linked or checked.
 - A code citation links to GitHub at the commit given by `--stamp` (`main` without it), so the links of a published
   page always show the code that page was generated from.
-- The search index holds, per heading section: page title, section heading, anchor, plain text (Markdown removed), and
-  the IDs found in it.
+- The search index is `search-index.json` at the site's root, in the suite's format ([suite-bar spec](suite-bar.md),
+  § Business rules), with no `l`: one entry per heading section, plus one per requirement and per feature so that an ID
+  lands on its line; `s` is the entry's sidebar section (R3), `i` the requirement and feature IDs and the cited file
+  names found in it. Its ranking is the suite's.
 - The skills' front matter (`name`, `description`) is shown as the page title and lead, not as raw text.
 - The footer of the "Traceability" and "Code map" pages links to the generator that builds them: under `wip/tools/`
   in a repository that pins wip, under `tools/` in wip.
@@ -244,8 +246,10 @@ The site is public and read-only. Nobody needs a permission.
   portal keeps its own generator ([portal spec](portal.md)) until that is done.
 - **Each tool's adoption**: HERMES drops its copy and runs this one from its `wip` submodule
   (SKOHscripts/hermes#35); Kairos builds its site with it (SKOHscripts/Kairos#314).
-- **A search shared by the three sites**: [#21](https://github.com/SKOHscripts/wip/issues/21), which starts from this
-  search index.
+- **The suite bar, and its search across the three sites, on this site's pages**: SKOHscripts/hermes#36, from the
+  [suite-bar spec](suite-bar.md), which took this site's search index as the suite's format
+  ([#21](https://github.com/SKOHscripts/wip/issues/21)). Until then, the pages follow the system's light or dark
+  setting and ignore a choice made in the bar.
 - **A look per repository**: every site uses the stylesheet, script and fonts of `tools/site/` until the suite theme
   ([#1](https://github.com/SKOHscripts/wip/issues/1)); see § Decisions.
 - **Link checks of the Markdown files outside the site**: the check covers the documents of the listed sections and
@@ -400,6 +404,9 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 None.
 
 ### Impacts on existing specs (applied)
+
+- [Suite-bar spec](suite-bar.md) (2026-12-17, #21): the format of the search index moved there, unchanged, and the
+  search engine of `tools/site/site.js` moved to `tools/suite/suite.js`, served as `suite/suite.js`.
 
 - [Portal spec](portal.md): "Standard library only, like every script of `tools/`" becomes standard library only for
   the portal; the "Links written as repository paths" decision names the portal's own check instead of the link check;
