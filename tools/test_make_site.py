@@ -289,6 +289,10 @@ class SiteTest(unittest.TestCase):
         self.assertIn("Items drift.", by_url["spec/sync/#problem-and-goal"]["x"])
         self.assertEqual("Specifications", by_url["spec/sync/#r1"]["s"])
         self.assertIn('fetch(root + "search-index.json")', files["site.js"])
+        # The engine is the suite's (suite-bar spec), served by the site and loaded before site.js.
+        self.assertIn("exports.wipSuite", files["suite/suite.js"])
+        self.assertIn('<script src="../../suite/suite.js" defer></script>\n<script src="../../site.js"',
+                      files["spec/sync/index.html"])
         # On the real repository: the index and every page stay under budget.
         real, _ = ms.build(ROOT, STAMP, DATE)
         self.assertLess(len(real["search-index.json"]), 1_500_000)

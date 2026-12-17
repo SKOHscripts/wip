@@ -1,5 +1,6 @@
 // Documentation site of the [wip] suite (docs/spec/docs-site.md): search (R12, R13), "On this page" highlight,
-// sidebar menu at phone width, copy of heading links (R8), table filters (R9) and the code map graph (R7). No
+// sidebar menu at phone width, copy of heading links (R8), table filters (R9) and the code map graph (R7). The search
+// engine is the suite's, wipSuite (tools/suite/suite.js, docs/spec/suite-bar.md), loaded before this script. No
 // dependency, no request outside the site: the search index is a file of the site, fetched on the first focus of the
 // search field.
 (() => {
@@ -10,8 +11,7 @@
   const PER_SECTION = 6, MAX_RESULTS = 40;
 
   const ready = (fn) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn();
-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const { fold, escapeHtml, prepare, search, snippet, terms } = window.wipSuite;  // tools/suite/suite.js
 
   // ---- Search ------------------------------------------------------------------------------------------------------
   function setupSearch() {
@@ -24,52 +24,12 @@
     function load() {
       if (!loading) {
         loading = fetch(root + "search-index.json").then((r) => r.json()).then((entries) => {
-          index = entries.map((e) => ({ ...e, hay: fold([e.p, e.h, e.x, e.i.join(" ")].join(" ")),
-            head: fold(e.h + " " + e.p), ids: e.i.map(fold) }));
+          index = prepare(entries);
+          if (!index) throw new TypeError("not an array");
           if (input.value.trim()) run();
         }).catch(() => { status.textContent = "The search index could not be loaded."; });
       }
       return loading;
-    }
-
-    function snippet(text, terms) {
-      const folded = fold(text);
-      let at = -1;
-      for (const t of terms) { const i = folded.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
-      const start = Math.max(0, at - 60), end = Math.min(text.length, (at < 0 ? 0 : at) + 140);
-      let out = (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "");
-      out = escapeHtml(out);
-      const pattern = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-      if (!pattern) return out;
-      // Highlight on the folded text, so that accents do not hide a match.
-      const raw = out, f = fold(raw), re = new RegExp(pattern, "g");
-      let html = "", last = 0, m;
-      while ((m = re.exec(f)) !== null) {
-        if (!m[0]) { re.lastIndex++; continue; }
-        html += raw.slice(last, m.index) + "<mark>" + raw.slice(m.index, m.index + m[0].length) + "</mark>";
-        last = m.index + m[0].length;
-      }
-      return html + raw.slice(last);
-    }
-
-    function search(query) {
-      const q = fold(query.trim());
-      const terms = q.split(/\s+/).filter(Boolean);
-      if (!terms.length) return [];
-      const hits = [];
-      index.forEach((e, n) => {
-        if (!terms.every((t) => e.hay.includes(t))) return;
-        let score = 0;
-        if (e.ids.includes(q)) score += 1000;  // exact ID or file name first
-        else if (e.ids.some((id) => terms.includes(id))) score += 400;
-        for (const t of terms) {
-          if (e.head.includes(t)) score += 20;
-          score += Math.min(5, e.hay.split(t).length - 1);
-        }
-        hits.push({ e, score, n });
-      });
-      hits.sort((a, b) => b.score - a.score || a.n - b.n);
-      return hits;
     }
 
     function close() {
@@ -91,8 +51,8 @@
       const query = input.value;
       if (!query.trim()) { close(); list.innerHTML = ""; status.textContent = ""; return; }
       if (!index) { load(); return; }
-      const terms = fold(query.trim()).split(/\s+/).filter(Boolean);
-      const hits = search(query);
+      const words = terms(query);
+      const hits = search(index, query);
       const groups = new Map(SECTIONS.map((s) => [s, []]));
       let shown = 0;
       for (const h of hits) {
@@ -111,7 +71,7 @@
         for (const { e } of group) {
           const where = e.h === e.p ? escapeHtml(e.p) : `${escapeHtml(e.h)} <span>· ${escapeHtml(e.p)}</span>`;
           html += `<a role="option" id="result-${id++}" aria-selected="false" href="${root}${e.u}">` +
-            `<span class="where">${where}</span><span class="snippet">${snippet(e.x, terms)}</span></a>`;
+            `<span class="where">${where}</span><span class="snippet">${snippet(e.x, words)}</span></a>`;
         }
         html += "</div>";
       }

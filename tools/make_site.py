@@ -964,6 +964,8 @@ def build(root: pathlib.Path, stamp: str | None = None, date: str | None = None)
     out["search-index.json"] = json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     for asset in sorted(p for p in SITE_DIR.rglob("*") if p.is_file() and p.name != "page.html"):
         out[asset.relative_to(SITE_DIR).as_posix()] = asset.read_bytes()
+    # The search engine is the suite's (docs/spec/suite-bar.md): site.js uses it.
+    out["suite/suite.js"] = (SITE_DIR.parent / "suite" / "suite.js").read_bytes()
     if logo := site.config["logo"]:
         if (root / logo).is_file():
             out["logo.svg"] = (root / logo).read_bytes()

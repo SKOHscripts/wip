@@ -283,7 +283,9 @@ The site is public and read-only. Nobody needs a permission.
 - `tools/site/page.html` is the single page template; `page` fills its placeholders (`@@NAME@@`, `@@ICON@@`,
   `@@LOGO@@`, `@@TITLE@@`, `@@NAV@@`, `@@BODY@@`…). `tools/site/style.css` holds the charter tokens and the layout.
   `tools/site/site.js` loads `search-index.json` and runs the search, highlights the table of contents, opens the
-  sidebar menu, filters the register and drives the code map graph. `tools/site/fonts/` holds IBM Plex Sans and Mono
+  sidebar menu, filters the register and drives the code map graph. Its search engine (`prepare`, `search`, `snippet`)
+  is the suite's, `wipSuite` of `tools/suite/suite.js` ([suite-bar spec](suite-bar.md)), which `build` serves as
+  `suite/suite.js` and every page loads before `site.js`. `tools/site/fonts/` holds IBM Plex Sans and Mono
   in WOFF2, with their licence (SIL OFL 1.1).
 - The code map page puts `make_code_map.svg` and `make_code_map.module_list` in the same template, with spec links to
   site pages.
@@ -320,7 +322,7 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R9 | `tools/make_site.py::register`, `tools/make_site.py::pitfalls` | `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order` |
 | R10 | `tools/make_site.py::traceability`, `tools/make_site.py::criteria`, `tools/make_site.py::test_state`, `tools/make_site.py::test_doc` | `tools/test_make_site.py::SiteTest.test_traceability_gaps` |
 | R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
-| R12, R13 | `tools/make_site.py::search_entries`, `tools/site/site.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size` |
+| R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/site/site.js`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
