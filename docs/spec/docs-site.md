@@ -397,7 +397,7 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 
 None.
 
-### Impacts on existing specs
+### Impacts on existing specs (applied)
 
 - [Portal spec](portal.md): "Standard library only, like every script of `tools/`" becomes standard library only for
   the portal; the "Links written as repository paths" decision names the portal's own check instead of the link check;

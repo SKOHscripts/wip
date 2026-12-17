@@ -126,7 +126,7 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 
 ### Non-functional requirements
 
-- Python standard library only, like the other tools of wip; runs on Linux, macOS and Windows.
+- Python standard library only; runs on Linux, macOS and Windows.
 - No network access: the source is the local checkout.
 - The copy is deterministic: two runs in a row write nothing the second time.
 

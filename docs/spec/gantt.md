@@ -94,7 +94,7 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
 
 ### Non-functional requirements
 
-- Python standard library only, like the other scripts of `tools/` (`--fetch` calls the `gh` command line).
+- Python standard library only (`--fetch` calls the `gh` command line).
 - Generation is offline and deterministic: the same snapshot always gives the same file, byte for byte.
 
 ### Success criteria
