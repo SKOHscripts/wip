@@ -134,6 +134,8 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   waiting for #18, which leaves users without a site for a whole step.
 - **Standard library, a Markdown subset** (2026-12-06): `tools/` stays dependency-free; the pages are ours, so their
   Markdown can stay simple. Rejected: `markdown-it-py`, which #18 may bring with the shared generator.
+  Pitfall: bold around a link, `**[name](url)**`, is not rendered and shows its asterisks; write the bold inside the
+  label, `[**name**](url)` (#41, 2026-12-17).
 - **Gantt in HTML and CSS** (2026-12-06): the portal serves no third-party script, and Mermaid would have to be bundled
   (several MB). Rejected: Mermaid in the page; an SVG rendered in CI with Node. It is a table: one column per wave,
   the bar a filled cell, its wave and "decision to take" written for screen readers. The Kairos version markers of
