@@ -7,8 +7,9 @@ HERMES and Kairos, configured per repository. Files covered: `tools/make_site.py
 stylesheet, script, fonts and their licence), `tools/requirements-site.txt`, `docs-site.json` and `code-map.json` (wip's
 configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`._
 
-Status: implemented on 2026-12-17. Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18). Moved
-from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
+Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
+(R6, R12, R13 and R18 amended, R19 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
 ## 1. Business need
@@ -73,8 +74,8 @@ The site is public and read-only. Nobody needs a permission.
 #### Navigation
 
 - **R6.** Every page has:
-  - a top bar with the repository's logo, when it has one, and its name (link to the home page), the search field
-    (R12) and a link to the repository;
+  - a top bar with the repository's logo, when it has one, and its name (link to the home page), and a link to the
+    repository; it has no search field of its own, the search is the suite bar's (R12, R19) above it;
   - a left sidebar with every section and its pages, the current page highlighted and its section expanded;
   - an "On this page" table of contents built from the page's level-2 and level-3 headings, highlighting the heading
     being read;
@@ -112,12 +113,16 @@ The site is public and read-only. Nobody needs a permission.
 
 #### Search
 
-- **R12.** The search field searches the full text of every page (titles, headings, body, requirement and feature IDs,
-  cited file names). Results appear as the user types, grouped by section, each with its page, its heading and a
-  snippet with the matching words highlighted. An exact ID or file name (`R3`, `GRD-01`, `make_site.py`) is listed
-  first. The `/` key focuses the field; arrow keys move through the results; Enter opens one; Escape closes the list. A
-  search with no result says "No result for "<query>"".
-- **R13.** The search works from the published files alone: no service, no request outside the site.
+- **R12.** The search is the suite bar's (R19), and its field is the page's only one: it searches the full text of
+  every page (titles, headings, body, requirement and feature IDs, cited file names) through the site's
+  `search-index.json`. Results, their keyboard behaviour (the `/` key, arrow keys, Enter, Escape) and the "No result"
+  sentence are those of [suite-bar R4 and R9](suite-bar.md). An exact ID or file name (`R3`, `GRD-01`, `make_site.py`)
+  is still listed first, by the suite's ranking. Amended by #42: the site's own grouping of results by sidebar
+  section, 6 per section and 40 in all, is withdrawn: the bar groups by site, 8 per site. A site with no `site` key
+  (R18) has no search field.
+- **R13.** The search works from the published files alone: no service, no third party. Amended by #42: besides its
+  own `search-index.json`, a page served from the suite's origin fetches the two other sites' indexes there, as
+  suite-bar R7 says, and nothing else.
 
 #### Code map and Kotlin
 
@@ -140,10 +145,23 @@ The site is public and read-only. Nobody needs a permission.
 #### Configuration
 
 - **R18.** A repository configures the site in `docs-site.json` at its root: its name, its logo, its sections (R3),
-  its "About" pages and whether a decision's status line names its issue (R5). The repository's GitHub URL is the
-  `repo` of its `code-map.json` (`code-map.md` R6). When `docs-site.json` is missing or not valid JSON,
-  has no name or no sections, or lists an unknown section, or when `code-map.json` gives no `repo`, the generator
-  writes nothing and exits with status 2, naming the file and the problem.
+  its "About" pages, whether a decision's status line names its issue (R5) and, since #42, its `site` among the
+  suite's (R19). The repository's GitHub URL is the `repo` of its `code-map.json` (`code-map.md` R6). When
+  `docs-site.json` is missing or not valid JSON, has no name or no sections, lists an unknown section, or has a `site`
+  that is not one of the suite's, or when `code-map.json` gives no `repo`, the generator writes nothing and exits with
+  status 2, naming the file and the problem.
+- **R19.** When `docs-site.json` has a `site` (R18), every page of the site, the code map's too, starts with the suite
+  bar of that site ([suite-bar spec](suite-bar.md)), above the page's top bar (R6), in English, with the link of that
+  site marked as the current one. The page takes the bar from `tools/suite_bar.py`, which writes its markup and its
+  `<head>` lines; the site serves the bar's files as `suite/suite.css` and `suite/suite.js`. The page shows the kept
+  light or dark choice from its first paint, and its stylesheet honours that choice: the dark colours apply when the
+  reader chose dark, or when the reader chose nothing and the system is dark (suite-bar R12, R13, § Interfaces step 4).
+  The bar scrolls away with the page while the top bar stays at the top: the sidebar and the "On this page" block
+  stay fully reachable at any scroll position, at desktop and phone width, because their height leaves out the part of
+  the bar still on screen (and at phone width the open sidebar starts under the top bar, wherever the page is scrolled).
+  When there is no `site`, the pages show no bar, no search field and no theme control, and follow the system's light
+  or dark setting; every other requirement is unchanged. Without JavaScript, the bar shows its name and links
+  (suite-bar R2).
 
 ### Business rules and data
 
@@ -156,6 +174,7 @@ The site is public and read-only. Nobody needs a permission.
   | `logo` | path relative to the root | none | An SVG file, served as `logo.svg`: the icon of the pages and the image of the top bar. |
   | `about` | list of `[page, label]` | `[]` | The "About" pages: source `docs/about/<page>.md`, sidebar label. |
   | `decision_issue` | boolean | `false` | A decision's status line must end with ` Issue: #<n>.` (R5). |
+  | `site` | text | none | The repository's site among the suite's, as the key of suite-bar § Business rules: `wip`, `hermes` or `Kairos` (capital K), case included. Any other value stops the build (R18). Without it, the pages carry no suite bar (R19). |
 
 - Site URLs, one folder per page: `/`, `/about/` (page `index`), `/about/<page>/`, `/plan/` (`docs/plan/README.md`),
   `/plan/<name>/`, `/inventory/<domain>/`, `/spec/` (`docs/spec/README.md`), `/spec/<name>/`, `/decisions/`
@@ -193,8 +212,13 @@ The site is public and read-only. Nobody needs a permission.
 - A page with no level-2 heading has no "On this page" block.
 - A document that is not valid UTF-8 fails the build with its path.
 - No logo: the top bar shows the name alone, at every width, and the pages have no icon.
-- JavaScript disabled: every page and link works. Search, the "On this page" highlight and the sidebar menu at phone
-  width need JavaScript; without it, the search field is hidden and the sidebar is shown above the content.
+- JavaScript disabled: every page and link works. Search, the theme control, the "On this page" highlight and the
+  sidebar menu at phone width need JavaScript; without it, the bar's field and control are hidden (suite-bar R2) and
+  the sidebar is shown above the content.
+- No `site` in the configuration (wip's own documents, which are checked and not published; a repository that is not a
+  site of the suite): no bar, no search field, no theme control, as before the suite bar existed, minus the page's own
+  search field. The search index is still written. A fork of a tool keeps the tool's `site`: off the suite's origin,
+  the bar searches the fork's own index only (suite-bar R8).
 - An issue reference `#n` is not checked: issues live on GitHub, outside the build.
 
 ### Non-functional requirements
@@ -202,7 +226,8 @@ The site is public and read-only. Nobody needs a permission.
 - **No third party at runtime**: no script, stylesheet, font or image from another origin. Fonts are served by the
   site.
 - **Design**: the colours, typography and spacing of the HERMES design charter (palette, IBM Plex Sans and IBM Plex
-  Mono), as CSS custom properties, until the suite theme. The theme follows the system light or dark setting.
+  Mono), as CSS custom properties, until the suite theme. The theme follows the system light or dark setting, or the
+  reader's choice kept by the suite bar when the page shows it (R19).
 - **Accessibility**: WCAG 2.1 AA contrast; every control reachable and usable with the keyboard; a "Skip to content"
   link; the sidebar menu and the search results announced to screen readers (`aria-expanded`, `role="listbox"`).
 - **Performance**: building the documentation of a repository of the suite takes under 10 s on a CI runner. A page
@@ -225,14 +250,22 @@ The site is public and read-only. Nobody needs a permission.
 - R9: `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order`.
 - R10: `tools/test_make_site.py::SiteTest.test_traceability_gaps`.
 - R11: `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues`.
-- R12, R13: `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`; the search behaviour is checked in
-  a browser on a published site at 360 px and on desktop, in light and dark themes (manual check, listed in the pull
-  request of the repository that publishes it).
+- R12, R13: `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`; the page has no field of its own
+  (`tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`); the search behaviour is checked in a browser on a
+  published site at 360 px and on desktop, in light and dark themes (manual check, listed in the pull request of the
+  repository that publishes it).
 - R15: `tools/test_make_site.py::SiteTest.test_output_is_deterministic`.
 - R16, R17: `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`,
   `tools/test_make_site.py::SiteTest.test_about_broken_link`,
   `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing`.
 - R18: `tools/test_make_site.py::SiteTest.test_configuration`.
+- R19: `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`,
+  `tools/test_make_site.py::SiteTest.test_no_bar_without_site`,
+  `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`,
+  `tools/test_make_site.py::SiteTest.test_room_under_the_bar`; the placement itself, the bar's search, theme control
+  and `/` key on a generated page, the look light and dark, at 360 px and on desktop (a sidebar and a table of contents
+  taller than the window, at several scroll positions): manual check in Firefox, listed in the pull request (the
+  placement is plain DOM measurement, which the unit tests cannot run).
 - Non-functional, third party: `tools/test_make_site.py::SiteTest.test_no_third_party_resource`.
 - Parity with HERMES, the proof for SKOHscripts/hermes#35: the HERMES site built by its own generator and by this one
   with the HERMES configuration, same commit and `--stamp`, compared with `diff -r` (manual check, results in the pull
@@ -246,10 +279,9 @@ The site is public and read-only. Nobody needs a permission.
   portal keeps its own generator ([portal spec](portal.md)) until that is done.
 - **Each tool's adoption**: HERMES drops its copy and runs this one from its `wip` submodule
   (SKOHscripts/hermes#35); Kairos builds its site with it (SKOHscripts/Kairos#314).
-- **The suite bar, and its search across the three sites, on this site's pages**: SKOHscripts/hermes#36, from the
-  [suite-bar spec](suite-bar.md), which took this site's search index as the suite's format
-  ([#21](https://github.com/SKOHscripts/wip/issues/21)). Until then, the pages follow the system's light or dark
-  setting and ignore a choice made in the bar.
+- **Each tool's adoption of the bar**: HERMES sets `"site": "hermes"` when it takes this version of wip
+  (SKOHscripts/hermes#36), Kairos `"site": "Kairos"` (SKOHscripts/Kairos#314). The bar itself is R19.
+- **Bar and page top bar in one**: the bar sits above the top bar and scrolls away with the page; see § Decisions.
 - **A look per repository**: every site uses the stylesheet, script and fonts of `tools/site/` until the suite theme
   ([#1](https://github.com/SKOHscripts/wip/issues/1)); see § Decisions.
 - **Link checks of the Markdown files outside the site**: the check covers the documents of the listed sections and
@@ -286,11 +318,16 @@ The site is public and read-only. Nobody needs a permission.
   its `--check` agree on what a citation is.
 - `tools/site/page.html` is the single page template; `page` fills its placeholders (`@@NAME@@`, `@@ICON@@`,
   `@@LOGO@@`, `@@TITLE@@`, `@@NAV@@`, `@@BODY@@`…). `tools/site/style.css` holds the charter tokens and the layout.
-  `tools/site/site.js` loads `search-index.json` and runs the search, highlights the table of contents, opens the
-  sidebar menu, filters the register and drives the code map graph. Its search engine (`prepare`, `search`, `snippet`)
-  is the suite's, `wipSuite` of `tools/suite/suite.js` ([suite-bar spec](suite-bar.md)), which `build` serves as
-  `suite/suite.js` and every page loads before `site.js`. `tools/site/fonts/` holds IBM Plex Sans and Mono
-  in WOFF2, with their licence (SIL OFL 1.1).
+  `tools/site/site.js` sets `--bar`, the height of the suite bar still on screen, on load, scroll and resize; the
+  stylesheet takes it off the height of the sidebar and of the table of contents, and puts the phone-width sidebar
+  under it and the top bar, one mechanism for both widths. It also highlights the table of contents, opens the sidebar
+  menu, filters the register and drives the code map graph; it has no search. The
+  search and the theme control are the suite bar's ([suite-bar spec](suite-bar.md)): `page` takes the markup and the
+  `<head>` lines of `tools/suite_bar.py` (`bar`, `head`) when the configuration has a `site` (R19), and without one
+  only the script line, since `site.js` uses the engine's `fold` for the filters; `build` serves `suite_bar.files()`
+  (`suite/suite.css`, `suite/suite.js`), and every page loads the script before `site.js`. `tools/site/style.css`
+  selects its dark colours by the kept choice or the system, the way the portal does (suite-bar § Interfaces step 4).
+  `tools/site/fonts/` holds IBM Plex Sans and Mono in WOFF2, with their licence (SIL OFL 1.1).
 - The code map page puts `make_code_map.svg` and `make_code_map.module_list` in the same template, with spec links to
   site pages.
 - wip's configuration: `docs-site.json` lists "Plan", "Specifications", "Decisions" and "Contributor guide", without
@@ -326,11 +363,12 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R9 | `tools/make_site.py::register`, `tools/make_site.py::pitfalls` | `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order` |
 | R10 | `tools/make_site.py::traceability`, `tools/make_site.py::criteria`, `tools/make_site.py::test_state`, `tools/make_site.py::test_doc` | `tools/test_make_site.py::SiteTest.test_traceability_gaps` |
 | R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
-| R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/site/site.js`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size` |
+| R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`, `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
+| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
@@ -396,6 +434,28 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
   did not: it found `docs/plan/README.md` linking to `CLAUDE.md#questions-to-the-owner`, a heading of
   `.claude/suite.md` that `CLAUDE.md` imports but GitHub does not show. Rejected: keeping both checks for the few
   Markdown files outside the site (§ Out of scope).
+- **The bar above the top bar, not merged with it** (2026-12-17, #42). The bar is the helper's markup, shared by the
+  three sites; the page's top bar keeps the menu button, the brand and the repository link, so no second copy of the
+  bar's markup and no second layout of it. The bar scrolls away; the top bar stays sticky, and `--bar` (the bar's visible height) keeps the sidebar and the table
+  of contents within the window. The name appears in both,
+  the bar's link being the site's front door and the brand the documentation's home. Rejected: merging the two into
+  one bar (the page's menu button and brand would live in the helper's markup, for one consumer); a sticky bar (two
+  sticky layers take a third of a phone's height).
+- **An optional `site` key; without it, no bar and no search** (2026-12-17, #42). An existing configuration keeps
+  building and its pages keep working, minus the page's own search field. wip's own documents are checked and not
+  published, and a repository that is not one of the suite's sites has no sites to link: it needs no bar. wip sets no
+  `site`. Rejected: a required key (every tool's build would stop at the next pin: a major version, decision 0005); a
+  bar with no current site (the bar reads its own site's index only when a link is the current one, so it would
+  change suite-bar R7 and its script for a case with no user); keeping the page's own search field when there is no
+  `site` (a second search implementation, which #42 removes); defaulting to `wip` (wip's documents are not at the
+  portal's root).
+- **The page's own search is replaced, not kept beside the bar's** (2026-12-17, #42). One field, one ranking, one
+  keyboard behaviour for the suite. Lost: the results grouped by the site's sidebar section (R12). Rejected: both
+  fields (what #42 is about: "stays one field").
+- **The bar comes first in the page, the skip link second** (2026-12-17, #42): suite-bar R1 says the page starts with
+  the bar, as the portal does, and the skip link still skips the top bar and the sidebar. Rejected: the skip link
+  first, which breaks the contract's order for every site.
+- **The bar's language is English** (2026-12-17, #42): the pages are `lang="en"` (§ Out of scope, translations).
 - **Python set up in CI** (2026-12-17): `pip install` into the runner's system Python is refused (PEP 668), so the
   checks use `actions/setup-python` with 3.11, the version the suite's tools target, as HERMES does.
 
@@ -405,6 +465,9 @@ None.
 
 ### Impacts on existing specs (applied)
 
+- [Suite-bar spec](suite-bar.md) (2026-12-17, #42): the generator is a consumer of the bar; its integration contract
+  gains what a page template needs (the engine-only case stays for a page with no bar); the entry about
+  SKOHscripts/hermes#36 is no longer deferred.
 - [Suite-bar spec](suite-bar.md) (2026-12-17, #21): the format of the search index moved there, unchanged, and the
   search engine of `tools/site/site.js` moved to `tools/suite/suite.js`, served as `suite/suite.js`.
 

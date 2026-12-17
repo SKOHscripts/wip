@@ -4,7 +4,8 @@ _Role: the bar that links the three sites of the suite, searches all three at on
 preference for all of them, and the search index format the three sites share. Files covered: `tools/suite_bar.py`,
 `tools/suite/suite.js`, `tools/suite/suite.css`. Tests: `tools/test_suite_bar.py`._
 
-Status: implemented on 2026-12-17. Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
+Status: implemented on 2026-12-17, and used by the documentation-site generator on 2026-12-17
+([#42](https://github.com/SKOHscripts/wip/issues/42)). Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
 Decisions: [0001](../decisions/0001-suite-and-common-repository.md) (points 3 and 5),
 [0002](../decisions/0002-sites-first.md).
 
@@ -19,8 +20,9 @@ plans what one origin allows with no server and no third party: the same bar on 
 reading each site's search index; one light or dark preference for all three.
 
 The goal: a component in wip that any of the three sites takes, one search index format for the three, and the portal
-using both. The HERMES documentation site and the Kairos site take the bar in their own issues
-(SKOHscripts/hermes#36, SKOHscripts/Kairos#315).
+using both. The documentation-site generator shows the bar on the pages it builds (#42, [docs-site spec](docs-site.md)
+R19), so the HERMES site has it once it sets its `site` (SKOHscripts/hermes#36) and the Kairos site once it is built
+by the generator (SKOHscripts/Kairos#314); Kairos's own search index is SKOHscripts/Kairos#315.
 
 ### Users and roles
 
@@ -190,9 +192,8 @@ The sites are public and read-only. Nobody needs a permission.
 
 ### Out of scope / deferred
 
-- **The bar on the HERMES documentation site**: SKOHscripts/hermes#36, which also decides whether its own search field
-  stays next to the bar's.
-- **The bar and a search index on the Kairos site**: SKOHscripts/Kairos#315.
+- **A search index on the Kairos site**: SKOHscripts/Kairos#315. The bar on the Kairos site comes with its
+  generator, SKOHscripts/Kairos#314.
 - **The look**: the bar's colours and spacing are provisional, like the portal's, until the suite theme
   ([#1](https://github.com/SKOHscripts/wip/issues/1)).
 - **A custom domain** ([#22](https://github.com/SKOHscripts/wip/issues/22)): the addresses of the three sites are
@@ -207,18 +208,19 @@ The sites are public and read-only. Nobody needs a permission.
 
 - `tools/suite/suite.js`, one plain script, holds the search engine and the bar. It defines `wipSuite`, a global in the
   browser and the module's exports in Node (for the tests):
-  - the engine, moved from `tools/site/site.js`, which now uses it (docs-site R12): `fold`, `escapeHtml`, `terms`,
+  - the engine, moved from `tools/site/site.js`, which now uses only its `fold` (docs-site R12, R19): `fold`, `escapeHtml`, `terms`,
     `prepare` (the format check of R11 and the folded text of each entry), `search` (the ranking), `snippet`;
   - the suite: `sources` (R7, R8), `load` (R11), `language` (R10), `searchAll` (R9) and `nextTheme` (R12);
   - when the page has a `.suite-bar`, it unhides the field and the control (R2), wires the combobox and the `/` key
-    (R4), and the theme control (R12). Without a bar, it does nothing, so the documentation site loads it for the
-    engine alone.
+    (R4), and the theme control (R12). Without a bar, it does nothing, so a page loads it for the engine alone.
 - `tools/suite/suite.css`: the bar's provisional look, its line break at phone width (R3), the visually hidden texts
   and the `color-scheme` that a kept choice forces (R12, R13).
 - `tools/suite_bar.py`, standard library only, imported by the Python generators of the three sites: `SITES` and
   `TEXT` (§ Business rules), `head(root)` and `bar(site, language, root)`, the markup each page carries, and
   `files()`, the component's files, served under `suite/`.
-- The portal shows the bar on every page and writes its own index ([portal spec](portal.md) R10, R11).
+- The portal shows the bar on every page and writes its own index ([portal spec](portal.md) R10, R11). The
+  documentation-site generator shows it on every page of a repository that configures a `site`, and keeps its own
+  search index (docs-site R19).
 
 ### Data model and migrations
 
@@ -228,15 +230,17 @@ The sites are public and read-only. Nobody needs a permission.
 
 ### Interfaces
 
-**For a site that takes the bar** (the portal now; SKOHscripts/hermes#36 and SKOHscripts/Kairos#315 next), from the
-wip it pins:
+**For a site that takes the bar** (the portal and the documentation-site generator, [docs-site spec](docs-site.md)
+R19, which HERMES and Kairos run from their `wip`; Kairos's own script next), from the wip it pins:
 
 1. Serve each file of `suite_bar.files()` (path → text) under its path, at the site's root: `suite/suite.js`,
    `suite/suite.css`.
-2. In every page's `<head>`, before its own stylesheet, `suite_bar.head(root)`, where `root` is the relative address
-   of the site's root from the page (`./`, `../`, `../../`): the stylesheet, the line that applies a kept choice before
-   the first paint (R13) and the deferred script.
-3. First in `<body>`, `suite_bar.bar(site, language, root)`, where `site` is `wip`, `hermes` or `Kairos` and `language`
+2. In every page's `<head>`, before its own stylesheet and before any deferred script of its own that uses the
+   engine (deferred scripts run in document order), `suite_bar.head(root)`, where `root` is the relative address of
+   the site's root from the page (`./`, `../`, `../../`; `./` for a page at the root, never empty): the stylesheet,
+   the line that applies a kept choice before the first paint (R13) and the deferred script. A page loads it once:
+   a second copy of the script would wire the bar twice.
+3. First in `<body>`, before a skip link, `suite_bar.bar(site, language, root)`, where `site` is `wip`, `hermes` or `Kairos` and `language`
    the page's `<html lang>`.
 4. Give its light colours by default, and its dark colours both under `:root[data-theme="dark"]` and, inside
    `@media (prefers-color-scheme: dark)`, under `:root:not([data-theme="light"])`; set `color-scheme` only as
@@ -244,8 +248,9 @@ wip it pins:
    `prefers-color-scheme` alone, as both sites had, ignores the choice: a site changes its selector and adds the
    `data-theme` block.
 5. Publish its `search-index.json` at its root (R6), and test it against the format and the budget.
-6. A page without the bar may load `suite/suite.js` for the engine alone, as the documentation site does: the script
-   then only defines `wipSuite`, whose `prepare`, `search`, `snippet`, `terms`, `fold` and `escapeHtml` it uses.
+6. A page without the bar may load `suite/suite.js` for the engine alone, as the documentation-site generator does for
+   a repository with no `site` (docs-site R19): the script then only defines `wipSuite`, whose `fold` and the other
+   functions it uses.
 
 **Markup** of `bar(site, language, root)`: a `div.suite-bar` with `data-site`, `data-root` and the texts the script
 shows (`data-one`, `data-many`, `data-none`, where `{n}` and `{q}` stand for the count and the query); in it a `nav`
@@ -319,7 +324,7 @@ named by R4 with the three links (`data-site` on each, `aria-current="true"` on 
   failed to load shows no control that does nothing. Rejected: a class set by the head line, which shows the controls
   even when the script never arrives.
 - **8 results per site** (2026-12-17): three groups fit a phone's screen with their snippets. The documentation site
-  shows 6 per section and 40 in all, in its own interface.
+  showed 6 per section and 40 in all, in its own interface, until it took the bar (docs-site R12, #42).
 
 ### Open questions
 
@@ -335,3 +340,5 @@ None.
   `tools/site/site.js` uses the engine of `tools/suite/suite.js`, which the generator serves as `suite/suite.js`; the
   out-of-scope entry about #21 points to SKOHscripts/hermes#36.
 - `CLAUDE.md`: the repository holds the suite bar and search; the unit tests run the bar's script in Node.
+- [Docs-site spec](docs-site.md) (2026-12-17, #42): R19 shows the bar on the generated pages; the page's own search
+  field and its top-bar placement (R6, R12) are replaced by the bar's.
