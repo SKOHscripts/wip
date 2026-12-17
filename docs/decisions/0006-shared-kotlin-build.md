@@ -84,8 +84,10 @@ CI.
   Kairos version that includes the build; without it, `wip/` is empty on the build server.
 - **Free dependencies from the repositories Kairos already uses**: Google's Maven repository, Maven Central and, for
   plugins, the Gradle plugin portal. No other repository, no GitHub Packages, no JitPack (decision 0001).
-- **No binary in the sources** but the Gradle wrapper jar, as in Kairos. The included build runs under Kairos's Gradle;
-  wip's wrapper serves only wip's own CI and contributors.
+- **No binary code in the sources** but the Gradle wrapper jar, as in Kairos. F-Droid's scanner reads the whole
+  submodule, not only `kotlin/`: today it also finds the fonts of the documentation site (`tools/site/fonts/`, WOFF2
+  files under the SIL Open Font License), data rather than code, to be confirmed by Kairos's F-Droid check. The
+  included build runs under Kairos's Gradle; wip's wrapper serves only wip's own CI and contributors.
 - **Reproducible**: the build generates nothing from the date, the machine or the environment, so that the APK F-Droid
   rebuilds stays identical to the published one.
 - The proof is Kairos's own F-Droid check (`fdroid-check.yml` there), once Kairos includes the build. wip's CI does not
@@ -98,6 +100,7 @@ CI.
   exists and otherwise stop with "run git submodule update --init" (decision 0003, Pitfalls).
 - `submodules: true` in every CI checkout that builds Kotlin, and in the Kairos F-Droid recipe.
 - The check that the tool's catalog and the shared catalog agree (point 2.5).
+- Kairos's F-Droid check (`fdroid-check.yml` there) run with the submodule: scanner, build and reproducibility.
 - Everything that belongs to one tool only: application modules, packaging, the tool's own libraries (Compose,
   SQLDelight, Ktor) and their versions, as long as the shared build does not use them.
 
@@ -118,9 +121,11 @@ CI.
   never ran is caught only by the tool's CI, hence the same Gradle version in both.
 - **A build uses only the targets it asks for**: a JVM task of the shared build runs with no Android SDK and downloads
   no Kotlin/Native toolchain (checked on 2026-12-17: `:skeleton:jvmTest` with no SDK configured, and no
-  `~/.konan` folder afterwards). So HERMES's JVM build needs no Android SDK, and Kairos's F-Droid build, which asks for
-  Android only, downloads no Kotlin/Native. Compiling the Android target needs the platform of `compileSdk`: wip's CI
-  installs platform 37, as Kairos's CI does.
+  `~/.konan` folder afterwards). In the consumer probe of the spec, Kairos's `:core:compileAndroidMain` with the
+  build included left an empty Kotlin/Native folder (`KONAN_DATA_DIR`), so Kairos's F-Droid build, which asks for
+  Android only, should download no Kotlin/Native; HERMES's JVM build should need no Android SDK. Both are to be
+  confirmed by the tools' own CI. Compiling the Android target needs the platform of `compileSdk`: wip's CI installs
+  platform 37, as Kairos's CI does.
 - **The included build is named after its folder**: Gradle shows its tasks as `:kotlin:<module>:…` in the tool's
   build, not `:wip:…` (checked on 2026-12-17), whatever `rootProject.name` says. A tool with a build or module of its
   own named `kotlin` gives the included build another name in its `includeBuild` call.
