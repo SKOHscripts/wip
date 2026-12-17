@@ -95,6 +95,11 @@ class SuiteBarTest(unittest.TestCase):
         self.assertIn(".suite-bar [hidden] { display: none !important; }", css)
         self.assertIn(':root[data-theme="light"] { color-scheme: light; }', css)
         self.assertIn(':root[data-theme="dark"] { color-scheme: dark; }', css)
+        # Dark colours for a dark system unless "light" is kept, and for a kept "dark"; no light-dark(), which older
+        # browsers turn into unset colours.
+        self.assertRegex(css, r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \.suite-bar \{')
+        self.assertIn(':root[data-theme="dark"] .suite-bar {', css)
+        self.assertNotIn("light-dark(", css)
 
     @needs_node
     def test_sources_by_origin(self):

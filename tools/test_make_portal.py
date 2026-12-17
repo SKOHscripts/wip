@@ -211,6 +211,10 @@ class PortalTest(unittest.TestCase):
                       pages["fr/story/index.html"])
         self.assertEqual(suite_bar.files()["suite/suite.js"], files["suite/suite.js"])
         self.assertEqual(suite_bar.files()["suite/suite.css"], files["suite/suite.css"])
+        # The portal's dark colours honour the reader's choice in the bar (suite-bar spec, Interfaces, step 4).
+        style = files["style.css"]
+        self.assertIn(':root:not([data-theme="light"]) { ' + make_portal.DARK + " }", style)
+        self.assertIn(':root[data-theme="dark"] { ' + make_portal.DARK + " }", style)
 
     def test_search_index(self):
         """portal R11: one entry per heading section of every page, in both languages, with its menu entry and its

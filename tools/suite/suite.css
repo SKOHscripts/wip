@@ -1,15 +1,25 @@
 /* Suite bar of [wip] (docs/spec/suite-bar.md). Provisional look until the suite theme (issue #1); system fonts, no
-   resource from another origin. A kept choice (html[data-theme]) sets color-scheme, which every light-dark() colour of
-   the page follows (R12, R13). */
+   resource from another origin. Dark under the system's dark setting unless a kept choice (html[data-theme]) says
+   light, or when it says dark (R12, R13); color-scheme follows, for the form controls and scroll bars. */
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
 .suite-bar {
-  --suite-fg: light-dark(#1b1b1f, #e4e4ea); --suite-muted: light-dark(#53545c, #b0b1bb);
-  --suite-bg: light-dark(#eceef5, #202128); --suite-field: light-dark(#ffffff, #16171b);
-  --suite-line: light-dark(#c9cbd6, #41434c); --suite-accent: light-dark(#3557b7, #a8bcff);
-  --suite-mark: light-dark(#fde68a, #6b5a12);
+  --suite-fg: #1b1b1f; --suite-muted: #53545c; --suite-bg: #eceef5; --suite-field: #ffffff; --suite-line: #c9cbd6;
+  --suite-accent: #3557b7; --suite-mark: #fde68a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .suite-bar {
+    --suite-fg: #e4e4ea; --suite-muted: #b0b1bb; --suite-bg: #202128; --suite-field: #16171b; --suite-line: #41434c;
+    --suite-accent: #a8bcff; --suite-mark: #6b5a12;
+  }
+}
+:root[data-theme="dark"] .suite-bar {
+  --suite-fg: #e4e4ea; --suite-muted: #b0b1bb; --suite-bg: #202128; --suite-field: #16171b; --suite-line: #41434c;
+  --suite-accent: #a8bcff; --suite-mark: #6b5a12;
+}
+.suite-bar {
   position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .4rem 1rem;
   font: 14px/1.4 system-ui, sans-serif; color: var(--suite-fg); background: var(--suite-bg);
   border-bottom: 1px solid var(--suite-line);

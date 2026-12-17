@@ -89,12 +89,19 @@ TEXT = {
     },
 }
 
+# The dark colours, for the system's dark setting and for the reader's choice in the suite bar (suite-bar spec).
+DARK = ("--fg: #e4e4ea; --muted: #a8a9b3; --bg: #16171b; --line: #3a3b43; --accent: #a8bcff; --bar: #5a70b3;\n"
+        "    --decision: #e07898;")
+
 STYLE = """/* Provisional theme of the [wip] portal (docs/decisions/0002-sites-first.md, point 4): the suite theme replaces it
-   (issue #1). No font, script or stylesheet from another origin. Colours as light-dark(light, dark): the system or the
-   reader's choice in the suite bar picks one (docs/spec/suite-bar.md, Interfaces). */
-:root { color-scheme: light dark; --fg: light-dark(#1b1b1f, #e4e4ea); --muted: light-dark(#5d5e66, #a8a9b3);
-  --bg: light-dark(#fbfbfe, #16171b); --line: light-dark(#d6d7de, #3a3b43); --accent: light-dark(#3557b7, #a8bcff);
-  --bar: light-dark(#7d93d6, #5a70b3); --decision: light-dark(#c0466c, #e07898); }
+   (issue #1). No font, script or stylesheet from another origin. Dark under the system's dark setting unless the
+   reader chose light in the suite bar, or when they chose dark (docs/spec/suite-bar.md, Interfaces). */
+:root { color-scheme: light dark; --fg: #1b1b1f; --muted: #5d5e66; --bg: #fbfbfe; --line: #d6d7de; --accent: #3557b7;
+  --bar: #7d93d6; --decision: #c0466c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { """ + DARK + """ }
+}
+:root[data-theme="dark"] { """ + DARK + """ }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
 header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }

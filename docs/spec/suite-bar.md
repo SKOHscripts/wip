@@ -160,8 +160,8 @@ The sites are public and read-only. Nobody needs a permission.
 - **Weight**: the bar's script and stylesheet together under 20 kB, uncompressed. The indexes load only on the first
   focus of the field (R7).
 - **Accessibility**: WCAG 2.1 AA contrast for the bar in both themes; R4 for the keyboard and screen readers.
-- **Compatibility**: browsers that support the CSS function `light-dark()` (Firefox 120, Chrome 123, Safari 17.5 and
-  later). An older browser shows the pages in its default colours, readable, and the search works.
+- **Compatibility**: any browser with CSS custom properties shows the bar and both themes; the search and the kept
+  choice need JavaScript (R2). No CSS feature newer than custom properties and `color-scheme` is needed.
 
 ### Success criteria
 
@@ -238,10 +238,11 @@ wip it pins:
    the first paint (R13) and the deferred script.
 3. First in `<body>`, `suite_bar.bar(site, language, root)`, where `site` is `wip`, `hermes` or `Kairos` and `language`
    the page's `<html lang>`.
-4. Write its colours with `light-dark(<light>, <dark>)`, as custom properties or values, and set `color-scheme` only
-   as `light dark` on `:root`; `suite/suite.css` sets `color-scheme` to `light` or `dark` under
-   `:root[data-theme="light"]` and `:root[data-theme="dark"]`, so the kept choice drives the site's colours. A
-   `prefers-color-scheme` media query ignores the choice: a site replaces it.
+4. Give its light colours by default, and its dark colours both under `:root[data-theme="dark"]` and, inside
+   `@media (prefers-color-scheme: dark)`, under `:root:not([data-theme="light"])`; set `color-scheme` only as
+   `light dark` on `:root`, which `suite/suite.css` narrows to the kept choice. A dark block under
+   `prefers-color-scheme` alone, as both sites had, ignores the choice: a site changes its selector and adds the
+   `data-theme` block.
 5. Publish its `search-index.json` at its root (R6), and test it against the format and the budget.
 6. A page without the bar may load `suite/suite.js` for the engine alone, as the documentation site does: the script
    then only defines `wipSuite`, whose `prepare`, `search`, `snippet`, `terms`, `fold` and `escapeHtml` it uses.
@@ -306,10 +307,12 @@ named by R4 with the three links (`data-site` on each, `aria-current="true"` on 
 - **The theme follows the system until a choice** (2026-12-17): a press switches to the other theme; choosing the
   system's own theme forgets the choice (R12). Rejected: a three-position control, more to read for a choice rarely
   undone.
-- **`light-dark()` for the colours** (2026-12-17): one declaration per colour holds both themes, and `color-scheme`
-  on `:root` picks one, from the system or from the kept choice. Rejected: the dark colours written twice, under
-  `:root[data-theme="dark"]` and under `prefers-color-scheme` with `:not([data-theme="light"])`, two blocks every site
-  keeps in step. Supported by every current browser since 2024; older ones fall back to their default colours.
+- **Dark colours under two selectors** (2026-12-17): `:root[data-theme="dark"]`, and
+  `:root:not([data-theme="light"])` inside `prefers-color-scheme: dark`. Every browser with custom properties honours
+  both the system and the choice, and a site's existing dark block only changes its selector. The cost is the dark
+  values written twice; the portal writes them once in Python (`DARK`). Rejected: `light-dark()`, one declaration per
+  colour. Pitfall: a browser without it (Safari before 17.5, 2024) keeps the custom property but computes each
+  `var()` that uses it to `unset`, so the Gantt's bars and the results' background vanish rather than fall back.
 - **The kept choice applied by a line in the head** (2026-12-17): it runs before the first paint, so no flash.
   Rejected: an external blocking script, one more request before every first paint.
 - **Hidden without JavaScript by the `hidden` attribute** (2026-12-17): the script removes it, so a page whose script
@@ -327,7 +330,7 @@ None.
 - [Portal spec](portal.md): R10 (every page carries the bar) and R11 (the build writes `search-index.json`, one entry
   per heading section of every page, in both languages, each with `l` and its menu entry as `s`); the non-functional
   "no JavaScript at all" has the bar's script and head line as its one exception; the out-of-scope entry about #21 is
-  gone; its stylesheet writes its colours with `light-dark()`.
+  gone; its stylesheet's dark colours honour the reader's choice (Interfaces, step 4).
 - [Docs-site spec](docs-site.md): the business rule on the search index points to this format instead of defining it;
   `tools/site/site.js` uses the engine of `tools/suite/suite.js`, which the generator serves as `suite/suite.js`; the
   out-of-scope entry about #21 points to SKOHscripts/hermes#36.

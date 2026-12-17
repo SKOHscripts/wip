@@ -144,7 +144,7 @@ content first: its look is provisional until the suite theme ([#1](https://githu
   they exist, and gives the same file twice (`tools/test_make_portal.py::PortalTest.test_compatibility_is_fetched`); a rate limit, unreadable tags or `gh` missing exit with status 1 and leave the file as it was (`tools/test_make_portal.py::PortalTest.test_fetch_failure_writes_nothing`).
 - R9: the daily workflow runs `--fetch` with the built-in token and commits the snapshot only on change (`tools/test_make_portal.py::PortalTest.test_compatibility_refresh_workflow`).
 - R10: every page carries the bar's head and markup in its language, with its root, the portal current, and the bar's
-  files served; no other script (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`).
+  files served; no other script; the stylesheet's dark colours honour the reader's choice (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`).
 - R11: one entry per heading section in both languages, with its menu entry and its language, each pointing to a page
   and an anchor that exist (`tools/test_make_portal.py::PortalTest.test_search_index`); the index's format is checked
   by the suite-bar spec's R6.
@@ -179,8 +179,8 @@ per page, with a provisional `style.css`, the bar's files (`suite_bar.files`) an
 - `search_entries` cuts each rendered page at the headings `markdown` wrote (`HEADING`), so the index's anchors are
   the page's own, and `plain` turns each part into text (`BLOCK_TAG`); `section_of` gives the menu entry of a page,
   for the menu and for `s` (R11);
-- `STYLE` writes its colours as `light-dark(light, dark)`, so the system or the reader's choice in the bar picks the
-  theme (suite-bar R12);
+- `STYLE` gives its dark colours (`DARK`) under the system's dark setting unless the reader chose light in the bar,
+  and when they chose dark (suite-bar R12, its Interfaces step 4);
 - `compatibility_html` produces `{{compatibility}}` from `portal/compatibility.json` (R7);
 - `fetch_compatibility` builds that snapshot (R8): the final tags of wip, HERMES and Kairos come from
   `versions.remote_tags` (`git ls-remote`, annotated tags peeled, no API call), and for each final tag of a tool,
@@ -223,7 +223,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | R7 | `tools/make_portal.py::compatibility_html`, `portal/en/compatibility.md`, `portal/fr/compatibility.md` | `tools/test_make_portal.py::PortalTest.test_compatibility_html`, `test_pages_and_menu` |
 | R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `suite_range`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::PortalTest.test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
 | R9 | `.github/workflows/gantt.yml` | `tools/test_make_portal.py::PortalTest.test_compatibility_refresh_workflow` |
-| R10 | `tools/make_portal.py::wrap`, `tools/make_portal.py::build`, `tools/make_portal.py::STYLE` | `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar` |
+| R10 | `tools/make_portal.py::wrap`, `tools/make_portal.py::build`, `tools/make_portal.py::STYLE`, `tools/make_portal.py::DARK` | `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar` |
 | R11 | `tools/make_portal.py::search_entries`, `tools/make_portal.py::plain`, `tools/make_portal.py::section_of`, `tools/make_portal.py::build` | `tools/test_make_portal.py::PortalTest.test_search_index` |
 
 ### Decisions and pitfalls
