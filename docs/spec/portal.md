@@ -233,7 +233,8 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   `docs/plan/issues.json`. This reads the decision, it does not reopen it: the table stays derived from the tags and
   is never written by hand. Why: `--check` and the tests stay offline and deterministic, a change shows as a diff, and
   a failed read keeps the last table instead of publishing an empty or wrong one. Rejected: reading the API at every
-  portal build, which puts the network in the build and has nothing to fall back on.
+  portal build, which puts the network in the build and has nothing to fall back on. Confirmed by the owner on
+  2026-12-17: the daily refresh suits.
 - **Its own file, in `portal/`** (2026-12-17): the data belongs to one page of the portal, and a key inside
   `docs/plan/issues.json`, rewritten every morning, would mix the plan with the releases. Rejected: a key in
   `issues.json`; `docs/plan/`, which holds the plan.
