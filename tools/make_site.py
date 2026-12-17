@@ -984,7 +984,7 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
     # uses it for the filters).
     if site.config["site"]:
         suite_head = suite_bar.head(root or "./")
-        suite_top = suite_bar.bar(site.config["site"], "en", root or "./") + "\n"
+        suite_top = suite_bar.bar(site.config["site"], "en", root or "./", site.config["site"] in suite_bar.SUBSITES) + "\n"
     else:
         suite_head, suite_top = f'<script src="{root}suite/suite.js" defer></script>', ""
     values = {"ROOT": root, "SUITEHEAD": suite_head, "SUITEBAR": suite_top, "TITLE": esc(doc.title if doc.kind != "home" else f"{name} documentation"),

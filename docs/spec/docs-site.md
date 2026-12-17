@@ -9,7 +9,8 @@ configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`
 
 Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
 (R6, R12, R13 and R18 amended, R19 added); amended on 2026-12-18 by [#44](https://github.com/SKOHscripts/wip/issues/44)
-(R4, R10 and R16 amended, R20 to R22 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+(R4, R10 and R16 amended, R20 to R22 added) and by [#49](https://github.com/SKOHscripts/wip/issues/49) (R19
+amended: a `site` with a sub-site). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
@@ -165,6 +166,11 @@ The site is public and read-only. Nobody needs a permission.
   The bar scrolls away with the page while the top bar stays at the top: the sidebar and the "On this page" block
   stay fully reachable at any scroll position, at desktop and phone width, because their height leaves out the part of
   the bar still on screen (and at phone width the open sidebar starts under the top bar, wherever the page is scrolled).
+  When the `site` has a sub-site in the suite (suite-bar R14: `Kairos`, whose sub-site is `docs/`), the generated site
+  is that sub-site, published at its folder, and every page tells its bar so (suite-bar R15): the bar then also reads
+  the site's own index, from the folder above the generated site's root, and shows the generated site's group first.
+  The generator takes it from the `site` alone, with no key of its own. A `site` with no sub-site (`hermes`, `wip`) marks
+  nothing.
   When there is no `site`, the pages show no bar, no search field and no theme control, and follow the system's light
   or dark setting; every other requirement is unchanged. Without JavaScript, the bar shows its name and links
   (suite-bar R2).
@@ -284,6 +290,7 @@ The site is public and read-only. Nobody needs a permission.
 - R22: `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description`.
 - R16, as amended for images: `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error`.
 - R19: `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`,
+  `tools/test_make_site.py::SiteTest.test_subsite_pages_tell_their_bar`,
   `tools/test_make_site.py::SiteTest.test_no_bar_without_site`,
   `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`,
   `tools/test_make_site.py::SiteTest.test_room_under_the_bar`; the placement itself, the bar's search, theme control
@@ -347,7 +354,8 @@ The site is public and read-only. Nobody needs a permission.
   under it and the top bar, one mechanism for both widths. It also highlights the table of contents, opens the sidebar
   menu, filters the register and drives the code map graph; it has no search. The
   search and the theme control are the suite bar's ([suite-bar spec](suite-bar.md)): `page` takes the markup and the
-  `<head>` lines of `tools/suite_bar.py` (`bar`, `head`) when the configuration has a `site` (R19), and without one
+  `<head>` lines of `tools/suite_bar.py` (`bar`, `head`) when the configuration has a `site` (R19; `sub=True` when the
+  site has a sub-site), and without one
   only the script line, since `site.js` uses the engine's `fold` for the filters; `build` serves `suite_bar.files()`
   (`suite/suite.css`, `suite/suite.js`), and every page loads the script before `site.js`. `tools/site/style.css`
   selects its dark colours by the kept choice or the system, the way the portal does (suite-bar § Interfaces step 4).
@@ -392,7 +400,7 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.inline`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link`, `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
-| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
+| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_subsite_pages_tell_their_bar`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
 | R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count` |
 | R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
 | R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
@@ -476,6 +484,12 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
   change suite-bar R7 and its script for a case with no user); keeping the page's own search field when there is no
   `site` (a second search implementation, which #42 removes); defaulting to `wip` (wip's documents are not at the
   portal's root).
+- **A `site` with a sub-site is built as that sub-site, with no key** (2026-12-18, #49). `SUBSITES` of
+  `tools/suite_bar.py` (suite-bar R14) says which sites have a sub-site, and the generator builds the sub-site (the
+  specifications of Kairos), so `page` passes `sub=True` to the bar for those sites and the bar's script finds the
+  site's index above the generated site. Rejected: a `docs-site.json` key such as `subsite` (a second place that can
+  disagree with the suite's list, and a change of every tool's configuration); a generator option on the command
+  line (the pages' markup would depend on how the build was started).
 - **The page's own search is replaced, not kept beside the bar's** (2026-12-17, #42). One field, one ranking, one
   keyboard behaviour for the suite. Lost: the results grouped by the site's sidebar section (R12). Rejected: both
   fields (what #42 is about: "stays one field").

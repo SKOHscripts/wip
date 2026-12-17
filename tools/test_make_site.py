@@ -328,6 +328,20 @@ class SiteTest(unittest.TestCase):
             self.write("docs-site.json", json.dumps({**CONFIG, "site": key}))
             self.assertIn(f'data-site="{key}" aria-current="true"', self.build()[0]["index.html"])
 
+    def test_subsite_pages_tell_their_bar(self):
+        """docs-site R19: with a `site` that has a sub-site (Kairos), every page's bar says the page is in the
+        sub-site; with a `site` that has none (hermes, wip), none does."""
+        self.write("docs-site.json", json.dumps({**CONFIG, "site": "Kairos"}))
+        files, _ = self.build()
+        pages = [name for name in files if name.endswith(".html")]
+        for name in pages:
+            root = "./" if name == "index.html" else "../" * name.count("/")
+            self.assertIn(suite_bar.bar("Kairos", "en", root, True) + "\n", files[name], name)
+            self.assertEqual(1, files[name].count("data-in-sub"), name)
+        for key in ("hermes", "wip"):
+            self.write("docs-site.json", json.dumps({**CONFIG, "site": key}))
+            self.assertNotIn("data-in-sub", "".join(f for n, f in self.build()[0].items() if n.endswith(".html")))
+
     def test_no_bar_without_site(self):
         """docs-site R19: without a `site`, the pages show no bar, no search field and no theme control, and still
         load the engine's script for the filters; the index is still written; wip's own documents are such a site."""
