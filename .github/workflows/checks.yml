@@ -1,5 +1,6 @@
 # [wip] checks (CLAUDE.md § Checks), on every push to main and on demand:
-# - unit tests of tools/ and the common labels file (.github/labels.json);
+# - unit tests of tools/, with the pinned dependencies of the documentation site, and the common labels file
+#   (.github/labels.json);
 # - the specs cite only code that exists (code map check);
 # - the suite Gantt (docs/plan/gantt.md) matches its committed snapshot, offline;
 # - the portal builds (docs/spec/portal.md R5);
@@ -27,6 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # pip refuses the runner's system Python (PEP 668): a Python of its own for the pinned site dependencies.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencies of the documentation site, pinned with their hashes
+        run: pip install --require-hashes -r tools/requirements-site.txt
       - name: Tests of tools/
         run: python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Common labels file
