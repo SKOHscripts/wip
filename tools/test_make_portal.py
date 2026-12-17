@@ -1,10 +1,14 @@
 """Tests of tools/make_portal.py (spec: docs/spec/portal.md)."""
+import base64
 import contextlib
 import io
+import json
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import make_portal
 
@@ -43,8 +47,22 @@ SNAPSHOT = {
 }
 
 
+COMPATIBILITY = {
+    "hermes": [],
+    "kairos": [
+        {"version": "4.10.0", "pin": "b" * 40, "wip": None, "compatible": "invalid"},
+        {"version": "4.9.0", "pin": "a" * 40, "wip": "1.1.0", "compatible": ">=1.0.0 <2.0.0"},
+        {"version": "4.8.0", "pin": "c" * 40, "wip": "1.0.0", "compatible": "*"},
+        {"version": "4.7.0", "pin": "c" * 40, "wip": "1.0.0", "compatible": None},
+        {"version": "4.6.1", "pin": None, "wip": None, "compatible": None},
+        {"version": "4.6.0", "pin": None, "wip": None, "compatible": None},
+        {"version": "3.0.0", "pin": None, "wip": None, "compatible": None},
+    ],
+}
+
+
 def fixture(tmp):
-    """A minimal repository: the six page sources, the plan, the chart and one decision."""
+    """A minimal repository: the eight page sources, the compatibility snapshot, the plan, the chart, one decision."""
     root = Path(tmp)
     pages = {
         "en/index.md": "# [wip]\n\nSee [progress](progress.md) and the [plan](../../docs/plan/README.md).\n",
@@ -53,6 +71,9 @@ def fixture(tmp):
         "fr/index.md": "# [wip]\n\nVoir l’[avancement](progress.md).\n",
         "fr/progress.md": "# Avancement et feuille de route\n\n{{progress}}\n\n{{gantt}}\n",
         "fr/story.md": "# Histoire\n\nLe [README](../../README.md#licence).\n",
+        "en/compatibility.md": "# Compatibility\n\n{{compatibility}}\n",
+        "fr/compatibility.md": "# Compatibilité\n\n{{compatibility}}\n",
+        "compatibility.json": json.dumps(COMPATIBILITY),
     }
     for name, text in pages.items():
         (root / "portal" / name).parent.mkdir(parents=True, exist_ok=True)
@@ -64,6 +85,45 @@ def fixture(tmp):
     (root / "docs" / "decisions" / "0001-first.md").write_text(DECISION, encoding="utf-8")
     (root / "README.md").write_text("# [wip]\n\n## Licence\n", encoding="utf-8")
     return root
+
+
+def ls_remote(tags):
+    """A stand-in for `git ls-remote --tags`: {repository URL suffix: {tag: commit}}, or None when it fails."""
+
+    def run(command, **_):
+        listed = tags.get(command[-1].rsplit("/", 1)[-1])
+        if listed is None:
+            return SimpleNamespace(returncode=128, stdout="", stderr="fatal: unable to access")
+        return SimpleNamespace(returncode=0, stderr="",
+                               stdout="".join(f"{commit}\trefs/tags/{tag}\n" for tag, commit in listed.items()))
+
+    return run
+
+
+def not_found(path):
+    return subprocess.CalledProcessError(1, ["gh", "api", path], stderr="gh: Not Found (HTTP 404)")
+
+
+def contents_api(answers):
+    """A stand-in for `gh api`: {path: answer}; an absent path is a 404, an exception answer is raised."""
+
+    def api(path):
+        answer = answers.get(path)
+        if answer is None:
+            raise not_found(path)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    return api
+
+
+def submodule(commit):
+    return {"type": "submodule", "sha": commit}
+
+
+def file(text):
+    return {"type": "file", "content": base64.b64encode(text.encode()).decode()}
 
 
 def menu(page_html):
@@ -88,15 +148,21 @@ class PortalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             files = make_portal.build(fixture(tmp), SNAPSHOT)
         self.assertEqual(sorted(files), [
-            "decisions/0001-first/index.html", "decisions/index.html", "fr/index.html", "fr/progress/index.html",
-            "fr/story/index.html", "index.html", "plan/index.html", "progress/index.html", "story/index.html",
-            "style.css"])
+            "compatibility/index.html", "decisions/0001-first/index.html", "decisions/index.html",
+            "fr/compatibility/index.html", "fr/index.html", "fr/progress/index.html", "fr/story/index.html",
+            "index.html", "plan/index.html", "progress/index.html", "story/index.html", "style.css"])
         self.assertEqual(menu(files["index.html"]), [
-            ("./", "Home"), ("progress/", "Progress and roadmap"), ("story/", "Story"), ("plan/", "Plan"),
-            ("decisions/", "Decisions")])
+            ("./", "Home"), ("progress/", "Progress and roadmap"), ("compatibility/", "Compatibility"),
+            ("story/", "Story"), ("plan/", "Plan"), ("decisions/", "Decisions")])
         self.assertEqual(menu(files["fr/progress/index.html"]), [
-            ("../", "Accueil"), ("./", "Avancement et feuille de route"), ("../story/", "Histoire"),
-            ("../../plan/", "Plan (en anglais)"), ("../../decisions/", "Décisions (en anglais)")])
+            ("../", "Accueil"), ("./", "Avancement et feuille de route"), ("../compatibility/", "Compatibilité"),
+            ("../story/", "Histoire"), ("../../plan/", "Plan (en anglais)"),
+            ("../../decisions/", "Décisions (en anglais)")])
+        # portal R7: the compatibility page in both languages, built from the snapshot.
+        self.assertIn('<a href="../../compatibility/" hreflang="en" lang="en">English</a>',
+                      files["fr/compatibility/index.html"])
+        self.assertIn("<td>avant les versions</td>", files["fr/compatibility/index.html"])
+        self.assertIn("<td>any version</td>", files["compatibility/index.html"])
         # The link to the other language, and the current page marked.
         self.assertIn('<a href="../../progress/" hreflang="en" lang="en">English</a>', files["fr/progress/index.html"])
         self.assertIn('<a href="../fr/" hreflang="fr" lang="fr">Français</a>', files["plan/index.html"])
@@ -153,6 +219,110 @@ class PortalTest(unittest.TestCase):
                       "wip#13</a> Decision: a &lt;format&gt;", html_text)
         self.assertLess(html_text.index("step 1 foundations"), html_text.index("step 3 portal"))
         self.assertIn("Aucun travail ouvert.", make_portal.gantt_html({"issues": []}, "fr"))
+
+    def test_compatibility_html(self):
+        """portal R7: newest first, the releases before versions grouped, each version linked, every cell case,
+        a tool without release and a missing snapshot, in English and French."""
+        en = make_portal.compatibility_html(COMPATIBILITY, "en")
+        self.assertIn('<h2 id="hermes">HERMES</h2>\n<p>No release yet.</p>', en)
+        self.assertIn("<th>Kairos version</th><th>wip version</th><th>Compatible HERMES versions</th>", en)
+        rows = re.findall(r"<tr><td>(.*?)</td></tr>", en)
+        kairos = "https://github.com/SKOHscripts/Kairos/releases/tag/"
+        wip = "https://github.com/SKOHscripts/wip/releases/tag/"
+        self.assertEqual(rows, [
+            f'<a href="{kairos}v4.10.0">4.10.0</a></td><td>not a release (bbbbbbb)</td><td>invalid suite.json',
+            f'<a href="{kairos}v4.9.0">4.9.0</a></td><td><a href="{wip}v1.1.0">1.1.0</a></td><td>&gt;=1.0.0 &lt;2.0.0',
+            f'<a href="{kairos}v4.8.0">4.8.0</a></td><td><a href="{wip}v1.0.0">1.0.0</a></td><td>any version',
+            f'<a href="{kairos}v4.7.0">4.7.0</a></td><td><a href="{wip}v1.0.0">1.0.0</a></td><td>not declared',
+            "3.0.0 to 4.6.1 (3 releases)</td><td>before versions</td><td>before versions",
+        ])
+        fr = make_portal.compatibility_html(COMPATIBILITY, "fr")
+        self.assertIn("<p>Aucune version publiée pour l’instant.</p>", fr)
+        self.assertIn("<th>Version de Kairos</th><th>Version de wip</th><th>Versions compatibles de HERMES</th>", fr)
+        for cell in ("pas une version publiée (bbbbbbb)", "suite.json invalide", "toute version", "non déclaré",
+                     "3.0.0 à 4.6.1 (3 versions)</td><td>avant les versions"):
+            self.assertIn(cell, fr)
+        # One release before versions is named alone; a later run of them makes a row of its own.
+        single = make_portal.compatibility_html({"hermes": [
+            {"version": "2.0.0", "pin": None, "wip": None, "compatible": None},
+            {"version": "1.0.0", "pin": "c" * 40, "wip": "1.0.0", "compatible": "*"},
+            {"version": "0.9.0", "pin": None, "wip": None, "compatible": None}]}, "en")
+        self.assertIn("<tr><td>2.0.0</td><td>before versions</td>", single)
+        self.assertIn("<tr><td>0.9.0</td><td>before versions</td>", single)
+        self.assertIn("<p>No release yet.</p>", single.split('id="kairos"')[1])
+        self.assertEqual(make_portal.compatibility_html(None, "fr"), "<p>Pas encore de données de compatibilité.</p>")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture(tmp)
+            (root / "portal" / "compatibility.json").unlink()
+            files = make_portal.build(root, SNAPSHOT)
+        self.assertIn("<p>No compatibility data yet.</p>", files["compatibility/index.html"])
+
+    def test_compatibility_is_fetched(self):
+        """portal R8: final tags only, the pin and its wip release, suite.json read only where wip is pinned,
+        judged by the versions check, and the same file from the same answers."""
+        run = ls_remote({
+            "wip": {"v1.0.0": "c" * 40, "v1.0.1": "d" * 40, "v1.1.0": "d" * 40},
+            "hermes": {},
+            "Kairos": {"v4.6.1": "1" * 40, "v4.7.0": "2" * 40, "v4.8.0-beta.1": "3" * 40, "v4.10.0": "4" * 40,
+                       "v4.9.0": "5" * 40},
+        })
+        root = "repos/SKOHscripts/Kairos/contents/"
+        api = contents_api({
+            f"{root}wip?ref=v4.7.0": submodule("c" * 40),
+            f"{root}wip?ref=v4.9.0": submodule("d" * 40),
+            f"{root}suite.json?ref=v4.9.0": file('{"compatible": {"hermes": ">=1.0.0 <2.0.0"}}'),
+            f"{root}wip?ref=v4.10.0": submodule("e" * 40),
+            f"{root}suite.json?ref=v4.10.0": file('{"compatible": {"kairos": "*"}}'),
+            f"{root}wip?ref=v4.8.0-beta.1": AssertionError("a pre-release is read"),
+            f"{root}suite.json?ref=v4.6.1": AssertionError("suite.json is read without a pin"),
+        })
+        first = make_portal.fetch_compatibility(api, run)
+        self.assertEqual(first, {"hermes": [], "kairos": [
+            {"version": "4.10.0", "pin": "e" * 40, "wip": None, "compatible": "invalid"},
+            {"version": "4.9.0", "pin": "d" * 40, "wip": "1.1.0", "compatible": ">=1.0.0 <2.0.0"},
+            {"version": "4.7.0", "pin": "c" * 40, "wip": "1.0.0", "compatible": None},
+            {"version": "4.6.1", "pin": None, "wip": None, "compatible": None},
+        ]})
+        with tempfile.TemporaryDirectory() as tmp:
+            root_dir = fixture(tmp)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(make_portal.main(["--fetch"], root=root_dir, api=api, run=run), 0)
+            written = (root_dir / "portal" / "compatibility.json").read_text(encoding="utf-8")
+            with contextlib.redirect_stdout(out):
+                make_portal.main(["--fetch"], root=root_dir, api=api, run=run)
+            self.assertEqual((root_dir / "portal" / "compatibility.json").read_text(encoding="utf-8"), written)
+        self.assertEqual(json.loads(written), first)
+
+    def test_fetch_failure_writes_nothing(self):
+        """portal R8: a rate limit, unreadable tags or gh missing exit with status 1, name it, and keep the file."""
+        tags = {"wip": {"v1.0.0": "c" * 40}, "hermes": {}, "Kairos": {"v4.7.0": "2" * 40}}
+        limited = contents_api({"repos/SKOHscripts/Kairos/contents/wip?ref=v4.7.0": subprocess.CalledProcessError(
+            1, "gh", stderr="gh: API rate limit exceeded (HTTP 403)")})
+        missing = contents_api({"repos/SKOHscripts/Kairos/contents/wip?ref=v4.7.0": FileNotFoundError(
+            2, "No such file or directory", "gh")})
+        cases = ((limited, ls_remote(tags), "rate limit"),
+                 (contents_api({}), ls_remote({**tags, "Kairos": None}), "cannot read the tags"),
+                 (missing, ls_remote(tags), "gh is not installed"))
+        for api, run, message in cases:
+            with self.subTest(message), tempfile.TemporaryDirectory() as tmp:
+                root = fixture(tmp)
+                before = (root / "portal" / "compatibility.json").read_text(encoding="utf-8")
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(make_portal.main(["--fetch"], root=root, api=api, run=run), 1)
+                self.assertIn(message, err.getvalue())
+                self.assertEqual((root / "portal" / "compatibility.json").read_text(encoding="utf-8"), before)
+
+    def test_compatibility_refresh_workflow(self):
+        """portal R9: the daily refresh fetches the compatibility with the built-in token and commits it on change."""
+        text = (make_portal.ROOT / ".github" / "workflows" / "gantt.yml").read_text(encoding="utf-8")
+        step = text.split("run: python3 tools/make_gantt.py --fetch", 1)[1]
+        self.assertRegex(step, r"GH_TOKEN: \$\{\{ github.token \}\}\n\s+run: python3 tools/make_portal.py --fetch\n")
+        self.assertIn("git add portal/compatibility.json\n", text)
+        self.assertIn('git diff --cached --quiet || git commit -m "docs(portal): refresh the compatibility table '
+                      '[#36]"', text)
+        self.assertIn("contents: write", text)
 
     def test_check_reports_errors(self):
         """portal R5: a missing French page, a broken link, an unknown placeholder and a bad status are reported."""

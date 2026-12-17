@@ -1,0 +1,209 @@
+{
+  "hermes": [],
+  "kairos": [
+    {
+      "version": "4.7.0",
+      "pin": "c1b73c748dfe29dadab686ebd356b3e477defb8e",
+      "wip": "1.0.0",
+      "compatible": null
+    },
+    {
+      "version": "4.6.1",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.6.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.5.1",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.5.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.4.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.3.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.2.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.1.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "4.0.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.14.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.13.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.12.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.11.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.10.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.9.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.8.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.7.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.6.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.5.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.4.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.3.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.2.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.1.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "3.0.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.6.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.5.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.4.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.3.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.2.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.1.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "2.0.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "1.1.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    },
+    {
+      "version": "1.0.0",
+      "pin": null,
+      "wip": null,
+      "compatible": null
+    }
+  ]
+}

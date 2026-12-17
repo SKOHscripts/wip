@@ -4,7 +4,7 @@ _Role: the [wip] site, where users read what the suite is, how far it has come a
 `tools/make_portal.py`, `portal/` (page sources), `portal/compatibility.json`, `.github/workflows/portal.yml`,
 `README.md`. Tests: `tools/test_make_portal.py`._
 
-Status: implemented on 2026-12-06; R7 to R9 specified on 2026-12-17, not implemented. Tickets:
+Status: implemented on 2026-12-06; R7 to R9 implemented on 2026-12-17. Tickets:
 [#19](https://github.com/SKOHscripts/wip/issues/19) (this spec), [#20](https://github.com/SKOHscripts/wip/issues/20)
 (build and publish), [#36](https://github.com/SKOHscripts/wip/issues/36) (compatibility page). Decisions:
 [0002](../decisions/0002-sites-first.md), [0005](../decisions/0005-coherent-versions.md) (point 4).
@@ -63,8 +63,9 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 
 ### Business rules and data
 
-- Page sources: `portal/en/<page>.md` and `portal/fr/<page>.md` for Home (`index`), Progress (`progress`) and Story
-  (`story`). A source may contain `{{progress}}`, `{{gantt}}` and `{{steps}}`, replaced at build time.
+- Page sources: `portal/en/<page>.md` and `portal/fr/<page>.md` for Home (`index`), Progress (`progress`),
+  Compatibility (`compatibility`) and Story (`story`). A source may contain `{{progress}}`, `{{gantt}}`, `{{steps}}`
+  and `{{compatibility}}`, replaced at build time.
 - Progress and Gantt come from `docs/plan/issues.json` through `tools/make_gantt.py` (`schedule`, `render_progress`):
   the portal shows what the daily refresh committed.
 - The steps come from the "Steps" table of `docs/plan/README.md`.
@@ -79,8 +80,8 @@ content first: its look is provisional until the suite theme ([#1](https://githu
   "Version de wip", "Versions compatibles de <other tool>").
 - **Rows** are the tool's final releases, its `vX.Y.Z` tags, newest first by version number. Pre-release tags
   (`-beta.N`, `-alpha.N`) are not rows: they never satisfy a range ([versions spec](versions.md)).
-- **Before versions**: a release whose tag has no `wip` submodule was made before the suite pinned wip, so before
-  decision 0005. Consecutive such releases make one row: "<lowest> to <highest> (<n> releases)" ("<lowest> à
+- **Before versions**: a release whose tag has no `wip` submodule was made before the tool pinned wip.
+  Consecutive such releases make one row: "<lowest> to <highest> (<n> releases)" ("<lowest> à
   <highest> (<n> versions)"), or the version alone when there is one, with "before versions" ("avant les versions")
   in the two other columns.
 - **wip version**: the version of the wip tag whose commit is the pin, linked to its release; when several tags share
@@ -105,12 +106,13 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - During `--fetch`, a 404 of the contents API means "absent" (no `wip` submodule, no `suite.json` at the tag). Any
   other failure, such as a rate limit, a network error, a `gh` error or tags that `git ls-remote` cannot read, stops
   the fetch: it prints the error, writes nothing and exits with status 1, so a failure can never turn a release into
-  "before versions". In the daily run, the step fails, nothing is committed, the run is red and GitHub notifies the
+  "before versions". When `gh` or `git` is not installed, it prints "<gh or git> is not installed" and exits with
+  status 1, writing nothing. In the daily run, the step fails, nothing is committed, the run is red and GitHub notifies the
   owner; the page keeps the last table.
 
 ### Non-functional requirements
 
-- Standard library only, like every script of `tools/`.
+- Standard library only, like every script of `tools/` (`--fetch` calls the `gh` and `git` command lines).
 - No third party at run time: no script, font or stylesheet from another origin; no JavaScript at all.
 - Each page readable at 360 px wide without horizontal scrolling, the Gantt chart excepted, which scrolls inside its
   own box.
@@ -125,7 +127,7 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - R7: the table groups the releases before versions, links each version, and shows a pin that is no release, a
   missing, a `*` and an invalid `suite.json`, a tool without release and a missing snapshot, in both languages (`tools/test_make_portal.py::test_compatibility_html`); the page is built in both languages and in the menu (`tools/test_make_portal.py::test_pages_and_menu`).
 - R8: from fake tags and API answers, the fetch keeps final releases only, reads the pin and `suite.json` only where
-  they exist, and gives the same file twice (`tools/test_make_portal.py::test_compatibility_is_fetched`); a rate limit or unreadable tags exit with status 1 and leave the file as it was (`tools/test_make_portal.py::test_fetch_failure_writes_nothing`).
+  they exist, and gives the same file twice (`tools/test_make_portal.py::test_compatibility_is_fetched`); a rate limit, unreadable tags or `gh` missing exit with status 1 and leave the file as it was (`tools/test_make_portal.py::test_fetch_failure_writes_nothing`).
 - R9: the daily workflow runs `--fetch` with the built-in token and commits the snapshot only on change (`tools/test_make_portal.py::test_compatibility_refresh_workflow`).
 
 ### Out of scope / deferred
@@ -151,16 +153,16 @@ link, footer), and writes `index.html` files, one folder per page, with a provis
 
 - `build(root, snapshot)` returns every file of the site, or raises `BuildError` with all the errors at once;
 - `make_href` rewrites the links of a page (business rules), and `page_of_source` says which page a file becomes;
-- `progress_html`, `gantt_html` and `steps_markdown` produce `{{progress}}`, `{{gantt}}` and `{{steps}}`; a
-  placeholder stands alone in its paragraph;
+- `progress_html`, `gantt_html` and `steps_markdown` produce `{{progress}}`, `{{gantt}}` and `{{steps}}`
+  (`compatibility_html` produces `{{compatibility}}`, below); a placeholder stands alone in its paragraph;
 - the decision register reads each decision's title and status line (`STATUS`);
 - `compatibility_html` produces `{{compatibility}}` from `portal/compatibility.json` (R7);
 - `fetch_compatibility` builds that snapshot (R8): the final tags of wip, HERMES and Kairos come from
   `versions.remote_tags` (`git ls-remote`, annotated tags peeled, no API call), and for each final tag of a tool,
   `make_gantt.gh_api` reads `repos/<repository>/contents/wip?ref=vX.Y.Z` (a `type: submodule` answer gives the pin in
-  `sha`) and, when there is a pin, `contents/suite.json?ref=vX.Y.Z` (base64 `content`), checked by
-  `versions.suite_problems`; `contents` turns a 404 into "absent" and lets any other error through. `main` writes the
-  file only once the whole fetch has succeeded.
+  `sha`) and, when there is a pin, `contents/suite.json?ref=vX.Y.Z` (base64 `content`), whose range `suite_range`
+  takes once `versions.suite_problems` accepts the file; `contents` turns a 404 into "absent" and lets any other
+  error through. `main` writes the file only once the whole fetch has succeeded.
 
 `.github/workflows/gantt.yml` ("Suite Gantt refresh") runs `python3 tools/make_portal.py --fetch` after the Gantt
 fetch, with the same built-in token, and commits `portal/compatibility.json` apart from the Gantt files, so that each
@@ -194,7 +196,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | R5 | `tools/make_portal.py::main`, `build`, `.github/workflows/checks.yml` | `tools/test_make_portal.py::test_check_reports_errors`, `test_out_writes_the_site`, `test_repository_portal_builds` |
 | R6 | `README.md` | `tools/test_make_portal.py::test_readme_points_to_portal` |
 | R7 | `tools/make_portal.py::compatibility_html`, `portal/en/compatibility.md`, `portal/fr/compatibility.md` | `tools/test_make_portal.py::test_compatibility_html`, `test_pages_and_menu` |
-| R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
+| R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `suite_range`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
 | R9 | `.github/workflows/gantt.yml` | `tools/test_make_portal.py::test_compatibility_refresh_workflow` |
 
 ### Decisions and pitfalls
@@ -244,9 +246,10 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   tags and keeps final releases only, and costs no API call; the contents API through `make_gantt.gh_api`, as the
   Gantt does. `suite.json` is judged by `versions.suite_problems`, the same rule as the tools' CI.
 - **Final releases only** (2026-12-17): a beta is not a release a user is told to install, and the versions spec
-  never lets one satisfy a range. Rejected: betas as rows, 16 more for Kairos today.
-- **"Before versions" from the data, grouped** (2026-12-17): a tag without a `wip` submodule predates the suite's pins;
-  no date is kept by hand. The 33 Kairos releases before 4.7.0 read the same, so they make one row with their count.
+  never lets one satisfy a range. Rejected: betas and alphas as rows, 22 more for Kairos today.
+- **"Before versions" from the data, grouped** (2026-12-17): a tag without a `wip` submodule predates the tool's pin;
+  no date is kept by hand. A release pinned at a wip commit before wip 1.0.0 would read "not a release (…)", not
+  "before versions"; no such tag exists (checked on 2026-12-17: Kairos 4.7.0 is the first tag with a pin). The 33 Kairos releases before 4.7.0 read the same, so they make one row with their count.
   Rejected: one row each (33 identical rows above nothing useful); a cutoff date (a constant to maintain, and tags
   carry no date in `git ls-remote`).
 - **Only a 404 means absent** (2026-12-17). Pitfall: `gh api` fails the same way on a 404 and on a rate limit; taking
@@ -260,13 +263,9 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 
 None. Q1 (README: progress table or link only) was answered on 2026-12-06: link only.
 
-### Impacts on existing specs (R7 to R9, to report at implementation)
-
-- `gantt.md`: R12 and the design of `.github/workflows/gantt.yml` say that the refresh also runs
-  `make_portal.py --fetch` and commits `portal/compatibility.json` (R9).
-- `CLAUDE.md`: the `portal/` entry names `portal/compatibility.json` and its daily refresh.
-
 ### Impacts on existing specs (applied)
 
 - `gantt.md`: R11 (README section) withdrawn; R12 republishes the portal through `workflow_run`.
 - `docs/plan/README.md` and `CLAUDE.md`: the portal is where users read the plan and the progress.
+- R7 to R9 (2026-12-17): `gantt.md` R12 and its design say that the refresh also runs `make_portal.py --fetch` and
+  commits `portal/compatibility.json`; `CLAUDE.md` names the file and its refresh.

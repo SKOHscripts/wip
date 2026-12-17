@@ -67,7 +67,8 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
 - **R11.** Withdrawn on 2026-12-06 (owner): the README no longer holds a generated section; it links to the portal's
   progress page ([portal spec](portal.md) R6).
 - **R12.** A workflow runs `--fetch` every day and on demand, and commits the snapshot and the chart to `main` only
-  when one of them changed. It needs no secret. Each run republishes the portal ([portal spec](portal.md) R1).
+  when one of them changed. It needs no secret. Each run republishes the portal ([portal spec](portal.md) R1). The
+  same run refreshes the compatibility table of the portal and commits it apart ([portal spec](portal.md) R9).
 
 ### Business rules and data
 
@@ -136,8 +137,10 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
   `render_chart` (sections from `group_of`); `render_chart` raises `TooManyWaves` beyond `MAX_WAVES`.
 - `main(argv)` handles `--fetch`, `--check` and the default (generate), and writes nothing when any step fails.
 - `.github/workflows/gantt.yml` runs `--fetch` at 05:23 UTC every day and from the Actions tab, with the built-in
-  token (`GH_TOKEN`, `contents: write`), then commits as `github-actions[bot]` and pushes when `git diff` is not
-  empty.
+  token (`GH_TOKEN`, `contents: write`), then `python3 tools/make_portal.py --fetch` ([portal spec](portal.md) R9),
+  then commits as `github-actions[bot]` and pushes when `git diff` is not empty: the Gantt files in one commit
+  (`[#30]`), `portal/compatibility.json` in another (`[#36]`), each only when it changed. A failed step commits
+  neither.
 
 ### Interfaces
 
