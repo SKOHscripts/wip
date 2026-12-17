@@ -54,7 +54,8 @@ configures the generator. Nobody needs a permission.
 - **R6.** A repository configures the generator in `code-map.json` at its root: its GitHub URL, its source
   directories, its spec folder, a Kotlin package prefix left out of names, the kind of graph and its page template.
   Every setting is optional; without the file, the whole repository is read, specs are in `docs/spec`, and the graph
-  is a "file" graph. The `wip` directory, where a tool pins the suite, is never read.
+  is a "file" graph. The `wip` directory at the top of a source directory, where a tool pins the suite, is never
+  read; a `wip` folder deeper down, such as the package folder of a shared module, is read.
 - **R7.** When `--html FILE` runs, the generator fills the repository's template with the graph, the list, the commit
   given by `--stamp` and the links between nodes for the page's script, and writes the page. The template holds
   everything else (menu, style, script) and may keep placeholders of its own for the repository's publishing to fill.
@@ -70,8 +71,8 @@ configures the generator. Nobody needs a permission.
 - Production module: any `.py` or `.kt` file in a source directory. Excluded: files named conftest.py, test_*.py or
   *_test.py, anything under a `tests` directory, Kotlin files in a test source set (a directory named `test` or ending
   in `Test`, such as `commonTest`), and the directories `.git`, `.venv`, `venv`, `__pycache__`, `node_modules`,
-  `build`, `dist`, `_site`, `.gradle`, `.kotlin`, `.idea` and `wip`. Gradle scripts (`.kts`) are not modules, but they
-  can be cited.
+  `build`, `dist`, `_site`, `.gradle`, `.kotlin`, `.idea`, and `wip` at the top of a source directory. Gradle scripts
+  (`.kts`) are not modules, but they can be cited.
 - Python public declaration: a top-level `class`, `def` or `async def` whose name does not start with `_`.
 - Kotlin module: one per file, named after its package (without the `strip` prefix) and file name
   (`core.stats.Stats`). When two source sets hold the same file (`expect` and `actual`), each name ends with
@@ -123,7 +124,7 @@ configures the generator. Nobody needs a permission.
   (`tools/test_make_code_map.py::CodeMapTest::test_graph_and_list`); a "package" graph
   (`tools/test_make_code_map.py::SuiteTest::test_package_graph`).
 - R5: same input, same graph and list (`tools/test_make_code_map.py::CodeMapTest::test_output_is_deterministic`).
-- R6: the configuration and its defaults, the `wip` directory skipped
+- R6: the configuration and its defaults, the `wip` directory skipped at the top only
   (`tools/test_make_code_map.py::SuiteTest::test_config_sets_sources_specs_and_prefix`).
 - R7: the template filled, its own placeholders kept, exit 2 without it
   (`tools/test_make_code_map.py::SuiteTest::test_html_page_from_the_template`).
@@ -196,7 +197,7 @@ Python interface for a documentation site: `build`, `load_config`, `CONFIG`, `da
 | R3 | `tools/make_code_map.py::check`, `tools/make_code_map.py::names_in`, `tools/make_code_map.py::kotlin_names`, `tools/make_code_map.py::main` | `tools/test_make_code_map.py::CodeMapTest::test_main_check_exit_code`, `tools/test_make_code_map.py::KotlinTest::test_check_kotlin_citations` |
 | R4 | `tools/make_code_map.py::data`, `tools/make_code_map.py::column`, `tools/make_code_map.py::svg`, `tools/make_code_map.py::module_list`, `tools/make_code_map.py::package_list`, `tools/make_code_map.py::_hrefs` | `tools/test_make_code_map.py::CodeMapTest::test_graph_and_list`, `tools/test_make_code_map.py::SuiteTest::test_package_graph` |
 | R5 | `tools/make_code_map.py::build` (everything sorted) | `tools/test_make_code_map.py::CodeMapTest::test_output_is_deterministic` |
-| R6 | `tools/make_code_map.py::load_config`, `tools/make_code_map.py::DEFAULTS`, `tools/make_code_map.py::SKIP_DIRS` | `tools/test_make_code_map.py::SuiteTest::test_config_sets_sources_specs_and_prefix` |
+| R6 | `tools/make_code_map.py::load_config`, `tools/make_code_map.py::DEFAULTS`, `tools/make_code_map.py::SKIP_DIRS`, `tools/make_code_map.py::SUBMODULE`, `tools/make_code_map.py::source_files` | `tools/test_make_code_map.py::SuiteTest::test_config_sets_sources_specs_and_prefix` |
 | R7 | `tools/make_code_map.py::page`, `tools/make_code_map.py::main` | `tools/test_make_code_map.py::SuiteTest::test_html_page_from_the_template` |
 | R8 | `.github/workflows/checks.yml` | the workflow run |
 
@@ -215,7 +216,9 @@ Python interface for a documentation site: `build`, `load_config`, `CONFIG`, `da
 - **Configuration in a file at the repository's root**, not in options (2026-12-14): contributors and agents run
   `--index` often, and the publishing workflow and the local command must read the same settings.
 - **The whole repository by default, `wip` skipped** (2026-12-14): HERMES needs no source list (its Gradle modules are
-  found as they appear), and the submodule's code belongs to wip's own map.
+  found as they appear), and the submodule's code belongs to wip's own map. Only the top `wip` folder is skipped
+  (2026-12-17, #23): the package folder `com/skohscripts/wip/` of the shared Kotlin modules was skipped too, and wip's
+  own map lost them.
 - **Imports resolve to declarations, not package prefixes** (2026-12-14): the old Kairos generator linked an import of
   generated code (`ui.generated.resources.Res`, `core.KairosBuild`) to the package of the same prefix, a dependency
   that does not exist in the sources.

@@ -268,14 +268,17 @@ class SuiteTest(unittest.TestCase):
 
     def test_config_sets_sources_specs_and_prefix(self):
         """code-map R6: code-map.json names the sources, the spec folder and the package prefix to leave out; the wip
-        submodule is never read."""
+        submodule is never read, but a deeper `wip` folder, a package of the shared modules, is."""
         modules, specs = cm.build(self.root)
         self.assertEqual(["core.model.Model", "core.stats.Stats", "ui.stats.StatsScreen"], [m.name for m in modules])
         self.assertEqual(["core.model.Model"], modules[1].imports)  # the generated Res is not project code
         self.assertEqual(["stats.md"], modules[1].specs)
         self.assertEqual({**cm.DEFAULTS, **self.config}, cm.load_config(self.root))
         self.assertEqual(cm.DEFAULTS, cm.load_config(self.root / "kmp"))  # no file: the defaults
-        self.assertNotIn("wip/tools/make_y.py", [m.path for m in cm.build(self.root, ["."])[0]])
+        self.write("kotlin/h/src/commonMain/kotlin/com/skohscripts/wip/h/H.kt", "package com.skohscripts.wip.h\n")
+        everything = [m.path for m in cm.build(self.root, ["."])[0]]
+        self.assertNotIn("wip/tools/make_y.py", everything)
+        self.assertIn("kotlin/h/src/commonMain/kotlin/com/skohscripts/wip/h/H.kt", everything)
 
     def test_pytest_style_citation(self):
         """code-map R3: `file.py::Class::method` is checked as `Class.method`; a method or a module constant may be
