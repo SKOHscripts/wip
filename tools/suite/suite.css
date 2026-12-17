@@ -1,0 +1,56 @@
+/* Suite bar of [wip] (docs/spec/suite-bar.md). Provisional look until the suite theme (issue #1); system fonts, no
+   resource from another origin. A kept choice (html[data-theme]) sets color-scheme, which every light-dark() colour of
+   the page follows (R12, R13). */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+.suite-bar {
+  --suite-fg: light-dark(#1b1b1f, #e4e4ea); --suite-muted: light-dark(#53545c, #b0b1bb);
+  --suite-bg: light-dark(#eceef5, #202128); --suite-field: light-dark(#ffffff, #16171b);
+  --suite-line: light-dark(#c9cbd6, #41434c); --suite-accent: light-dark(#3557b7, #a8bcff);
+  --suite-mark: light-dark(#fde68a, #6b5a12);
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .4rem 1rem;
+  font: 14px/1.4 system-ui, sans-serif; color: var(--suite-fg); background: var(--suite-bg);
+  border-bottom: 1px solid var(--suite-line);
+}
+.suite-bar [hidden] { display: none !important; }
+.suite-bar nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; }
+.suite-bar nav a { color: var(--suite-fg); text-decoration: none; }
+.suite-bar nav a:first-child { font-weight: 700; }
+.suite-bar nav a:hover, .suite-bar nav a[aria-current] { text-decoration: underline; text-underline-offset: .25em; }
+.suite-bar a:focus-visible, .suite-bar button:focus-visible, .suite-bar input:focus-visible {
+  outline: 2px solid var(--suite-accent); outline-offset: 2px;
+}
+.suite-theme {
+  margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  padding: 0; color: var(--suite-fg); background: none; border: 1px solid var(--suite-line); border-radius: 4px;
+  cursor: pointer;
+}
+.suite-theme[aria-pressed="true"] { background: var(--suite-field); }
+.suite-search { flex: 0 1 22rem; }
+.suite-search input {
+  width: 100%; font: inherit; padding: .3rem .5rem; color: var(--suite-fg); background: var(--suite-field);
+  border: 1px solid var(--suite-line); border-radius: 4px;
+}
+/* Results under the bar, at most as wide as the bar (R3). */
+#suite-results {
+  position: absolute; top: 100%; right: 0; z-index: 100; width: min(36rem, 100%); max-height: 70vh; overflow-y: auto;
+  background: var(--suite-field); border: 1px solid var(--suite-line); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .2);
+}
+#suite-results .suite-group {
+  margin: 0; padding: .5rem .75rem .25rem; font-size: 12px; font-weight: 700; color: var(--suite-muted);
+  text-transform: uppercase; letter-spacing: .04em;
+}
+#suite-results a { display: block; padding: .4rem .75rem; color: var(--suite-fg); text-decoration: none; }
+#suite-results a[aria-selected="true"], #suite-results a:hover { background: var(--suite-bg); }
+.suite-where { display: block; font-weight: 600; }
+.suite-where span { font-weight: 400; color: var(--suite-muted); }
+.suite-snippet { display: block; color: var(--suite-muted); overflow-wrap: anywhere; }
+.suite-snippet mark { color: inherit; background: var(--suite-mark); }
+.suite-empty { margin: 0; padding: .75rem; }
+.suite-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Phone width: the search field on a line of its own (R3). */
+@media (max-width: 40rem) {
+  .suite-search { flex-basis: 100%; }
+}

@@ -43,9 +43,11 @@ The sites are public and read-only. Nobody needs a permission.
   the theme control are not shown and cannot be focused.
 - **R3.** When the page is 360 px wide, the bar fits without horizontal scrolling: the name, the links and the theme
   control on the first line, the search field alone on the next line at the bar's full width, and the results no
-  wider than the bar.
+  wider than the bar. On a wider page, the bar holds one line: the name and the links on the left, the theme control
+  and the search field on the right.
 - **R4.** With the keyboard and a screen reader:
-  - Tab reaches the name, the two links, the search field and the theme control, in that order;
+  - Tab reaches the name, the two links, the theme control and the search field, in that order, which is also their
+    order on the screen;
   - `/` focuses the search field, unless the reader is typing in a field;
   - in the field, Down and Up move through the results, Enter opens the selected result (the first one when none is
     selected), Escape closes the results, and Escape again leaves the field;
@@ -53,8 +55,8 @@ The sites are public and read-only. Nobody needs a permission.
     whose results are a list box, one group per site named after the site; the number of results, or the "no result"
     sentence, is announced without moving the focus; the theme control is a toggle button named "Dark theme"
     ("Thème sombre"), pressed while the dark theme is shown.
-- **R5.** When the page is in English or French, the bar's texts are in that language (§ Business rules); in any other
-  language, they are in English.
+- **R5.** When the page's language is `en` or `fr`, the bar's texts are in that language (§ Business rules); in any
+  other language, they are in English.
 
 #### One search index format
 
@@ -166,7 +168,7 @@ The sites are public and read-only. Nobody needs a permission.
 - R1, R2, R4, R5: the bar's markup has the name, the links with the current one marked, the French portal link, the
   hidden field and control, the landmark, combobox, list box, live region and toggle, and its texts in English, in
   French and in English for another language (`tools/test_suite_bar.py::test_bar_markup`).
-- R3: the stylesheet puts the search field on its own line under 40 rem and keeps the results within the bar
+- R3: the stylesheet puts the search field on its own line under 40 rem (640 px) and keeps the results within the bar
   (`tools/test_suite_bar.py::test_stylesheet`); looked at in Firefox at 360 px and on a desktop, light and dark (manual
   check, listed in the pull request).
 - R6: the portal's index and wip's documentation-site index follow the format and stay under 1.5 MB
@@ -246,11 +248,11 @@ wip it pins:
 
 **Markup** of `bar(site, language, root)`: a `div.suite-bar` with `data-site`, `data-root` and the texts the script
 shows (`data-one`, `data-many`, `data-none`, where `{n}` and `{q}` stand for the count and the query); in it a `nav`
-named by R4 with the three links (`data-site` on each, `aria-current="true"` on the current one), then a
+named by R4 with the three links (`data-site` on each, `aria-current="true"` on the current one), then the
+`button.suite-theme` (`aria-pressed`, `hidden`) with an inline icon and its visually hidden name, then a
 `div.suite-search` (`role="search"`, `hidden`) with a visually hidden label, the `input#suite-search` combobox
 (`aria-controls="suite-results"`, `aria-expanded`), the list box `#suite-results` (`hidden`) and the live region
-`#suite-status`, then the `button.suite-theme` (`aria-pressed`, `hidden`) with an inline icon and its visually hidden
-name.
+`#suite-status`.
 
 **`wipSuite`**, for the bar and the tests:
 

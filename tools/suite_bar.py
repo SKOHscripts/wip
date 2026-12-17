@@ -1,0 +1,70 @@
+"""The suite bar of [wip]: the markup each page carries and the files each site serves.
+
+Spec: docs/spec/suite-bar.md. Standard library only: the portal (tools/make_portal.py) imports it, and so can the
+documentation-site generator and the Kairos site's script, from the wip they pin.
+
+    files = suite_bar.files()            # {"suite/suite.css": ..., "suite/suite.js": ...}, served at the site's root
+    suite_bar.head("../")                # in <head>, before the site's own stylesheet
+    suite_bar.bar("wip", "fr", "../")    # first in <body>
+"""
+
+import html
+from pathlib import Path
+
+SUITE_DIR = Path(__file__).resolve().parent / "suite"
+ORIGIN = "https://skohscripts.github.io"
+# suite-bar § Business rules: key, name and address of each site, in the bar's order. Pages paths keep the
+# repository's case: /Kairos/, never /kairos/.
+SITES = (("wip", "[wip]", f"{ORIGIN}/wip/"), ("hermes", "HERMES", f"{ORIGIN}/hermes/"),
+         ("Kairos", "Kairos", f"{ORIGIN}/Kairos/"))
+TEXT = {
+    "en": {"suite": "[wip] suite", "search": "Search the suite", "results": "Search results", "one": "1 result",
+           "many": "{n} results", "none": 'No result for "{q}"', "dark": "Dark theme"},
+    "fr": {"suite": "Suite [wip]", "search": "Rechercher dans la suite", "results": "Résultats de la recherche",
+           "one": "1 résultat", "many": "{n} résultats", "none": "Aucun résultat pour « {q} »",
+           "dark": "Thème sombre"},
+}
+# suite-bar R13: applies a kept choice before the first paint; a refused storage leaves the system's theme.
+THEME_LINE = ('<script>try{var t=localStorage.getItem("wip-theme");'
+              'if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>')
+MOON = ('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" '
+        'd="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>')
+
+
+def files():
+    """suite-bar § Interfaces: the component's files, as {served path: text}, under suite/ at the site's root."""
+    return {f"suite/{p.name}": p.read_text(encoding="utf-8") for p in sorted(SUITE_DIR.iterdir()) if p.is_file()}
+
+
+def head(root):
+    """suite-bar R13: the bar's stylesheet, the line that applies a kept choice, and the deferred script. `root` is the
+    relative address of the site's root from the page ("./", "../")."""
+    root = html.escape(root)
+    return (f'<link rel="stylesheet" href="{root}suite/suite.css">\n{THEME_LINE}\n'
+            f'<script src="{root}suite/suite.js" defer></script>')
+
+
+def bar(site, language, root):
+    """suite-bar R1, R2, R4, R5: the bar of a page of `site` ("wip", "hermes" or "Kairos") in `language` (its
+    <html lang>); the field and the theme control stay hidden until the script runs."""
+    text = TEXT.get(language, TEXT["en"])
+    e = html.escape
+    links = []
+    for key, name, url in SITES:
+        if key == "wip" and language == "fr":
+            url += "fr/"
+        current = ' aria-current="true"' if key == site else ""
+        links.append(f'<a href="{url}" data-site="{key}"{current}>{e(name)}</a>')
+    return f"""<div class="suite-bar" data-site="{e(site)}" data-root="{e(root)}" data-one="{e(text['one'])}" \
+data-many="{e(text['many'])}" data-none="{e(text['none'])}">
+<nav aria-label="{e(text['suite'])}">{"".join(links)}</nav>
+<button class="suite-theme" type="button" aria-pressed="false" hidden>{MOON}<span class="suite-hidden">\
+{e(text['dark'])}</span></button>
+<div class="suite-search" role="search" hidden>
+<label class="suite-hidden" for="suite-search">{e(text['search'])}</label>
+<input id="suite-search" type="search" placeholder="{e(text['search'])}" autocomplete="off" spellcheck="false" \
+role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suite-results">
+<div id="suite-results" role="listbox" aria-label="{e(text['results'])}" hidden></div>
+<p id="suite-status" class="suite-hidden" role="status" aria-live="polite"></p>
+</div>
+</div>"""

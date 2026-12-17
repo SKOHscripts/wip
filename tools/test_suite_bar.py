@@ -1,0 +1,200 @@
+"""Tests of the suite bar and search (docs/spec/suite-bar.md).
+
+The search and theme logic of tools/suite/suite.js runs in Node, which the CI runner has; without Node, those tests
+are skipped.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+import suite_bar
+
+SCRIPT = Path(__file__).resolve().parent / "suite" / "suite.js"
+NODE = shutil.which("node")
+needs_node = unittest.skipUnless(NODE, "node is not installed")
+LINKS = [{"site": key, "label": name, "href": url} for key, name, url in suite_bar.SITES]
+
+
+def node(code, **data):
+    """Run `code` in Node with `w` = wipSuite and each keyword as a constant; return what it prints, as JSON."""
+    consts = "".join(f"const {name} = {json.dumps(value)};\n" for name, value in data.items())
+    program = f"const w = require({json.dumps(str(SCRIPT))}).wipSuite;\n{consts}(async () => {{\n{code}\n}})();"
+    done = subprocess.run([NODE, "-e", program], capture_output=True, text=True, timeout=30)
+    if done.returncode:
+        raise AssertionError(done.stderr)
+    return json.loads(done.stdout)
+
+
+def entry(u, h, x="", i=(), **more):
+    return {"u": u, "p": "Page", "s": "Part", "h": h, "x": x, "i": list(i), **more}
+
+
+class SuiteBarTest(unittest.TestCase):
+    def test_bar_markup(self):
+        """suite-bar R1, R2, R4, R5: name and links with the current site, hidden field and control, roles, texts."""
+        en = suite_bar.bar("hermes", "en", "../../")
+        self.assertIn('<a href="https://skohscripts.github.io/wip/" data-site="wip">[wip]</a>', en)
+        self.assertIn('<a href="https://skohscripts.github.io/hermes/" data-site="hermes" aria-current="true">HERMES</a>',
+                      en)
+        self.assertIn('<a href="https://skohscripts.github.io/Kairos/" data-site="Kairos">Kairos</a>', en)
+        self.assertEqual(1, en.count("aria-current"))
+        self.assertIn('data-site="hermes" data-root="../../"', en)
+        # R2: hidden until the script runs; R4: landmark, toggle, combobox, list box, live region, in Tab order.
+        self.assertIn('<nav aria-label="[wip] suite">', en)
+        self.assertIn('<button class="suite-theme" type="button" aria-pressed="false" hidden>', en)
+        self.assertIn('<div class="suite-search" role="search" hidden>', en)
+        self.assertIn('role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suite-results"', en)
+        self.assertIn('<div id="suite-results" role="listbox" aria-label="Search results" hidden>', en)
+        self.assertIn('role="status" aria-live="polite"', en)
+        self.assertLess(en.index("<nav"), en.index("<button"))
+        self.assertLess(en.index("<button"), en.index('id="suite-search"'))
+        self.assertIn('<label class="suite-hidden" for="suite-search">Search the suite</label>', en)
+        self.assertIn('<span class="suite-hidden">Dark theme</span>', en)
+        self.assertIn('data-one="1 result" data-many="{n} results" data-none="No result for &quot;{q}&quot;"', en)
+        # R1, R5: in French, the portal's French home and French texts; another language reads English.
+        fr = suite_bar.bar("wip", "fr", "./")
+        self.assertIn('<a href="https://skohscripts.github.io/wip/fr/" data-site="wip" aria-current="true">[wip]</a>', fr)
+        for text in ('<nav aria-label="Suite [wip]">', "Rechercher dans la suite", "Résultats de la recherche",
+                     'data-one="1 résultat" data-many="{n} résultats" data-none="Aucun résultat pour « {q} »"',
+                     "Thème sombre"):
+            self.assertIn(text, fr)
+        de = suite_bar.bar("Kairos", "de", "../")
+        self.assertIn('href="https://skohscripts.github.io/wip/" data-site="wip">', de)
+        self.assertIn("Search the suite", de)
+
+    def test_stylesheet(self):
+        """suite-bar R3, R12: the field alone on its line at phone width, results within the bar, hidden stays hidden,
+        and the kept choice sets color-scheme."""
+        css = suite_bar.files()["suite/suite.css"]
+        self.assertRegex(css, r"@media \(max-width: 40rem\) \{\s*\.suite-search \{ flex-basis: 100%; \}")
+        self.assertIn("width: min(36rem, 100%)", css)
+        self.assertIn(".suite-bar [hidden] { display: none !important; }", css)
+        self.assertIn(':root[data-theme="light"] { color-scheme: light; }', css)
+        self.assertIn(':root[data-theme="dark"] { color-scheme: dark; }', css)
+
+    @needs_node
+    def test_sources_by_origin(self):
+        """suite-bar R7, R8: on the suite's origin, the three indexes, the current site's first from its own root;
+        elsewhere, the current site's only."""
+        got = node("console.log(JSON.stringify([w.sources('hermes', '../../', links, 'https://skohscripts.github.io'),"
+                   " w.sources('Kairos', './', fr, 'https://skohscripts.github.io'),"
+                   " w.sources('wip', './', links, 'http://localhost:8000')]));",
+                   links=LINKS, fr=[{**LINKS[0], "href": LINKS[0]["href"] + "fr/"}] + LINKS[1:])
+        suite, kairos_fr, local = got
+        self.assertEqual([("hermes", "../../"), ("wip", "/wip/"), ("Kairos", "/Kairos/")],
+                         [(s["site"], s["base"]) for s in suite])
+        self.assertEqual("HERMES", suite[0]["label"])
+        self.assertEqual([("Kairos", "./"), ("wip", "/wip/"), ("hermes", "/hermes/")],
+                         [(s["site"], s["base"]) for s in kairos_fr])  # the French portal link, read from its root
+        self.assertEqual([{"site": "wip", "label": "[wip]", "base": "./"}], local)
+
+    @needs_node
+    def test_results_grouped_by_site(self):
+        """suite-bar R9: results grouped by site in the sources' order, ranked, at most 8 per site, each with its
+        site's base."""
+        hermes = [entry(f"spec/s{n}/", f"Search {n}", "the search field") for n in range(10)]
+        hermes.append(entry("spec/sync/#r3", "R3", "search state", ["R3", "sync R3"]))
+        wip = [entry("", "[wip]", "a suite of two tools"), entry("progress/#steps", "Steps", "the search across sites")]
+        kairos = [entry("download/", "Download", "Android, desktop")]
+        got = node("""
+            const loaded = [{site: 'wip', label: '[wip]', base: './', index: w.prepare(wip)}, null,
+              {site: 'hermes', label: 'HERMES', base: '/hermes/', index: w.prepare(hermes)},
+              {site: 'Kairos', label: 'Kairos', base: '/Kairos/', index: w.prepare(kairos)}];
+            const groups = w.searchAll(loaded, 'search');
+            const exact = w.searchAll(loaded, 'sync r3');
+            console.log(JSON.stringify({groups: groups.map((g) => ({site: g.site, base: g.base, total: g.total,
+              urls: g.hits.map((h) => h.e.u)})), exact: exact[0].hits[0].e.u,
+              snippet: w.snippet('The search field', w.terms('search'))}));
+            """, wip=wip, hermes=hermes, kairos=kairos)
+        self.assertEqual(["wip", "hermes"], [g["site"] for g in got["groups"]])  # Kairos has no result
+        self.assertEqual({"site": "wip", "base": "./", "total": 1, "urls": ["progress/#steps"]}, got["groups"][0])
+        self.assertEqual(11, got["groups"][1]["total"])
+        self.assertEqual(8, len(got["groups"][1]["urls"]))
+        self.assertEqual("spec/s0/", got["groups"][1]["urls"][0])  # heading matches first, then the index's order
+        self.assertEqual("spec/sync/#r3", got["exact"])  # an exact ID first
+        self.assertEqual("The <mark>search</mark> field", got["snippet"])
+
+    @needs_node
+    def test_language_of_entries(self):
+        """suite-bar R10: entries in the page's language, in English when the index has none in it, and entries
+        without a language always."""
+        index = [entry("", "Home", l="en"), entry("fr/", "Accueil", l="fr"), entry("plan/", "Plan")]
+        got = node("console.log(JSON.stringify(['fr', 'en', 'de'].map((l) => "
+                   "w.language(w.prepare(index), l).map((e) => e.u))));", index=index)
+        self.assertEqual([["fr/", "plan/"], ["", "plan/"], ["", "plan/"]], got)
+
+    @needs_node
+    def test_failed_index_is_skipped(self):
+        """suite-bar R11: a 404, a network error, invalid JSON and a JSON object give no index, and the others still
+        answer; an entry that breaks the format is left out alone."""
+        good = [entry("a/", "Alpha", "search me"), {"u": "b/", "p": "Bad"}, entry("javascript:alert(1)", "Evil"),
+                entry("/abs/", "Absolute"), entry("c/", "Gamma", "search me too", i=[3])]
+        got = node("""
+            const answers = {
+              '/wip/search-index.json': {ok: true, json: async () => good},
+              '/hermes/search-index.json': {ok: false, json: async () => { throw new Error('404 page'); }},
+              '/Kairos/search-index.json': null,
+              '/a/search-index.json': {ok: true, json: async () => { throw new SyntaxError('not JSON'); }},
+              '/b/search-index.json': {ok: true, json: async () => ({u: ''})},
+            };
+            const fetchIndex = async (url) => { if (!answers[url]) throw new TypeError('network'); return answers[url]; };
+            const loaded = await Promise.all(['wip', 'hermes', 'Kairos', 'a', 'b'].map((site) =>
+              w.load({site, label: site, base: `/${site}/`}, fetchIndex, 'en')));
+            console.log(JSON.stringify({loaded: loaded.map((s) => s && s.index.map((e) => e.u)),
+              groups: w.searchAll(loaded, 'search').map((g) => g.site), none: w.searchAll([null, null], 'x')}));
+            """, good=good)
+        self.assertEqual([["a/"], None, None, None, None], got["loaded"])
+        self.assertEqual(["wip"], got["groups"])
+        self.assertEqual([], got["none"])
+
+    @needs_node
+    def test_theme_choice(self):
+        """suite-bar R12: a press keeps the other theme, or forgets the choice when the other theme is the system's."""
+        got = node("console.log(JSON.stringify([[true, true], [false, false], [true, false], [false, true]]"
+                   ".map(([dark, system]) => w.nextTheme(dark, system))));")
+        self.assertEqual(["light", "dark", None, None], got)
+
+    @needs_node
+    def test_theme_before_first_paint(self):
+        """suite-bar R13: the head line applies a kept "dark" or "light", ignores another value, and survives a storage
+        that throws; it comes before the stylesheet and the script."""
+        head = suite_bar.head("../")
+        self.assertTrue(head.startswith('<link rel="stylesheet" href="../suite/suite.css">\n<script>try{'))
+        self.assertTrue(head.endswith('<script src="../suite/suite.js" defer></script>'))
+        line = re.fullmatch(r"<script>(.*)</script>", suite_bar.THEME_LINE).group(1)
+        got = node("""
+            const vm = require('vm');
+            const run = (stored) => {
+              const root = {dataset: {}};
+              const localStorage = {getItem: (key) => {
+                if (stored === 'throw') throw new Error('storage disabled');
+                return key === 'wip-theme' ? stored : null;
+              }};
+              vm.runInNewContext(line, {document: {documentElement: root}, localStorage});
+              return root.dataset.theme || null;
+            };
+            console.log(JSON.stringify(['dark', 'light', 'blue', null, 'throw'].map(run)));
+            """, line=line)
+        self.assertEqual(["dark", "light", None, None, None], got)
+
+    def test_no_third_party_resource(self):
+        """suite-bar, non-functional: the bar's files and markup load nothing from another origin, fetch only
+        search-index.json, and weigh under 20 kB together."""
+        files = suite_bar.files()
+        self.assertEqual(["suite/suite.css", "suite/suite.js"], sorted(files))
+        markup = suite_bar.head("./") + suite_bar.bar("wip", "en", "./")
+        for name, content in [*files.items(), ("markup", markup)]:
+            for pattern in (r'<script[^>]+src="(https?:)?//', r'<link[^>]+href="(https?:)?//', r'<img[^>]+src="(https?:)?//',
+                            r"url\(", r"@import", r"@font-face", r"fetch\(\s*[\"'`]https?:"):
+                self.assertIsNone(re.search(pattern, content), f"{name}: {pattern}")
+        self.assertEqual(['fetch(url)'], re.findall(r"fetch\([^)]*\)", files["suite/suite.js"]))
+        self.assertIn('fetchIndex(source.base + "search-index.json")', files["suite/suite.js"])
+        self.assertLess(sum(len(c.encode()) for c in files.values()), 20_000)
+
+
+if __name__ == "__main__":
+    unittest.main()
