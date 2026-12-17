@@ -87,7 +87,7 @@ code, pre, .num { font-family: var(--font-mono); font-variant-numeric: tabular-n
 
 /* ---- Layout ---- */
 .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); }
-.sidebar { position: sticky; top: var(--top); height: calc(100vh - var(--top)); overflow-y: auto; padding: 16px 12px 32px;
+.sidebar { position: sticky; top: var(--top); height: calc(100vh - var(--top) - var(--bar, 0px)); overflow-y: auto; padding: 16px 12px 32px;
   background: var(--surface); border-right: 1px solid var(--border); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .sidebar summary, .sidebar .single > a { display: block; padding: 6px 8px; font-size: 11px; font-weight: 600;
@@ -105,7 +105,7 @@ article { display: grid; grid-template-columns: minmax(0, 780px) 220px; grid-tem
   column-gap: 40px; align-items: start; }
 .page-head { grid-area: head; }
 .doc { grid-area: doc; min-width: 0; }
-.toc { grid-area: toc; position: sticky; top: calc(var(--top) + 24px); max-height: calc(100vh - var(--top) - 48px);
+.toc { grid-area: toc; position: sticky; top: calc(var(--top) + 24px); max-height: calc(100vh - var(--top) - var(--bar, 0px) - 48px);
   overflow-y: auto; font-size: 12.5px; border-left: 1px solid var(--border); padding-left: 12px; }
 .toc-title { margin: 0 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
   color: var(--text-3); list-style: none; }
@@ -231,8 +231,8 @@ svg .node.hidden { opacity: 0.18; }
   .repo { display: none; }
   .brand img + span { display: none; }  /* the name stays when there is no logo */
   .topbar { padding: 0 12px; gap: 8px; }
-  .js .sidebar { position: fixed; z-index: 15; top: var(--top); left: 0; width: min(320px, 86vw);
-    height: calc(100vh - var(--top)); transform: translateX(-100%); visibility: hidden;
+  .js .sidebar { position: fixed; z-index: 15; top: calc(var(--top) + var(--bar, 0px)); left: 0; width: min(320px, 86vw);
+    height: calc(100vh - var(--top) - var(--bar, 0px)); transform: translateX(-100%); visibility: hidden;
     transition: transform .16s, visibility .16s; box-shadow: var(--shadow-pop); }
   .js body.menu-open .sidebar { transform: none; visibility: visible; }
   .no-js .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }

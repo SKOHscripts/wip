@@ -7,6 +7,17 @@
   const ready = (fn) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn();
   const { fold } = window.wipSuite;  // tools/suite/suite.js
 
+  // ---- Room under the suite bar -----------------------------------------------------------------------------------
+  // The suite bar scrolls away above the sticky top bar: --bar is the part of it still on screen, which the sidebar and
+  // the table of contents take off their height (R19).
+  function setupBar() {
+    const bar = document.querySelector(".suite-bar");
+    if (!bar) return;
+    const set = () => document.documentElement.style.setProperty("--bar", `${Math.max(0, bar.getBoundingClientRect().bottom)}px`);
+    ["scroll", "resize"].forEach((e) => window.addEventListener(e, set, { passive: true }));
+    set();
+  }
+
   // ---- "On this page": the heading being read ----------------------------------------------------------------------
   function setupToc() {
     // At phone and tablet width, the table of contents starts folded above the page.
@@ -37,20 +48,12 @@
     const button = document.querySelector(".menu");
     const sidebar = document.getElementById("sidebar");
     if (!button || !sidebar) return;
-    // At phone width the sidebar is fixed under the top bar, which sits under the suite bar until the page scrolls.
-    const place = () => {
-      const top = Math.max(0, document.querySelector(".topbar").getBoundingClientRect().bottom);
-      sidebar.style.top = `${top}px`; sidebar.style.height = `calc(100vh - ${top}px)`;
-    };
     const set = (open) => {
       document.body.classList.toggle("menu-open", open);
       button.setAttribute("aria-expanded", String(open));
-      if (open) place();
       if (open) (sidebar.querySelector("[aria-current=page]") || sidebar.querySelector("a, summary")).focus();
     };
     button.addEventListener("click", () => set(!document.body.classList.contains("menu-open")));
-    window.addEventListener("scroll", () => { if (document.body.classList.contains("menu-open")) place(); },
-      { passive: true });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && document.body.classList.contains("menu-open")) { set(false); button.focus(); }
     });
@@ -134,5 +137,5 @@
     if (target && deps.has(target)) { select(target); document.getElementById(target).scrollIntoView(); }
   }
 
-  ready(() => { setupToc(); setupMenu(); setupAnchors(); setupFilters(); setupGraph(); });
+  ready(() => { setupBar(); setupToc(); setupMenu(); setupAnchors(); setupFilters(); setupGraph(); });
 })();

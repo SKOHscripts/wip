@@ -156,6 +156,9 @@ The site is public and read-only. Nobody needs a permission.
   `<head>` lines; the site serves the bar's files as `suite/suite.css` and `suite/suite.js`. The page shows the kept
   light or dark choice from its first paint, and its stylesheet honours that choice: the dark colours apply when the
   reader chose dark, or when the reader chose nothing and the system is dark (suite-bar R12, R13, § Interfaces step 4).
+  The bar scrolls away with the page while the top bar stays at the top: the sidebar and the "On this page" block
+  stay fully reachable at any scroll position, at desktop and phone width, because their height leaves out the part of
+  the bar still on screen (and at phone width the open sidebar starts under the top bar, wherever the page is scrolled).
   When there is no `site`, the pages show no bar, no search field and no theme control, and follow the system's light
   or dark setting; every other requirement is unchanged. Without JavaScript, the bar shows its name and links
   (suite-bar R2).
@@ -258,8 +261,11 @@ The site is public and read-only. Nobody needs a permission.
 - R18: `tools/test_make_site.py::SiteTest.test_configuration`.
 - R19: `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`,
   `tools/test_make_site.py::SiteTest.test_no_bar_without_site`,
-  `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`; the look of the bar and the page, light and dark,
-  at 360 px and on desktop: manual check in Firefox, listed in the pull request.
+  `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`,
+  `tools/test_make_site.py::SiteTest.test_room_under_the_bar`; the placement itself, the bar's search, theme control
+  and `/` key on a generated page, the look light and dark, at 360 px and on desktop (a sidebar and a table of contents
+  taller than the window, at several scroll positions): manual check in Firefox, listed in the pull request (the
+  placement is plain DOM measurement, which the unit tests cannot run).
 - Non-functional, third party: `tools/test_make_site.py::SiteTest.test_no_third_party_resource`.
 - Parity with HERMES, the proof for SKOHscripts/hermes#35: the HERMES site built by its own generator and by this one
   with the HERMES configuration, same commit and `--stamp`, compared with `diff -r` (manual check, results in the pull
@@ -312,8 +318,10 @@ The site is public and read-only. Nobody needs a permission.
   its `--check` agree on what a citation is.
 - `tools/site/page.html` is the single page template; `page` fills its placeholders (`@@NAME@@`, `@@ICON@@`,
   `@@LOGO@@`, `@@TITLE@@`, `@@NAV@@`, `@@BODY@@`…). `tools/site/style.css` holds the charter tokens and the layout.
-  `tools/site/site.js` highlights the table of contents, opens the sidebar menu (below the bar and the top bar at phone
-  width, wherever the page is scrolled), filters the register and drives the code map graph; it has no search. The
+  `tools/site/site.js` sets `--bar`, the height of the suite bar still on screen, on load, scroll and resize; the
+  stylesheet takes it off the height of the sidebar and of the table of contents, and puts the phone-width sidebar
+  under it and the top bar, one mechanism for both widths. It also highlights the table of contents, opens the sidebar
+  menu, filters the register and drives the code map graph; it has no search. The
   search and the theme control are the suite bar's ([suite-bar spec](suite-bar.md)): `page` takes the markup and the
   `<head>` lines of `tools/suite_bar.py` (`bar`, `head`) when the configuration has a `site` (R19), and without one
   only the script line, since `site.js` uses the engine's `fold` for the filters; `build` serves `suite_bar.files()`
@@ -360,7 +368,7 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
-| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice` |
+| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
@@ -428,7 +436,8 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
   Markdown files outside the site (§ Out of scope).
 - **The bar above the top bar, not merged with it** (2026-12-17, #42). The bar is the helper's markup, shared by the
   three sites; the page's top bar keeps the menu button, the brand and the repository link, so no second copy of the
-  bar's markup and no second layout of it. The bar scrolls away; the top bar stays sticky. The name appears in both,
+  bar's markup and no second layout of it. The bar scrolls away; the top bar stays sticky, and `--bar` (the bar's visible height) keeps the sidebar and the table
+  of contents within the window. The name appears in both,
   the bar's link being the site's front door and the brand the documentation's home. Rejected: merging the two into
   one bar (the page's menu button and brand would live in the helper's markup, for one consumer); a sticky bar (two
   sticky layers take a third of a phone's height).

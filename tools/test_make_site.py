@@ -358,6 +358,18 @@ class SiteTest(unittest.TestCase):
         self.assertIn("color-scheme: light dark", css)
         self.assertNotRegex(css, r"@media \(prefers-color-scheme: dark\) \{\s*:root \{")
 
+    def test_room_under_the_bar(self):
+        """docs-site R19: the sidebar, the table of contents and the phone-width sidebar leave out the part of the suite
+        bar still on screen, which site.js measures (`--bar`) on load, scroll and resize."""
+        css = (ROOT / "tools" / "site" / "style.css").read_text(encoding="utf-8")
+        for selector in (r"\n\.sidebar \{", r"\n\.toc \{", r"\.js \.sidebar \{"):
+            rule = re.search(selector + r"[^}]*\}", css).group(0)
+            self.assertIn("var(--bar, 0px)", rule, selector)
+        js = (ROOT / "tools" / "site" / "site.js").read_text(encoding="utf-8")
+        self.assertIn('setProperty("--bar"', js)
+        for event in ('"scroll"', '"resize"'):
+            self.assertIn(event, js)
+
     def test_output_is_deterministic(self):
         """docs-site R15: same content and stamp, same bytes."""
         first, _ = ms.build(self.root, STAMP, DATE)
