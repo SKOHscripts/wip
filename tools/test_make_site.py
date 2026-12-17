@@ -429,7 +429,8 @@ class SiteTest(unittest.TestCase):
 
     def test_spec_without_status_line_has_no_badge_and_no_count(self):
         """docs-site R20, R4, R10: a spec with no `Status:` line has no badge, is in no count and has no gap
-        "not implemented yet"; a status line of the suite format still gives its badge."""
+        "not implemented yet", and its code citations stay checked (R16); a status line of the suite format still gives
+        its badge."""
         self.write("docs/spec/old.md", "# Old\n\n_Role: an older spec._\n\n"
                    "Statut : implémenté.\n\n## 1. Business need\n\n- **R1.** It works.\n")
         files, site = self.build()
@@ -441,6 +442,8 @@ class SiteTest(unittest.TestCase):
         row = re.search(r"<tr><td class=\"num\"><a [^>]*>old R1</a>.*?</tr>", files["traceability/index.html"]).group(0)
         self.assertNotIn("not implemented yet", row)
         self.assertIn("no test", row)
+        self.write("docs/spec/old.md", "# Old\n\n_Role: an older spec. Files: `app/ghost.py`._\n")
+        self.assertIn("docs/spec/old.md:3: `app/ghost.py` matches no file", self.build()[1].errors)
 
     def test_home_leaves_out_indented_html_and_foreign_images(self):
         """docs-site R21: the home description drops indented HTML lines and images from another origin (with the link

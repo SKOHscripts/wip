@@ -430,7 +430,7 @@ class Renderer:
             return None
         token = re.split(r"\.\.\.|…", m.group(1))[-1].lstrip("/")
         hits = sorted(p for p in self.site.files if cm.matches(p, token))
-        strict = doc.kind == "spec" and doc.implemented
+        strict = doc.kind == "spec" and doc.implemented is not False  # no status line: checked, as code-map R3
         if not hits:
             if strict:
                 self.site.error(doc, line, f"`{content}` matches no file")

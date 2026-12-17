@@ -141,7 +141,7 @@ The site is public and read-only. Nobody needs a permission.
   configuration is missing, or its logo does not exist. It also fails when a document shows an image whose address is
   on another origin (`http://`, `https://` or `//`): the site loads nothing from another origin (§ Non-functional
   requirements), and the home description is the one place where such images are left out instead (R21). A code
-  citation that does not resolve fails the build only in a spec whose status line says it is implemented, as in
+  citation that does not resolve fails the build in a spec, unless its status line says it is not implemented, as in
   `code-map.md` R3.
 - **R17.** `python3 <wip>/tools/make_site.py --out DIR`, run from a repository's root, writes the site into DIR. With
   `--check`, it builds in memory, reports the errors of R16 and writes nothing. With `--stamp TEXT`, the footer shows
@@ -172,7 +172,7 @@ The site is public and read-only. Nobody needs a permission.
 - **R20.** A spec's status badge, and the counts of R4 and R10, come from its `Status:` line, the one of the suite's
   format (`Status: implemented …` or `Status: specified …, not implemented`), and from nothing else. A spec with no
   line that starts with `Status:` has no badge, is not counted as implemented, specified or not implemented, shows no
-  "not implemented yet" gap, and its code citations are not checked as an implemented spec's are (R16). Status lines in
+  "not implemented yet" gap; its code citations stay checked as an implemented spec's are (R16). Status lines in
   another format, such as the French ones of the older specs of Kairos, are not read (§ Open questions).
 - **R21.** The home description (R4) leaves out every line of the README introduction that starts with `<`, indented
   or not, since the generator does not render HTML. It also leaves out every image whose address is on another origin,
@@ -486,7 +486,8 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 - **A spec with no status line gets no badge, and is counted nowhere** (2026-12-18, #44). The badge said "implemented"
   for every spec without a `Status:` line: 67 of 68 on Kairos, including one abandoned, which is false. Not counting it
   as anything, rather than as "specified", keeps the page from claiming what the file does not say; the home page says
-  how many specs are in that case. Its code citations are not strict, since it is not known to be implemented.
+  how many specs are in that case. Its code citations stay strict, as in the code map check (`code-map.md` R3), which reads the same line: one rule for
+  the two tools.
   Rejected: counting it as "specified" (just as unproven); an "unknown" badge (a badge with no status is noise on 66
   pages); reading the French lines (the owner's question, § Open questions).
 - **Foreign images: dropped from the home description, an error elsewhere** (2026-12-18, #44). The README is written
