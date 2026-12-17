@@ -7,7 +7,7 @@ build in wip ([decision 0006](../decisions/0006-shared-kotlin-build.md)). Files 
 `.github/workflows/checks.yml`, `.gitignore`. Tests:
 `kotlin/skeleton/src/commonTest/kotlin/com/skohscripts/wip/skeleton/SkeletonTest.kt`, `tools/test_shared_kotlin.py`._
 
-Status: specified on 2026-12-17, not implemented. Ticket: [#23](https://github.com/SKOHscripts/wip/issues/23).
+Status: implemented on 2026-12-17. Ticket: [#23](https://github.com/SKOHscripts/wip/issues/23).
 
 ## 1. Business need
 
@@ -40,8 +40,8 @@ build. This spec covers the build and its CI; each shared module has its own spe
 - **R4.** The build takes its versions from Kairos (decision 0006, point 2): its catalog holds only the entries its
   modules use, under Kairos's keys and at Kairos's versions; its wrapper is Kairos's Gradle; its modules use Java 21
   and Kairos's `compileSdk` and `minSdk`.
-- **R5.** The build resolves plugins and dependencies from Google's Maven repository, Maven Central and the Gradle
-  plugin portal only (plugins), the repositories Kairos uses and F-Droid accepts.
+- **R5.** The build resolves plugins and dependencies from Google's Maven repository and Maven Central only, and
+  plugins also from the Gradle plugin portal: the repositories Kairos uses and F-Droid accepts.
 - **R6.** A module lives in `kotlin/<module>/`, declares the four targets of R1, has its code in the package
   `com.skohscripts.wip.<module>` and the Gradle group `com.skohscripts.wip`, and has its own spec in `docs/spec/`.
   Until the first real module exists, the build holds one placeholder, `skeleton`, with one common declaration and one
@@ -65,15 +65,15 @@ build. This spec covers the build and its CI; each shared module has its own spe
 - **First run**: Gradle, the Kotlin/Native toolchain and Node.js are downloaded once, to the user's Gradle and
   Kotlin/Native folders, and only for the targets a task needs; offline, the build fails with Gradle's download
   error.
-- **A version that differs from Kairos's**: wip's CI cannot see it (wip does not read Kairos). The tools' CI checks it
-  (decision 0006, point 2.5, not written yet).
-- **A tool cloned without its submodule**: the tool's settings stop with "run git submodule update --init" (decision
-  0006, point 5, the tool's side).
+- **A version that differs from Kairos's**: wip's CI cannot see it, since wip does not read Kairos. Only the tools can
+  compare the two catalogs (decision 0006, point 2.5); that check is not written yet.
+- **A tool cloned without its submodule**: the tool's own settings must stop with a clear message (decision 0006,
+  point 5); this build cannot, since it is not there.
 
 ### Non-functional requirements
 
-- **Cost**: the Kotlin job runs in parallel with the documents' checks; its duration on a cold runner is recorded in
-  "Decisions and pitfalls" when measured on GitHub.
+- **Cost**: the Kotlin job runs in parallel with the documents' checks. A cold `./gradlew build` took 2 min 37 s on a
+  workstation on 2026-12-17, Kotlin/Native and Node.js downloads included; its duration on GitHub is not measured yet.
 - **Reproducibility**: nothing in the build depends on the date, the machine or the environment (F-Droid rebuilds
   Kairos and compares the APK byte for byte).
 - **Licence**: every dependency is free software (AGPL-compatible) published on the repositories of R5.
@@ -90,7 +90,8 @@ build. This spec covers the build and its CI; each shared module has its own spe
   2026-12-17, in "Decisions and pitfalls"; from #24 on, the tools' own CI).
 - R4: the catalog holds only `kotlin`, `agp` and their two plugins, and the wrapper is Gradle 9.8.0
   (`tools/test_shared_kotlin.py::SharedKotlinTest.test_versions_are_the_ones_of_kairos`); their equality with Kairos's
-  was read in Kairos's files on 2026-12-17, and is checked from then on by the tools (decision 0006, point 2.5).
+  was read in Kairos's files on 2026-12-17; the tools will check it once their check exists (decision 0006, point
+  2.5).
 - R5: the settings declare no other repository
   (`tools/test_shared_kotlin.py::SharedKotlinTest.test_repositories_are_the_ones_f_droid_accepts`).
 - R6: the placeholder follows the module layout and its test runs (`SkeletonTest.kt::suiteNameIsTheSameOnEveryTarget`).
@@ -108,11 +109,12 @@ build. This spec covers the build and its CI; each shared module has its own spe
 
 ### Design
 
-- `kotlin/settings.gradle.kts`: the build's name, `wip`, its repositories (R5) and its modules.
+- `kotlin/settings.gradle.kts`: the root project's name, `wip`, the repositories (R5) and the modules. A tool's build
+  still names the included build after its folder, `kotlin`.
 - `kotlin/build.gradle.kts`: the plugins declared once (`apply false`), as Kairos does, and the group
   `com.skohscripts.wip` set on every module, which Gradle needs to substitute a tool's dependency (R3).
 - `kotlin/gradle/libs.versions.toml`: the versions (R4). `kotlin/gradle/wrapper/` and `kotlin/gradlew`: Kairos's
-  wrapper, copied byte for byte.
+  wrapper, copied (the same jar; `gradlew.bat` stored with Git's line endings).
 - `kotlin/skeleton/build.gradle.kts`: the four targets (`jvm()`, `android { … withHostTest {} }`, `wasmJs { nodejs() }`,
   `linuxX64()`), `jvmToolchain(21)`, and `kotlin("test")` for the common tests.
 - `kotlin/skeleton/src/commonMain/kotlin/com/skohscripts/wip/skeleton/Skeleton.kt::SUITE_NAME`: the placeholder's one
@@ -127,8 +129,9 @@ None.
 
 ### Interfaces
 
-- **For a tool**: `includeBuild("../wip/kotlin")` in Kairos `kmp/settings.gradle.kts` (`includeBuild("wip/kotlin")`
-  from a build at the root of its repository), then `implementation("com.skohscripts.wip:<module>")` in a source set.
+- **For a tool**: `includeBuild("../wip/kotlin")` in the settings script of Kairos, in `kmp/`
+  (`includeBuild("wip/kotlin")` from a build at the root of its repository), then
+  `implementation("com.skohscripts.wip:<module>")` in a source set.
 - **For a contributor**: `./gradlew build` in `kotlin/`, with an Android SDK.
 
 ### Traceability
@@ -154,11 +157,20 @@ None.
   and a configuration file, for code that does not touch the browser.
 - **Kairos's wrapper copied, not generated** (2026-12-17): the wrapper jar and scripts are those F-Droid already
   scans in Kairos.
+- **Android host tests on** (`withHostTest {}`, 2026-12-17): the common tests also run against the Android variant,
+  for one line. Kairos's `core` does not enable them; the Android Gradle plugin warns when `commonTest` exists without
+  them.
+- **The placeholder is `SUITE_NAME`** (2026-12-17): a constant the four targets compile and a tool can read, nothing a
+  tool could come to rely on. Not shared API, so #24 removes it without a major of wip.
+- **Consumer probe** (2026-12-17, R3): a clone of Kairos at `aa9ffd6`, with this build copied at `wip/`,
+  `includeBuild("../wip/kotlin")` in its settings script, `implementation("com.skohscripts.wip:skeleton")` in
+  the common dependencies of `kmp/core` and one common file reading `SUITE_NAME`: `:core:compileKotlinJvm`,
+  `:core:compileAndroidMain` and `:core:compileKotlinWasmJs` succeed, the included build's tasks run as
+  `:kotlin:skeleton:…`, and the compiled JVM class holds `"[wip]"`. Kairos's tests, its F-Droid build and HERMES were
+  not run.
+- **Pitfall: the included build takes its folder's name** (2026-12-17): `:kotlin:<module>` in the tool's build, not
+  `:wip:…` (decision 0006, Pitfalls).
 
 ### Open questions
 
-- The owner confirms the layout, the upgrade procedure and the F-Droid points of decision 0006.
-
-### Impacts on existing specs
-
-- `docs/spec/versions.md`: "the checks of wip" that "wip release" runs now include the Kotlin build (R2).
+None. The owner confirms the proposals of decision 0006 in the pull request that brings this build.

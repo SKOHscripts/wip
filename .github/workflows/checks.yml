@@ -5,7 +5,9 @@
 # - the suite Gantt (docs/plan/gantt.md) matches its committed snapshot, offline;
 # - the portal builds (docs/spec/portal.md R5);
 # - wip's documents build as a documentation site: a broken link or anchor, an unknown requirement or a malformed
-#   decision fails (docs/spec/docs-site.md R2).
+#   decision fails (docs/spec/docs-site.md R2);
+# - in a job of its own, the shared Kotlin build (kotlin/) compiles and tests on the JVM, Android, wasmJs and linuxX64
+#   (docs/spec/shared-kotlin.md R2).
 # Also called by "wip release" before it tags a version (docs/spec/versions.md R2).
 name: wip checks
 
@@ -46,3 +48,21 @@ jobs:
         run: python3 tools/make_portal.py --check
       - name: Documentation builds (docs/spec/docs-site.md R2)
         run: python3 tools/make_site.py --check
+
+  kotlin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      # The Android target compiles against API 37, as in Kairos (docs/spec/shared-kotlin.md R4).
+      - name: Android platform 37
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
+      - name: Build and test on the four targets (docs/spec/shared-kotlin.md R1)
+        run: ./gradlew --no-daemon build
