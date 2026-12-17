@@ -8,7 +8,8 @@ stylesheet, script, fonts and their licence), `tools/requirements-site.txt`, `do
 configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`._
 
 Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
-(R6, R12, R13 and R18 amended, R19 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+(R6, R12, R13 and R18 amended, R19 added); amended on 2026-12-18 by [#44](https://github.com/SKOHscripts/wip/issues/44)
+(R4, R10 and R16 amended, R20 to R22 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
@@ -64,7 +65,8 @@ The site is public and read-only. Nobody needs a permission.
   A section that is not listed is not built, and a listed section without any page is left out of the sidebar.
 - **R4.** The home page shows the README's description of the repository, then the line "About <name>:" with a link
   to each "About" page when there is one, the phases table of the plan when it has one, the count of specs per status
-  (implemented, specified, not implemented), and a card per listed section that has pages, with its page count.
+  (implemented, specified, not implemented), and a card per listed section that has pages, with its page count. A spec
+  without a status line in the suite format (R20) is in none of the three counts: the line says how many there are.
 - **R5.** A decision is a file `docs/decisions/NNNN-<slug>.md` (four digits, never reused). Its title is its first
   line, and its first non-empty line under the title is
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.`, followed by ` Issue: #<n>.`, which is
@@ -98,7 +100,8 @@ The site is public and read-only. Nobody needs a permission.
   tests that prove them (from the success criteria), whether each test exists, and the code files of the spec's
   traceability table. Below, the same columns list every requirement of every spec. Gaps are shown in their own
   column, in words and not by colour alone: "no requirement", "no test", "test not found", "test does not cite its
-  requirement", and "not implemented yet" for a requirement of a spec that is not implemented.
+  requirement", and "not implemented yet" for a requirement of a spec whose status line says it is not implemented
+  (R20).
 - **R11.** In every rendered document:
   - a relative Markdown link to another document (`[spec](code-map.md)`, `../decisions/0001-…md#context`) becomes a
     link to its site page, and a link to another file of the repository a link to that file on GitHub;
@@ -135,8 +138,11 @@ The site is public and read-only. Nobody needs a permission.
 - **R16.** The build fails, listing each error with its file and line, when a document has: a relative link to a file
   or anchor that does not exist; a requirement reference or feature ID that does not exist; two requirements with the
   same ID in one spec; a decision file whose name or status line breaks R5. It also fails when an "About" page of the
-  configuration is missing, or its logo does not exist. A code citation that does not resolve fails the build only in
-  an implemented spec, as in `code-map.md` R3.
+  configuration is missing, or its logo does not exist. It also fails when a document shows an image whose address is
+  on another origin (`http://`, `https://` or `//`): the site loads nothing from another origin (§ Non-functional
+  requirements), and the home description is the one place where such images are left out instead (R21). A code
+  citation that does not resolve fails the build in a spec, unless its status line says it is not implemented, as in
+  `code-map.md` R3.
 - **R17.** `python3 <wip>/tools/make_site.py --out DIR`, run from a repository's root, writes the site into DIR. With
   `--check`, it builds in memory, reports the errors of R16 and writes nothing. With `--stamp TEXT`, the footer shows
   TEXT as the commit. On any error it writes nothing and exits with status 1; without `--out` or `--check`, it prints
@@ -163,6 +169,19 @@ The site is public and read-only. Nobody needs a permission.
   or dark setting; every other requirement is unchanged. Without JavaScript, the bar shows its name and links
   (suite-bar R2).
 
+- **R20.** A spec's status badge, and the counts of R4 and R10, come from its `Status:` line, the one of the suite's
+  format (`Status: implemented …` or `Status: specified …, not implemented`), and from nothing else. A spec with no
+  line that starts with `Status:` has no badge, is not counted as implemented, specified or not implemented, shows no
+  "not implemented yet" gap; its code citations stay checked as an implemented spec's are (R16). Status lines in
+  another format, such as the French ones of the older specs of Kairos, are not read (§ Open questions).
+- **R21.** The home description (R4) leaves out every line of the README introduction that starts with `<`, indented
+  or not, since the generator does not render HTML. It also leaves out every image whose address is on another origin,
+  such as the badges of a README written for GitHub, with the link that wraps nothing else; a paragraph left empty is
+  dropped. The other pages are not changed by this rule: R16 fails the build on such an image.
+- **R22.** A link of the README description to one of the README's own headings that is not in the description (such as
+  `#development`, below its first level-2 heading) becomes a link to that heading of the README on the repository, at
+  the published commit (R11). A link to a heading the README does not have is still an error (R16).
+
 ### Business rules and data
 
 - `docs-site.json` keys:
@@ -179,7 +198,8 @@ The site is public and read-only. Nobody needs a permission.
 - Site URLs, one folder per page: `/`, `/about/` (page `index`), `/about/<page>/`, `/plan/` (`docs/plan/README.md`),
   `/plan/<name>/`, `/inventory/<domain>/`, `/spec/` (`docs/spec/README.md`), `/spec/<name>/`, `/decisions/`
   (register), `/decisions/<NNNN-slug>/`, `/traceability/`, `/code/`, `/guide/` (`CLAUDE.md`), `/guide/<skill>/`.
-- The home description is the README's text before its first level-2 heading, without its HTML header lines.
+- The home description is the README's text before its first level-2 heading, without its HTML lines and the images
+  from another origin (R21).
 - The phases table is the table under the `## Phases` heading of `docs/plan/README.md`. It is shown on the home page,
   and in place of the line `<!-- phases -->` of an "About" page.
 - The "Specifications" section opens on `docs/spec/README.md`, "Index and template", when it exists. A spec missing
@@ -259,6 +279,10 @@ The site is public and read-only. Nobody needs a permission.
   `tools/test_make_site.py::SiteTest.test_about_broken_link`,
   `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing`.
 - R18: `tools/test_make_site.py::SiteTest.test_configuration`.
+- R20, and R4 and R10 as amended: `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count`.
+- R21: `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images`.
+- R22: `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description`.
+- R16, as amended for images: `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error`.
 - R19: `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`,
   `tools/test_make_site.py::SiteTest.test_no_bar_without_site`,
   `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`,
@@ -365,10 +389,13 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
 | R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`, `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
-| R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link` |
+| R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.inline`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link`, `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
 | R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
+| R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count` |
+| R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
+| R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
@@ -456,12 +483,36 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
   the bar, as the portal does, and the skip link still skips the top bar and the sidebar. Rejected: the skip link
   first, which breaks the contract's order for every site.
 - **The bar's language is English** (2026-12-17, #42): the pages are `lang="en"` (§ Out of scope, translations).
+- **A spec with no status line gets no badge, and is counted nowhere** (2026-12-18, #44). The badge said "implemented"
+  for every spec without a `Status:` line: 67 of 68 on Kairos, including one abandoned, which is false. Not counting it
+  as anything, rather than as "specified", keeps the page from claiming what the file does not say; the home page says
+  how many specs are in that case. Its code citations stay strict, as in the code map check (`code-map.md` R3), which reads the same line: one rule for
+  the two tools.
+  Rejected: counting it as "specified" (just as unproven); an "unknown" badge (a badge with no status is noise on 66
+  pages); reading the French lines (the owner's question, § Open questions).
+- **Foreign images: dropped from the home description, an error elsewhere** (2026-12-18, #44). The README is written
+  for GitHub, where badges are fine, and its introduction is reused on the home page: dropping them there keeps the
+  README as it is. In a spec or a decision, the author wrote the page for this site, so the image is a mistake the
+  check must report. The NFR "nothing from another origin" is thus enforced for the one way content can load something,
+  Markdown images (raw HTML is not rendered, so no script, stylesheet or font can come from a document). Rejected:
+  failing on the home description too (every README with a badge would have to be edited, which Kairos cannot do for
+  the site's sake); dropping foreign images on every page (an author would not see the gap); fetching and serving the
+  badges (a network call at build time, and stale badges).
+- **Indented HTML is dropped by looking at the first non-blank character** (2026-12-18, #44). An indented `<p>` is an
+  HTML block, and four spaces make it a code block: both showed as text. Rejected: enabling HTML rendering (a document
+  could then load a script or an image from another origin).
+- **A README link to a heading below the description goes to the README on GitHub** (2026-12-18, #44). The heading is
+  not on the home page, and the README on the repository is where it is. A link to a heading the README lacks stays an
+  error, so a typo is found. Not handled: `README.md#heading`, which is not written in a README for GitHub.
 - **Python set up in CI** (2026-12-17): `pip install` into the runner's system Python is refused (PEP 668), so the
   checks use `actions/setup-python` with 3.11, the version the suite's tools target, as HERMES does.
 
 ### Open questions
 
-None.
+- **Status lines in another format** (#44, for the owner). The older specs of Kairos (66 of 68) state their status in
+  French (`État :`, `Statut :`), and no badge is shown for them (R20). Reading those lines would put a second format in
+  the generator and in the suite's spec skill, which says one format (decision 0004). Left to the owner: read them,
+  migrate those specs, or leave the badge off.
 
 ### Impacts on existing specs (applied)
 

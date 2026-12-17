@@ -427,6 +427,64 @@ class SiteTest(unittest.TestCase):
         self.assertIn("woff2", files["style.css"])
         self.assertIn("fonts/IBMPlexSans-Regular-Latin1.woff2", files)
 
+    def test_spec_without_status_line_has_no_badge_and_no_count(self):
+        """docs-site R20, R4, R10: a spec with no `Status:` line has no badge, is in no count and has no gap
+        "not implemented yet", and its code citations stay checked (R16); a status line of the suite format still gives
+        its badge."""
+        self.write("docs/spec/old.md", "# Old\n\n_Role: an older spec._\n\n"
+                   "Statut : implémenté.\n\n## 1. Business need\n\n- **R1.** It works.\n")
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        self.assertNotIn("badge", re.search(r"<h1>Old.*?</h1>", files["spec/old/index.html"]).group(0))
+        self.assertIn('<h1>Sync<span class="badge ok">implemented</span></h1>', files["spec/sync/index.html"])
+        self.assertIn("<strong>1</strong> specified, not implemented yet. <strong>1</strong> with no status line",
+                      files["index.html"])
+        row = re.search(r"<tr><td class=\"num\"><a [^>]*>old R1</a>.*?</tr>", files["traceability/index.html"]).group(0)
+        self.assertNotIn("not implemented yet", row)
+        self.assertIn("no test", row)
+        self.write("docs/spec/old.md", "# Old\n\n_Role: an older spec. Files: `app/ghost.py`._\n")
+        self.assertIn("docs/spec/old.md:3: `app/ghost.py` matches no file", self.build()[1].errors)
+
+    def test_home_leaves_out_indented_html_and_foreign_images(self):
+        """docs-site R21: the home description drops indented HTML lines and images from another origin (with the link
+        that wraps only one, and the paragraph left empty); an image of the repository stays."""
+        self.write("README.md", "# HERMES\n\n  <p align=\"center\">\n      <img src=\"x.svg\">\n  </p>\n\n"
+                   "[![CI](https://img.example.org/ci.svg)](https://ci.example.org) "
+                   "![Chat](//img.example.org/chat.svg)\n\nHERMES steers IT products.\n"
+                   "![Logo](assets/logo.svg)\n\n## Follow the work\n")
+        files, site = self.build()
+        home = files["index.html"]
+        self.assertEqual([], site.errors)
+        self.assertNotIn("img.example.org", home)
+        self.assertNotIn("ci.example.org", home)
+        self.assertNotIn("&lt;", home)
+        self.assertNotIn("<p></p>", home)
+        self.assertIn("HERMES steers IT products.", home)
+        self.assertIn('<img src="assets/logo.svg" alt="Logo" />', home)
+
+    def test_readme_link_to_heading_below_the_description(self):
+        """docs-site R22: a README link to one of its headings below the description goes to the README on the
+        repository; a link to a heading it does not have is still an error."""
+        self.write("README.md", "# HERMES\n\nSee [development](#development) and [the intro](#hermes).\n\n"
+                   "## Follow the work\n\n## Development\n")
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        self.assertIn(f'href="https://github.com/SKOHscripts/hermes/blob/{STAMP}/README.md#development"',
+                      files["index.html"])
+        self.assertIn('href="#hermes"', files["index.html"])
+        self.write("README.md", "# HERMES\n\nSee [nothing](#nothing).\n\n## Development\n")
+        self.assertEqual(["README.md:3: link to #nothing, which is not an anchor of this page"],
+                         self.build()[1].errors)
+
+    def test_image_from_another_origin_is_an_error(self):
+        """docs-site R16: an image whose address is on another origin, in a spec, fails the build with its line;
+        an image of the repository does not."""
+        self.write("docs/spec/next.md", (self.root / "docs/spec/next.md").read_text(encoding="utf-8") + "\n![badge](https://img.example.org/b.svg)\n"
+                   "![local](../../assets/logo.svg)\n")
+        errors = self.build()[1].errors
+        self.assertEqual(1, len(errors), errors)
+        self.assertRegex(errors[0], r"^docs/spec/next\.md:\d+: image from another origin: https://img\.example\.org/b\.svg$")
+
     def test_configuration(self):
         """docs-site R18: name, logo, sections, About pages and decision issue come from docs-site.json, the repository
         URL from code-map.json; a missing or invalid configuration stops the build with exit 2."""
