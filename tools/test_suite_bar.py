@@ -4,6 +4,7 @@ The search and theme logic of tools/suite/suite.js runs in Node, which the CI ru
 are skipped.
 """
 
+import html
 import json
 import re
 import shutil
@@ -64,9 +65,45 @@ class SuiteBarTest(unittest.TestCase):
                      'data-one="1 résultat" data-many="{n} résultats" data-none="Aucun résultat pour « {q} »"',
                      "Thème sombre"):
             self.assertIn(text, fr)
+        self.assertNotIn(" lang=", en + fr)
+        pt = suite_bar.bar("Kairos", "pt", "../")
+        self.assertIn('href="https://skohscripts.github.io/wip/" data-site="wip">', pt)
+        self.assertIn("Search the suite", pt)
+
+    def test_texts_in_six_languages(self):
+        """suite-bar R5: each of the six languages shows its seven texts in the markup, with no lang attribute; every
+        language has the English texts' keys and placeholders."""
+        english = suite_bar.TEXT["en"]
+        self.assertEqual(["en", "fr", "de", "es", "it", "ru"], list(suite_bar.TEXT))
+        for language, text in suite_bar.TEXT.items():
+            self.assertEqual(set(english), set(text), language)
+            self.assertEqual(7, len(text), language)
+            for key, value in text.items():
+                self.assertTrue(value.strip(), (language, key))
+                for placeholder in ("{n}", "{q}"):
+                    self.assertEqual(placeholder in english[key], placeholder in value, (language, key))
+            bar = suite_bar.bar("hermes", language, "./")
+            self.assertNotIn(" lang=", bar, language)
+            self.assertIn(f'<nav aria-label="{html.escape(text["suite"])}">', bar, language)
+            for key in ("search", "results", "dark"):
+                self.assertIn(html.escape(text[key]), bar, (language, key))
+            for key, attribute in (("one", "data-one"), ("many", "data-many"), ("none", "data-none")):
+                self.assertIn(f'{attribute}="{html.escape(text[key])}"', bar, (language, key))
         de = suite_bar.bar("Kairos", "de", "../")
-        self.assertIn('href="https://skohscripts.github.io/wip/" data-site="wip">', de)
-        self.assertIn("Search the suite", de)
+        self.assertIn('data-none="Kein Ergebnis für „{q}“"', de)
+        self.assertIn('<span class="suite-hidden">Dunkles Design</span>', de)
+        self.assertIn('data-many="Результатов: {n}"', suite_bar.bar("Kairos", "ru", "../"))
+
+    def test_fallback_carries_lang(self):
+        """suite-bar R5: a language with no texts reads English and the bar carries lang="en"; a language it has
+        carries none."""
+        for language in ("pt", "de-AT", "", "zh"):
+            bar = suite_bar.bar("Kairos", language, "../")
+            self.assertEqual(1, bar.count(' lang="'), language)
+            self.assertIn('<div class="suite-bar" lang="en" data-site="Kairos"', bar, language)
+            self.assertIn('<nav aria-label="[wip] suite">', bar, language)
+        for language in suite_bar.TEXT:
+            self.assertNotIn(" lang=", suite_bar.bar("Kairos", language, "../"), language)
 
     def test_index_format(self):
         """suite-bar R6: the portal's index and wip's documentation-site index follow the format, under 1.5 MB."""

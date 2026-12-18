@@ -4,7 +4,7 @@ _Role: the bar that links the three sites of the suite, searches all three at on
 preference for all of them, and the search index format the three sites share. Files covered: `tools/suite_bar.py`,
 `tools/suite/suite.js`, `tools/suite/suite.css`. Tests: `tools/test_suite_bar.py`._
 
-Status: implemented on 2026-12-17, and used by the documentation-site generator on 2026-12-17
+Status: implemented on 2026-12-17 (amended on 2026-12-18, #45: six languages), and used by the documentation-site generator on 2026-12-17
 ([#42](https://github.com/SKOHscripts/wip/issues/42)). Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
 Decisions: [0001](../decisions/0001-suite-and-common-repository.md) (points 3 and 5),
 [0002](../decisions/0002-sites-first.md).
@@ -57,8 +57,11 @@ The sites are public and read-only. Nobody needs a permission.
     whose results are a list box, one group per site named after the site; the number of results, or the "no result"
     sentence, is announced without moving the focus; the theme control is a toggle button named "Dark theme"
     ("Thème sombre"), pressed while the dark theme is shown.
-- **R5.** When the page's language is `en` or `fr`, the bar's texts are in that language (§ Business rules); in any
-  other language, they are in English.
+- **R5.** When the page's language is one of the bar's six (`en`, `fr`, `de`, `es`, `it`, `ru`), the bar's texts are
+  in that language (§ Business rules) and the bar carries no `lang` attribute: the page's `<html lang>` already says
+  it. In any other language, the texts are in English and the bar carries `lang="en"`, so that a screen reader
+  pronounces them, and the results list inside the bar, in English. (Amended on 2026-12-18, #45: German, Spanish,
+  Italian and Russian added; the `lang` on the English fallback.)
 
 #### One search index format
 
@@ -108,7 +111,9 @@ The sites are public and read-only. Nobody needs a permission.
   | `hermes` | HERMES | `https://skohscripts.github.io/hermes/` |
   | `Kairos` | Kairos | `https://skohscripts.github.io/Kairos/` (capital K: Pages paths keep the repository's case) |
 
-- **Texts of the bar**:
+- **Texts of the bar**, in the bar's six languages. The theme control and the quotes follow the Kairos app's and
+  site's own words for the same notions (`theme_dark`, `filter_search`, « » or „ “ per language). Russian has three
+  plural forms, so its "several results" puts the number after a colon and needs no declension:
 
   | Use | English | French |
   |-----|---------|--------|
@@ -119,6 +124,28 @@ The sites are public and read-only. Nobody needs a permission.
   | Several results | "<n> results" | "<n> résultats" |
   | No result | "No result for "<query>"" | "Aucun résultat pour « <query> »" |
   | Theme control | "Dark theme" | "Thème sombre" |
+
+  | Use | German | Spanish |
+  |-----|--------|---------|
+  | Name of the landmark | "[wip]-Suite" | "Suite [wip]" |
+  | Label and placeholder of the field | "In der Suite suchen" | "Buscar en la suite" |
+  | Name of the results | "Suchergebnisse" | "Resultados de la búsqueda" |
+  | One result | "1 Ergebnis" | "1 resultado" |
+  | Several results | "<n> Ergebnisse" | "<n> resultados" |
+  | No result | "Kein Ergebnis für „<query>“" | "Ningún resultado para «<query>»" |
+  | Theme control | "Dunkles Design" | "Tema oscuro" |
+
+  | Use | Italian | Russian |
+  |-----|---------|---------|
+  | Name of the landmark | "Suite [wip]" | "Набор [wip]" |
+  | Label and placeholder of the field | "Cerca nella suite" | "Искать в наборе" |
+  | Name of the results | "Risultati della ricerca" | "Результаты поиска" |
+  | One result | "1 risultato" | "1 результат" |
+  | Several results | "<n> risultati" | "Результатов: <n>" |
+  | No result | "Nessun risultato per «<query>»" | "Нет результатов для «<query>»" |
+  | Theme control | "Tema scuro" | "Темная тема" |
+
+  The German, Spanish, Italian and Russian texts await the review of the owner or of a speaker (#45).
 
 - **Search index** (`search-index.json` at a site's root): UTF-8 JSON, an array of entries, one per heading section of
   a page (a site may add entries, such as one per requirement), in the site's reading order. Each entry is an object:
@@ -167,9 +194,13 @@ The sites are public and read-only. Nobody needs a permission.
 
 ### Success criteria
 
-- R1, R2, R4, R5: the bar's markup has the name, the links with the current one marked, the French portal link, the
-  hidden field and control, the landmark, combobox, list box, live region and toggle, and its texts in English, in
-  French and in English for another language (`tools/test_suite_bar.py::SuiteBarTest.test_bar_markup`).
+- R1, R2, R4: the bar's markup has the name, the links with the current one marked, the French portal link, the
+  hidden field and control, the landmark, combobox, list box, live region and toggle, and its texts in English and in
+  French (`tools/test_suite_bar.py::SuiteBarTest.test_bar_markup`).
+- R5: the bar of each of the six languages shows its seven texts, with no `lang`; a language it has no texts for
+  (`pt`, `de-AT`, none) shows English and `lang="en"`; every language has the same seven texts, each with the
+  placeholders of the English one (`tools/test_suite_bar.py::SuiteBarTest.test_texts_in_six_languages`,
+  `tools/test_suite_bar.py::SuiteBarTest.test_fallback_carries_lang`).
 - R3: the stylesheet puts the search field on its own line under 40 rem (640 px) and keeps the results within the bar
   (`tools/test_suite_bar.py::SuiteBarTest.test_stylesheet`); looked at in Firefox at 360 px and on a desktop, light and dark (manual
   check, listed in the pull request).
@@ -276,7 +307,8 @@ named by R4 with the three links (`data-site` on each, `aria-current="true"` on 
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1, R2, R4, R5 | `tools/suite_bar.py::bar`, `tools/suite_bar.py::TEXT`, `tools/suite_bar.py::SITES`, `tools/suite/suite.js` | `tools/test_suite_bar.py::SuiteBarTest.test_bar_markup` |
+| R1, R2, R4 | `tools/suite_bar.py::bar`, `tools/suite_bar.py::SITES`, `tools/suite/suite.js` | `tools/test_suite_bar.py::SuiteBarTest.test_bar_markup` |
+| R5 | `tools/suite_bar.py::bar`, `tools/suite_bar.py::TEXT` | `tools/test_suite_bar.py::SuiteBarTest.test_texts_in_six_languages`, `tools/test_suite_bar.py::SuiteBarTest.test_fallback_carries_lang` |
 | R3 | `tools/suite/suite.css` | `tools/test_suite_bar.py::SuiteBarTest.test_stylesheet` |
 | R6 | `tools/suite/suite.js` (`prepare`), `tools/make_site.py::search_entries`, `tools/make_portal.py::search_entries` | `tools/test_suite_bar.py::SuiteBarTest.test_index_format` |
 | R7, R8 | `tools/suite/suite.js` (`sources`) | `tools/test_suite_bar.py::SuiteBarTest.test_sources_by_origin` |
@@ -296,6 +328,15 @@ named by R4 with the three links (`data-site` on each, `aria-current="true"` on 
 - **A Python helper writes the markup** (2026-12-17): the three sites are built by Python scripts, and HERMES and
   Kairos already run wip's from their `wip` submodule. `suite_bar.py` holds the links and the texts once. Rejected: an
   HTML template that each generator fills (three fillers of the same placeholders); markup copied by hand.
+- **`lang="en"` on the fallback only** (2026-12-18, #45): the attribute goes on the bar's `div`, the one element that
+  holds the texts, the field's placeholder and the results the script writes inside it. When the bar has the page's
+  language it carries none, since the same value is redundant and would change every page already built. Rejected:
+  `lang` always, on the bar of every page (a changed byte in every page of the tools for no gain); one on each
+  text (the results list is written by the script); leaving it to the consumer, who cannot reach the results list.
+  The match is on the whole `<html lang>`, so `de-AT` reads English with `lang="en"`: a regional tag is not guessed.
+- **Russian "several results" with a colon** (2026-12-18, #45): "Результатов: <n>" is right for every number, where
+  "<n> результата" and "<n> результатов" need Russian's three plural forms and the bar has two (one, several).
+  Rejected: a plural rule per language in the script, for one language.
 - **The script's texts in the markup** (2026-12-17): `data-one`, `data-many` and `data-none` carry them, so the script
   has no table of languages and a site's language comes with its markup. Rejected: a table of texts in the script.
 - **The bar's links say which indexes to read** (2026-12-17): `sources` reads the links of the bar and keeps those on
