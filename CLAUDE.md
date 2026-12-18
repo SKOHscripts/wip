@@ -16,9 +16,9 @@ The common repository of **[wip]**, a suite of two tools, [HERMES](https://githu
 It holds what both tools share, and nothing that belongs to only one of them: the portal, the suite theme, the suite
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
-holds decisions, the plan, the common labels, the portal, the suite bar and search, the shared Claude Code files and
-GitHub templates, the code map generator, the documentation-site generator, the version checks, the build of the
-shared Kotlin modules and the public holidays and working days module.
+holds decisions, the plan, the common labels, the portal, the suite theme, the suite bar and search, the shared Claude
+Code files and GitHub templates, the code map generator, the documentation-site generator, the version checks, the
+build of the shared Kotlin modules and the public holidays and working days module.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -36,6 +36,11 @@ shared Kotlin modules and the public holidays and working days module.
   `search-index.json` files, in one format, and the light or dark choice they share; the portal and the
   documentation-site generator show it (the generator's `site` key in `docs-site.json`), and HERMES and Kairos take it
   from their `wip` submodule ([spec](docs/spec/suite-bar.md)).
+- `theme/tokens.json` and `tools/make_theme.py`: the suite theme, one file of tokens (every colour, light and dark,
+  and every other value of the sites' look) and its generator, which writes `tools/suite/tokens.css` and checks that
+  the portal's, the documentation site's and the bar's stylesheets read only tokens; `tools/suite/theme.css` holds
+  the shared components and `tools/suite/fonts/` JetBrains Mono, under the SIL Open Font License 1.1
+  ([spec](docs/spec/theme.md)). `docs/theme/preview/` keeps the record of the approved direction.
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
@@ -107,6 +112,7 @@ python3 tools/make_code_map.py --check   # the specs cite only files, functions 
 python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
 python3 tools/make_portal.py --check  # the portal builds: pages in both languages, links, placeholders, decisions
 python3 tools/make_site.py --check    # wip's documents: links and anchors, requirement references, decision files
+python3 tools/make_theme.py --check   # the theme's CSS matches its tokens, and the sites' stylesheets read only tokens
 (cd kotlin && ./gradlew build)       # the shared Kotlin modules on the four targets; needs Java 21 and an Android SDK
 ```
 

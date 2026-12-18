@@ -360,18 +360,21 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn(b"class=\"suite-bar\"", real["index.html"])
 
     def test_stylesheet_follows_choice(self):
-        """docs-site R19: the dark colours apply under the kept choice and, with no choice, under the system's dark
-        setting, the same values both ways; the light colours are the defaults."""
+        """docs-site R19, theme R7: every page loads the theme's tokens first, then the shared components, then the
+        site's stylesheet, with or without a `site`; the dark colours, under the kept choice or the system's setting,
+        are the tokens' (theme R2), and the site's stylesheet holds no colour of its own."""
+        for config in (CONFIG, {k: v for k, v in CONFIG.items() if k != "site"}):
+            self.write("docs-site.json", json.dumps(config))
+            files, _ = self.build()
+            for name, page in files.items():
+                if name.endswith(".html"):
+                    links = re.findall(r'<link rel="stylesheet" href="(?:\.\.?/)*(\S+?)">', page)
+                    expected = ["suite/tokens.css", "suite/suite.css"] if "site" in config else ["suite/tokens.css"]
+                    self.assertEqual(expected + ["suite/theme.css", "style.css"], links, name)
+            self.assertEqual(suite_bar.files()["suite/tokens.css"], files["suite/tokens.css"])
         css = (ROOT / "tools" / "site" / "style.css").read_text(encoding="utf-8")
-        chosen = re.search(r':root\[data-theme="dark"\] \{(.*?)\n\}', css, re.S).group(1)
-        system = re.search(r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{(.*?)\n  \}\n\}',
-                           css, re.S).group(1)
-        values = lambda block: re.findall(r"(--[\w-]+): ([^;]+);", block)
-        self.assertEqual(values(chosen), values(system))
-        self.assertGreater(len(values(chosen)), 20)
-        self.assertIn("--bg: #11161d", chosen)
-        self.assertIn("color-scheme: light dark", css)
-        self.assertNotRegex(css, r"@media \(prefers-color-scheme: dark\) \{\s*:root \{")
+        self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b|rgba?\(|@font-face")
+        self.assertIn("var(--card)", css)
 
     def test_room_under_the_bar(self):
         """docs-site R19: the sidebar, the table of contents and the phone-width sidebar leave out the part of the suite
@@ -423,7 +426,7 @@ class SiteTest(unittest.TestCase):
             self.assertFalse(out.exists())
             self.assertEqual(0, ms.main(["--root", str(self.root), "--out", str(out), "--stamp", STAMP]))
             self.assertTrue((out / "spec/sync/index.html").is_file())
-            self.assertTrue((out / "fonts/LICENSE.txt").is_file())
+            self.assertTrue((out / "suite/fonts/OFL.txt").is_file())
             self.assertIn("0123456", (out / "index.html").read_text(encoding="utf-8"))
             self.write("docs/spec/broken.md", "# Broken\n\n[x](nowhere.md)\n")
             other = self.root / "_other"
@@ -439,8 +442,11 @@ class SiteTest(unittest.TestCase):
             for pattern in (r'<script[^>]+src="(https?:)?//', r'<link[^>]+href="(https?:)?//', r'<img[^>]+src="(https?:)?//',
                             r"url\(\s*[\"']?(https?:)?//", r"@import", r"fetch\(\s*[\"']https?:"):
                 self.assertIsNone(re.search(pattern, content), f"{name}: {pattern}")
-        self.assertIn("woff2", files["style.css"])
-        self.assertIn("fonts/IBMPlexSans-Regular-Latin1.woff2", files)
+        # theme R8: the theme's fonts, served by the site under suite/fonts/, where its tokens find them.
+        self.assertIn('url("fonts/JetBrainsMono-Regular.woff2")', files["suite/tokens.css"])
+        self.assertEqual(suite_bar.fonts()["suite/fonts/JetBrainsMono-Regular.woff2"],
+                         files["suite/fonts/JetBrainsMono-Regular.woff2"])
+        self.assertIn("SIL Open Font License", files["suite/fonts/OFL.txt"])
 
     def test_spec_without_status_line_has_no_badge_and_no_count(self):
         """docs-site R20, R4, R10: a spec with no `Status:` line has no badge, is in no count and has no gap

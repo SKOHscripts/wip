@@ -1,5 +1,6 @@
-/* Components of the [wip] suite theme, preview (issue #1). Every value comes from tokens.css: no colour, radius,
-   spacing, type size or font is written here. */
+/* Components of the [wip] suite theme (docs/spec/theme.md): the base of a page and the shared components (page frame,
+   card, buttons, chips, fields, segmented row, data table), approved with the theme preview on 2026-12-18. Every value
+   reads a token of tokens.css (theme/tokens.json): no colour, length, font or type value is written here (theme R5). */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -20,50 +21,7 @@ code, kbd, .mono { font-family: var(--font-mono); font-size: var(--type-mono-rat
 .num { font-family: var(--font-mono); font-size: var(--type-mono-ratio); font-variant-numeric: tabular-nums;
   text-align: right; white-space: nowrap; }
 .muted { color: var(--text-2); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* ---- Suite bar: the layout of tools/suite/suite.css, on the tokens ---------------------------------------------- */
-.suite-bar {
-  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4);
-  padding: var(--space-1) var(--space-4); min-height: var(--target);
-  font-family: var(--font-text); font-size: var(--type-body-m); line-height: var(--line-body-m);
-  color: var(--text); background: var(--card); border-bottom: var(--line-width) solid var(--separator);
-}
-.suite-bar [hidden] { display: none !important; }
-.suite-bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); align-items: baseline; }
-.suite-bar nav a { color: var(--text-2); text-decoration: none; }
-/* The one [wip] mark of a page: the bar's first link, in the monospace. */
-.suite-bar nav a:first-child { font-family: var(--font-mono); font-weight: var(--weight-bold); color: var(--text); }
-.suite-bar nav a:hover, .suite-bar nav a[aria-current] { color: var(--text); text-decoration: underline;
-  text-underline-offset: var(--underline-offset); }
-.suite-theme {
-  margin-left: auto; display: inline-flex; align-items: center; justify-content: center;
-  width: var(--button-height); height: var(--button-height); padding: 0;
-  color: var(--text); background: var(--fill); border: 0; border-radius: var(--radius-pill); cursor: pointer;
-}
-.suite-theme:hover { background: var(--veil-press); }
-.suite-theme[aria-pressed="true"] { background: var(--select); color: var(--on-select); }
-.suite-search { flex: 0 1 var(--search-width); }
-.suite-search input {
-  width: 100%; font: inherit; padding: var(--space-1) var(--space-3); color: var(--text); background: var(--page);
-  border: var(--line-width) solid var(--outline); border-radius: var(--radius-field);
-}
-.suite-search input::placeholder { color: var(--text-2); opacity: 1; }
-#suite-results {
-  position: absolute; top: 100%; right: 0; z-index: 100; width: min(var(--results-width), 100%); max-height: var(--table-max-height); overflow-y: auto;
-  background: var(--raised); border-radius: var(--radius-card); box-shadow: var(--shadow);
-}
-#suite-results .suite-group { margin: 0; padding: var(--space-2) var(--space-3) var(--space-1);
-  font-size: var(--type-label-m); font-weight: var(--weight-bold); color: var(--text-2); }
-#suite-results a { display: block; padding: var(--space-2) var(--space-3); color: var(--text); text-decoration: none; }
-#suite-results a[aria-selected="true"], #suite-results a:hover { background: var(--veil-hover); }
-.suite-where { display: block; font-weight: var(--weight-bold); }
-.suite-where span { font-weight: var(--weight-regular); color: var(--text-2); }
-.suite-snippet { display: block; color: var(--text-2); overflow-wrap: anywhere; }
-.suite-snippet mark { color: var(--on-select); background: var(--select); }
-.suite-empty { margin: 0; padding: var(--space-3); }
-.suite-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 40rem) { .suite-search { flex-basis: 100%; } }
+.visually-hidden { position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- Page frame (portal, HERMES) ------------------------------------------------------------------------------ */
 .frame { max-width: var(--page-max); margin: 0 auto; padding-left: var(--space-4); padding-right: var(--space-4); }

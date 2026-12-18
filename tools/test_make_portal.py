@@ -67,10 +67,10 @@ def fixture(tmp):
     root = Path(tmp)
     pages = {
         "en/index.md": "# [wip]\n\nSee [progress](progress.md) and the [plan](../../docs/plan/README.md).\n",
-        "en/progress.md": "# Progress and roadmap\n\n{{progress}}\n\n{{gantt}}\n\n{{steps}}\n",
+        "en/progress.md": "# Progress and roadmap\n\n{{summary}}\n\n{{progress}}\n\n{{steps}}\n",
         "en/story.md": "# Story\n\nThe [first decision](../../docs/decisions/0001-first.md).\n",
         "fr/index.md": "# [wip]\n\nVoir l’[avancement](progress.md).\n",
-        "fr/progress.md": "# Avancement et feuille de route\n\n{{progress}}\n\n{{gantt}}\n",
+        "fr/progress.md": "# Avancement et feuille de route\n\n{{progress}}\n",
         "fr/story.md": "# Histoire\n\nLe [README](../../README.md#licence).\n",
         "en/compatibility.md": "# Compatibility\n\n{{compatibility}}\n",
         "fr/compatibility.md": "# Compatibilité\n\n{{compatibility}}\n",
@@ -152,7 +152,8 @@ class PortalTest(unittest.TestCase):
             "compatibility/index.html", "decisions/0001-first/index.html", "decisions/index.html",
             "fr/compatibility/index.html", "fr/index.html", "fr/progress/index.html", "fr/story/index.html",
             "index.html", "plan/index.html", "progress/index.html", "search-index.json", "story/index.html", "style.css",
-            "suite/suite.css", "suite/suite.js"])
+            "suite/fonts/JetBrainsMono-Bold.woff2", "suite/fonts/JetBrainsMono-Regular.woff2", "suite/fonts/OFL.txt",
+            "suite/suite.css", "suite/suite.js", "suite/theme.css", "suite/tokens.css"])
         self.assertEqual(menu(files["index.html"]), [
             ("./", "Home"), ("progress/", "Progress and roadmap"), ("compatibility/", "Compatibility"),
             ("story/", "Story"), ("plan/", "Plan"), ("decisions/", "Decisions")])
@@ -161,13 +162,13 @@ class PortalTest(unittest.TestCase):
             ("../story/", "Histoire"), ("../../plan/", "Plan (en anglais)"),
             ("../../decisions/", "Décisions (en anglais)")])
         # portal R7: the compatibility page in both languages, built from the snapshot.
-        self.assertIn('<a href="../../compatibility/" hreflang="en" lang="en">English</a>',
+        self.assertIn('<a class="lang" href="../../compatibility/" hreflang="en" lang="en">English</a>',
                       files["fr/compatibility/index.html"])
         self.assertIn("<td>avant les versions</td>", files["fr/compatibility/index.html"])
         self.assertIn("<td>any version</td>", files["compatibility/index.html"])
         # The link to the other language, and the current page marked.
-        self.assertIn('<a href="../../progress/" hreflang="en" lang="en">English</a>', files["fr/progress/index.html"])
-        self.assertIn('<a href="../fr/" hreflang="fr" lang="fr">Français</a>', files["plan/index.html"])
+        self.assertIn('<a class="lang" href="../../progress/" hreflang="en" lang="en">English</a>', files["fr/progress/index.html"])
+        self.assertIn('<a class="lang" href="../fr/" hreflang="fr" lang="fr">Français</a>', files["plan/index.html"])
         self.assertIn('<a href="../" aria-current="page">Decisions</a>', files["decisions/0001-first/index.html"])
         self.assertIn('<html lang="fr">', files["fr/index.html"])
         self.assertIn("<title>Histoire · [wip]</title>", files["fr/story/index.html"])
@@ -180,13 +181,10 @@ class PortalTest(unittest.TestCase):
         # The register: number, title, status and date of each decision.
         self.assertIn('<td>0001</td><td><a href="0001-first/">First decision</a></td><td>accepted</td>'
                       '<td>2026-12-04</td>', files["decisions/index.html"])
-        # The steps of the plan and the progress table on the Progress page.
+        # The steps of the plan and the progress blocks on the Progress page.
         self.assertIn("<td>Work the same way</td>", files["progress/index.html"])
-        self.assertIn("<th>Partie</th><th>Avancement</th><th>Issues fermées</th>", files["fr/progress/index.html"])
-        self.assertIn("Étape de la suite 1 · foundations</a></td><td class=\"progress-bar\">██░░░░░░░░ 25 %</td>"
-                      "<td>1 / 4</td>", files["fr/progress/index.html"])
-        self.assertIn("Kairos · 4.7.0</a></td><td class=\"progress-bar\">—</td><td>0 / 0</td>",
-                      files["progress/index.html"])
+        self.assertIn('<details class="card tool-block" open><summary><h3>wip</h3>', files["fr/progress/index.html"])
+        self.assertIn('<dl class="summary"><dt>In progress</dt>', files["progress/index.html"])
         for name, text in files.items():
             if name.endswith(".html"):
                 self.assertNotRegex(text, r'(src|href)="//', name)
@@ -201,8 +199,12 @@ class PortalTest(unittest.TestCase):
         for name, text in pages.items():
             root = make_portal.relative(name.rsplit("index.html", 1)[0], "")
             language = re.search(r'<html lang="(\w+)">', text).group(1)
-            self.assertIn(suite_bar.head(root) + "\n<link rel=\"stylesheet\" href=\"" + root + "style.css\">", text, name)
-            self.assertIn("<body>\n" + suite_bar.bar("wip", language, root) + "\n<header>", text, name)
+            # theme R7: the tokens and the bar's stylesheet, then the shared components, then the portal's layout.
+            self.assertIn(suite_bar.head(root) + f'\n<link rel="stylesheet" href="{root}suite/theme.css">\n'
+                          f'<link rel="stylesheet" href="{root}style.css">', text, name)
+            self.assertIn("<body>\n" + suite_bar.bar("wip", language, root) + '\n<header class="site-header frame">',
+                          text, name)
+            self.assertNotIn('class="brand" href', text, name)  # the bar's [wip] is the page's one mark
             # The bar's head line and script are the page's only scripts (non-functional requirements).
             self.assertEqual(["<script>", f'<script src="{root}suite/suite.js" defer>'],
                              re.findall(r"<script[^>]*>", text), name)
@@ -211,10 +213,14 @@ class PortalTest(unittest.TestCase):
                       pages["fr/story/index.html"])
         self.assertEqual(suite_bar.files()["suite/suite.js"], files["suite/suite.js"])
         self.assertEqual(suite_bar.files()["suite/suite.css"], files["suite/suite.css"])
-        # The portal's dark colours honour the reader's choice in the bar (suite-bar spec, Interfaces, step 4).
-        style = files["style.css"]
-        self.assertIn(':root:not([data-theme="light"]) { ' + make_portal.DARK + " }", style)
-        self.assertIn(':root[data-theme="dark"] { ' + make_portal.DARK + " }", style)
+        self.assertEqual(suite_bar.fonts()["suite/fonts/JetBrainsMono-Bold.woff2"],
+                         files["suite/fonts/JetBrainsMono-Bold.woff2"])
+        # The portal's colours, light and dark, are the theme's tokens (theme R2): its stylesheet holds none, and no
+        # page carries a style of its own.
+        self.assertEqual(make_portal.STYLESHEET.read_text(encoding="utf-8"), files["style.css"])
+        self.assertNotRegex(files["style.css"], r"#[0-9a-fA-F]{3,8}\b|rgba?\(|prefers-color-scheme")
+        for name, text in pages.items():
+            self.assertNotRegex(text, r"<style|style=", name)
 
     def test_search_index(self):
         """portal R11: one entry per heading section of every page, in both languages, with its menu entry and its
@@ -262,17 +268,90 @@ class PortalTest(unittest.TestCase):
         self.assertIn("<blockquote>\n<p>quoted</p>\n</blockquote>", out)
 
     def test_gantt_html(self):
-        """portal R4: each issue in its wave, grouped by section, decisions marked, linked to GitHub."""
-        html_text = make_portal.gantt_html(SNAPSHOT, "en")
-        self.assertIn('<tr class="section"><th scope="rowgroup" colspan="3">wip · step 1 foundations</th></tr>',
+        """portal R4: one repository's open work, each issue in its wave, grouped by section, decisions marked by a
+        chip, linked to GitHub; every chart on the same waves."""
+        html_text = make_portal.gantt_html(SNAPSHOT, "en", "wip")
+        self.assertIn('<tr class="group"><th scope="rowgroup" colspan="3"><span>Step 1 foundations</span></th></tr>',
                       html_text)
-        row = re.search(r"<tr><th scope=\"row\"><a href=\"https://github.com/SKOHscripts/wip/issues/20\">wip#20</a>"
-                        r" Issue 20</th>(.*?)</tr>", html_text)
+        row = re.search(r'<tr><th scope="row" title="Issue 20"><a class="mono" href="https://github.com/SKOHscripts/'
+                        r'wip/issues/20">wip#20</a> <span class="title">Issue 20</span></th>(.*?)</tr>', html_text)
         self.assertEqual(re.findall(r"<td[^>]*>", row.group(1)), ["<td>", '<td class="bar">'])
-        self.assertIn('<tr class="decision"><th scope="row"><a href="https://github.com/SKOHscripts/wip/issues/13">'
-                      "wip#13</a> Decision: a &lt;format&gt;", html_text)
-        self.assertLess(html_text.index("step 1 foundations"), html_text.index("step 3 portal"))
-        self.assertIn("Aucun travail ouvert.", make_portal.gantt_html({"issues": []}, "fr"))
+        self.assertIn('<tr class="decision"><th scope="row" title="Decision: a &lt;format&gt;"><a class="mono" '
+                      'href="https://github.com/SKOHscripts/wip/issues/13">wip#13</a> <span class="chip chip-strong">'
+                      'decision</span> <span class="title">Decision: a &lt;format&gt;</span>', html_text)
+        self.assertLess(html_text.index("Step 1 foundations"), html_text.index("Step 3 portal"))
+        self.assertIn('<span class="chip chip-strong">décision</span>', make_portal.gantt_html(SNAPSHOT, "fr", "wip"))
+        # A repository with no open work, and an empty snapshot.
+        self.assertEqual("<p>There is no open work.</p>", make_portal.gantt_html(SNAPSHOT, "en", "hermes"))
+        self.assertEqual("<p>Aucun travail ouvert.</p>", make_portal.gantt_html({"issues": []}, "fr", "wip"))
+        # The waves of every chart run to the last wave of the suite.
+        other = {**SNAPSHOT, "issues": SNAPSHOT["issues"] + [issue("Kairos", 5, blocked_by=["wip#20"])]}
+        self.assertEqual(3, make_portal.gantt_html(other, "en", "wip").count('<th scope="col" class="num">'))
+
+    def test_progress_blocks(self):
+        """portal R2, R4: a legend, then one open block per repository with its total, its progress table in text bars
+        and its chart; a repository without progress data says so."""
+        text = make_portal.progress_html(SNAPSHOT, "en")
+        self.assertLess(text.index('class="legend"'), text.index('class="blocks"'))
+        blocks = re.findall(r'<details class="card tool-block" open><summary><h3>(\w+)</h3><span class="muted">([^<]*)'
+                            r'</span><span class="num summary-figure">([^<]*)</span>', text)
+        self.assertEqual([("wip", "Suite steps", "1 / 4 closed · 25 %"), ("HERMES", "Phases", ""),
+                          ("Kairos", "Versions", "")], blocks)
+        self.assertIn('<tr><th scope="row"><a href="https://github.com/SKOHscripts/wip/issues/2">Step 1 · foundations'
+                      '</a></th><td><span class="progress-bar">██░░░░░░░░</span> <span class="num">25 %</span></td>'
+                      '<td class="num">1 / 4</td></tr>', text)
+        self.assertIn('<td><span class="progress-bar">—</span> <span class="num"></span></td><td class="num">0 / 0</td>',
+                      text)
+        self.assertIn("<p>No progress data yet.</p>", text)  # HERMES has no milestone in the snapshot
+        self.assertTrue(text.endswith('<a href="https://github.com/SKOHscripts/wip/blob/main/docs/plan/gantt.md">'
+                                      "docs/plan/gantt.md</a>.</p>"))
+        fr = make_portal.progress_html(SNAPSHOT, "fr")
+        self.assertIn("1 / 4 fermées · 25 %", fr)
+        self.assertIn('<th scope="col">Étape de la suite</th><th scope="col">Avancement</th>', fr)
+
+    def test_summary_html(self):
+        """portal R12: per repository, its first unfinished part with its counts and the next one; the decisions
+        awaited in the order of the waves; "None" for an empty line."""
+        snapshot = {**SNAPSHOT, "progress": {
+            "steps": [{"step": 1, "name": "foundations", "number": 2, "done": 4, "total": 4},
+                      {"step": 2, "name": "tooling", "number": 3, "done": 1, "total": 5},
+                      {"step": 3, "name": "portal", "number": 4, "done": 0, "total": 2}],
+            "milestones": [{"repo": "Kairos", "number": 17, "title": "4.7.0", "done": 0, "total": 0},
+                           {"repo": "Kairos", "number": 18, "title": "4.8.0", "done": 0, "total": 3}]}}
+        lines = re.findall(r"<dt>([^<]*)</dt><dd>(.*?)</dd>", make_portal.summary_html(snapshot, "en"))
+        self.assertEqual(["In progress", "Next", "Decisions awaited"], [term for term, _ in lines])
+        self.assertEqual('<a href="https://github.com/SKOHscripts/wip/issues/3">wip · Step 2 · tooling</a> '
+                         '(<span class="num">1/5</span>); <a href="https://github.com/SKOHscripts/Kairos/milestone/18">'
+                         'Kairos · 4.8.0</a> (<span class="num">0/3</span>)', lines[0][1])
+        self.assertEqual('<a href="https://github.com/SKOHscripts/wip/issues/4">wip · Step 3 · portal</a>', lines[1][1])
+        self.assertEqual('<span class="num">1</span>: <a class="mono" href="https://github.com/SKOHscripts/wip/issues/13">'
+                         "wip#13</a>", lines[2][1])
+        empty = make_portal.summary_html({"issues": []}, "fr")
+        self.assertEqual(["Aucune"] * 3, re.findall(r"<dd>(.*?)</dd>", empty))
+        self.assertIn("<dt>En cours</dt>", empty)
+
+    def test_home_cards(self):
+        """portal R13: on Home, each level-3 section is a card in one grid, its title in the monospace; a tool's card
+        carries its newest release or "No release yet"; other pages keep their level-3 headings."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture(tmp)
+            (root / "portal" / "en" / "index.md").write_text(
+                "# [wip]\n\nTwo tools.\n\n## The two tools\n\n### HERMES\n\nSteers.\n\nNothing yet.\n\n"
+                "[Read](https://skohscripts.github.io/hermes/)\n\n### Kairos\n\nPlans.\n\n## Why\n\nBecause.\n\n"
+                "### Other\n\nText.\n", encoding="utf-8")
+            files = make_portal.build(root, SNAPSHOT)
+        home = files["index.html"]
+        self.assertIn('<h1 class="brand" id="wip">[wip]</h1>', home)
+        self.assertIn('<div class="tools"><article class="card tool"><header><h3 id="hermes">HERMES</h3> '
+                      '<span class="chip">No release yet</span></header><p>Steers.</p>\n<p>Nothing yet.</p>\n'
+                      '<p><a href="https://skohscripts.github.io/hermes/">Read</a></p></article>\n'
+                      '<article class="card tool"><header><h3 id="kairos">Kairos</h3> <span class="chip chip-strong '
+                      'mono">4.10.0</span></header><p>Plans.</p></article>\n</div>\n<h2 id="why">Why</h2>', home)
+        self.assertIn('<div class="tools"><article class="card tool"><header><h3 id="other">Other</h3></header>', home)
+        self.assertIn('<span class="chip">Aucune version publiée</span>', make_portal.cards(
+            '<h3 id="hermes">HERMES</h3>\n<p>x</p>', COMPATIBILITY, "fr"))
+        self.assertNotIn("chip", make_portal.cards('<h3 id="kairos">Kairos</h3>\n<p>x</p>', None, "en"))
+        self.assertNotIn("card", files["story/index.html"])
 
     def test_compatibility_html(self):
         """portal R7: newest first, the releases before versions grouped, each version linked, every cell case,

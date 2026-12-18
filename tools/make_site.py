@@ -1010,8 +1010,8 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
     logo = site.config["logo"]
     icon = f'<link rel="icon" href="{root}logo.svg" type="image/svg+xml">' if logo else ""
     image = f'<img src="{root}logo.svg" alt="" width="28" height="28">' if logo else ""
-    # R19: the bar of the repository's site above the top bar; without a `site`, only the engine's script (site.js
-    # uses it for the filters).
+    # R19: the bar of the repository's site above the top bar; without a `site`, only the theme's tokens and the engine's
+    # script (site.js uses it for the filters).
     if site.config["site"]:
         suite_head = suite_bar.head(root or "./")
         bar_lang = lang.split("-")[0].lower()
@@ -1021,7 +1021,9 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
         suite_top = (f"<div{mark}>" if mark else "") + suite_bar.bar(site.config["site"], bar_lang, root or "./", sub) \
             + ("</div>" if mark else "") + "\n"
     else:
-        suite_head, suite_top = f'<script src="{root}suite/suite.js" defer></script>', ""
+        suite_head = (f'<link rel="stylesheet" href="{root}suite/tokens.css">\n'
+                      f'<script src="{root}suite/suite.js" defer></script>')
+        suite_top = ""
     values = {"LANG": lang, "CHROME": chrome, "HEADLANG": lang_attr(lang, doc_lang(site, doc)), "ROOT": root, "SUITEHEAD": suite_head, "SUITEBAR": suite_top, "TITLE": esc(doc.title if doc.kind != "home" else f"{name} documentation"),
               "NAME": esc(name), "ICON": icon, "LOGO": image,
               "DESCRIPTION": esc(description), "NAV": sidebar(site, doc), "TOC": toc(site, doc, chrome), "HEADER": header,
@@ -1081,8 +1083,10 @@ def build(root: pathlib.Path, stamp: str | None = None, date: str | None = None)
     out["search-index.json"] = fit_index([entry for doc in site.docs for entry in doc.search], site)
     for asset in sorted(p for p in SITE_DIR.rglob("*") if p.is_file() and p.name != "page.html"):
         out[asset.relative_to(SITE_DIR).as_posix()] = asset.read_bytes()
-    # The suite's bar, search engine and stylesheet (docs/spec/suite-bar.md): the pages load them (R19).
+    # The suite's bar, search engine and stylesheet (docs/spec/suite-bar.md), and the theme's tokens, components and
+    # fonts (docs/spec/theme.md): the pages load them (R19).
     out.update({path: text.encode("utf-8") for path, text in suite_bar.files().items()})
+    out.update(suite_bar.fonts())
     if logo := site.config["logo"]:
         if (root / logo).is_file():
             out["logo.svg"] = (root / logo).read_bytes()

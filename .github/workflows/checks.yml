@@ -4,6 +4,7 @@
 # - the specs cite only code that exists (code map check);
 # - the suite Gantt (docs/plan/gantt.md) matches its committed snapshot, offline;
 # - the portal builds (docs/spec/portal.md R5);
+# - the theme's CSS matches its tokens, and the sites' stylesheets read only tokens (docs/spec/theme.md R3, R5);
 # - wip's documents build as a documentation site: a broken link or anchor, an unknown requirement or a malformed
 #   decision fails (docs/spec/docs-site.md R2);
 # - in a job of its own, the shared Kotlin build (kotlin/) compiles and tests on the JVM, Android, wasmJs and linuxX64
@@ -46,6 +47,8 @@ jobs:
         run: python3 tools/make_gantt.py --check
       - name: Portal builds (docs/spec/portal.md R5)
         run: python3 tools/make_portal.py --check
+      - name: Theme is up to date and the only source of values (docs/spec/theme.md R3, R5)
+        run: python3 tools/make_theme.py --check
       - name: Documentation builds (docs/spec/docs-site.md R2)
         run: python3 tools/make_site.py --check
 

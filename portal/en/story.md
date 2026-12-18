@@ -23,3 +23,6 @@ things: forecasts, holidays and working days, a design, documentation tooling. I
 ([decision 0001](../../docs/decisions/0001-suite-and-common-repository.md)): code moves there when a second tool needs
 it, and each tool stays usable on its own. The same month, the owner decided that users read the sites and the GitHub
 pages point to them ([decision 0002](../../docs/decisions/0002-sites-first.md)): this portal is the first result.
+
+The name reads *work in progress*: the tools are always being improved, and the brackets are a nod to software
+development, where the tag marks what is not finished yet.

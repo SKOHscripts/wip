@@ -1,20 +1,18 @@
 # Avancement et feuille de route
 
-## Avancement
+Mis à jour chaque jour à partir des issues des trois dépôts. Il n’y a pas encore de dates : la feuille de route compte
+des vagues.
 
-La part d’issues fermées par étape de la suite, phase de HERMES et version de Kairos encore ouverte. Mise à jour chaque
-jour à partir des issues des trois dépôts.
+{{summary}}
+
+## Par outil
+
+Chaque bloc donne la part d’issues fermées par étape de la suite, phase de HERMES ou version de Kairos encore ouverte,
+puis le travail ouvert en vagues. La vague 1 contient ce qui peut commencer tout de suite, et une issue se place dans la
+vague qui suit son dernier bloquant. Les bloquants sont les liens « bloqué par » entre issues et l’ordre des jalons
+(phases de HERMES, versions de Kairos). Les titres des issues restent ceux de GitHub, en anglais.
 
 {{progress}}
-
-## Le travail ouvert en vagues
-
-Il n’y a pas encore de dates : l’axe compte des **vagues**. La vague 1 contient ce qui peut commencer tout de suite, et
-une issue se place dans la vague qui suit son dernier bloquant. Les bloquants sont les liens « bloqué par » entre
-issues et l’ordre des jalons (phases de HERMES, versions de Kairos). Les titres des issues restent ceux de GitHub, en
-anglais.
-
-{{gantt}}
 
 ## Les étapes de la suite
 

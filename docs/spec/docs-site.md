@@ -4,14 +4,15 @@ _Role: build the documentation site of a repository of the suite (specifications
 contributor guide, traceability, code map) with a sidebar, tables of contents, full-text search, and links between the
 documents, the code and the code map, and check its documents for broken links and references. One generator for wip,
 HERMES and Kairos, configured per repository. Files covered: `tools/make_site.py`, `tools/site/` (page template,
-stylesheet, script, fonts and their licence), `tools/requirements-site.txt`, `docs-site.json` and `code-map.json` (wip's
+stylesheet, script), `tools/requirements-site.txt`, `docs-site.json` and `code-map.json` (wip's
 configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`._
 
 Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
 (R6, R12, R13 and R18 amended, R19 added); amended on 2026-12-18 by [#44](https://github.com/SKOHscripts/wip/issues/44)
 (R4, R10 and R16 amended, R20 to R22 added), by [#50](https://github.com/SKOHscripts/wip/issues/50)
 (R18 and R19 amended, R23 to R25 added) and by [#49](https://github.com/SKOHscripts/wip/issues/49) (R19
-amended: a `site` with a sub-site). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+amended: a `site` with a sub-site); amended on 2026-12-18 by [#1](https://github.com/SKOHscripts/wip/issues/1) (R19
+amended, the suite theme). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
@@ -161,9 +162,11 @@ The site is public and read-only. Nobody needs a permission.
 - **R19.** When `docs-site.json` has a `site` (R18), every page of the site, the code map's too, starts with the suite
   bar of that site ([suite-bar spec](suite-bar.md)), above the page's top bar (R6), in the page's language when the
   bar has its texts in it, in English otherwise (R23), with the link of that site marked as the current one. The page takes the bar from `tools/suite_bar.py`, which writes its markup and its
-  `<head>` lines; the site serves the bar's files as `suite/suite.css` and `suite/suite.js`. The page shows the kept
-  light or dark choice from its first paint, and its stylesheet honours that choice: the dark colours apply when the
-  reader chose dark, or when the reader chose nothing and the system is dark (suite-bar R12, R13, § Interfaces step 4).
+  `<head>` lines; the site serves the bar's files under `suite/` and the theme's fonts under `suite/fonts/`. The page
+  shows the kept light or dark choice from its first paint, and its colours, the theme's tokens, honour that choice:
+  the dark colours apply when the reader chose dark, or when the reader chose nothing and the system is dark
+  (suite-bar R12, R13, § Interfaces step 4). With a `site` or without, every page loads the theme's tokens first, then
+  its shared components, then the site's stylesheet ([theme spec](theme.md) R7).
   The bar scrolls away with the page while the top bar stays at the top: the sidebar and the "On this page" block
   stay fully reachable at any scroll position, at desktop and phone width, because their height leaves out the part of
   the bar still on screen (and at phone width the open sidebar starts under the top bar, wherever the page is scrolled).
@@ -275,9 +278,10 @@ The site is public and read-only. Nobody needs a permission.
 
 - **No third party at runtime**: no script, stylesheet, font or image from another origin. Fonts are served by the
   site.
-- **Design**: the colours, typography and spacing of the HERMES design charter (palette, IBM Plex Sans and IBM Plex
-  Mono), as CSS custom properties, until the suite theme. The theme follows the system light or dark setting, or the
-  reader's choice kept by the suite bar when the page shows it (R19).
+- **Design**: the suite theme ([theme spec](theme.md)): its tokens for every colour, font, size and spacing, its
+  components (cards, chips, fields, tables), the system font for text and JetBrains Mono for identity and data. The
+  theme follows the system light or dark setting, or the reader's choice kept by the suite bar when the page shows it
+  (R19).
 - **Accessibility**: WCAG 2.1 AA contrast; every control reachable and usable with the keyboard; a "Skip to content"
   link; the sidebar menu and the search results announced to screen readers (`aria-expanded`, `role="listbox"`).
 - **Performance**: building the documentation of a repository of the suite takes under 10 s on a CI runner. A page
@@ -377,7 +381,10 @@ The site is public and read-only. Nobody needs a permission.
   `names_in` for `::name`) and its configuration. There is one source for citations, so the site, the code map and
   its `--check` agree on what a citation is.
 - `tools/site/page.html` is the single page template; `page` fills its placeholders (`@@NAME@@`, `@@ICON@@`,
-  `@@LOGO@@`, `@@TITLE@@`, `@@NAV@@`, `@@BODY@@`…). `tools/site/style.css` holds the charter tokens and the layout.
+  `@@LOGO@@`, `@@TITLE@@`, `@@NAV@@`, `@@BODY@@`…). `page.html` links the theme's components, `suite/theme.css`,
+  then `tools/site/style.css`, which holds the site's layout on the theme's tokens and no value of its own
+  ([theme spec](theme.md) R5): the top bar, the sidebar, the tables of contents, the badges as the theme's chips, the
+  register, the code map.
   `tools/site/site.js` sets `--bar`, the height of the suite bar still on screen, on load, scroll and resize; the
   stylesheet takes it off the height of the sidebar and of the table of contents, and puts the phone-width sidebar
   under it and the top bar, one mechanism for both widths. It also highlights the table of contents, opens the sidebar
@@ -385,10 +392,10 @@ The site is public and read-only. Nobody needs a permission.
   search and the theme control are the suite bar's ([suite-bar spec](suite-bar.md)): `page` takes the markup and the
   `<head>` lines of `tools/suite_bar.py` (`bar`, `head`) when the configuration has a `site` (R19; `sub=True` when the
   site has a sub-site), and without one
-  only the script line, since `site.js` uses the engine's `fold` for the filters; `build` serves `suite_bar.files()`
-  (`suite/suite.css`, `suite/suite.js`), and every page loads the script before `site.js`. `tools/site/style.css`
-  selects its dark colours by the kept choice or the system, the way the portal does (suite-bar § Interfaces step 4).
-  `tools/site/fonts/` holds IBM Plex Sans and Mono in WOFF2, with their licence (SIL OFL 1.1).
+  the theme's tokens and the script line, since `site.js` uses the engine's `fold` for the filters; `build` serves
+  `suite_bar.files()` (`suite/tokens.css`, `suite/suite.css`, `suite/theme.css`, `suite/suite.js`) and
+  `suite_bar.fonts()` (`suite/fonts/`), and every page loads the script before `site.js`. The dark colours, by the
+  kept choice or the system, are the tokens' (suite-bar § Interfaces step 4).
 - The code map page puts `make_code_map.svg` and `make_code_map.module_list` in the same template, with spec links to
   site pages.
 - wip's configuration: `docs-site.json` lists "Plan", "Specifications", "Decisions" and "Contributor guide", without
@@ -429,14 +436,14 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.inline`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link`, `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error` |
 | R17 | `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_check_mode_writes_nothing` |
 | R18 | `tools/make_site.py::load_config`, `tools/make_site.py::DEFAULTS`, `tools/make_site.py::SECTIONS`, `tools/make_site.py::ConfigError`, `tools/make_site.py::page`, `tools/make_site.py::main` | `tools/test_make_site.py::SiteTest.test_configuration` |
-| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_subsite_pages_tell_their_bar`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
+| R19 | `tools/make_site.py::page`, `tools/make_site.py::build`, `tools/make_site.py::load_config`, `tools/site/page.html`, `tools/site/style.css`, `tools/suite_bar.py::bar`, `tools/suite_bar.py::head`, `tools/suite_bar.py::files`, `tools/suite_bar.py::fonts` | `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`, `tools/test_make_site.py::SiteTest.test_subsite_pages_tell_their_bar`, `tools/test_make_site.py::SiteTest.test_no_bar_without_site`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_room_under_the_bar` |
 | R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count` |
 | R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
 | R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
 | R23 | `tools/make_site.py::lang_attr`, `tools/make_site.py::doc_lang`, `tools/make_site.py::page`, `tools/make_site.py::sidebar`, `tools/make_site.py::toc`, `tools/make_site.py::badge`, `tools/make_site.py::home`, `tools/make_site.py::load_config`, `tools/site/page.html` | `tools/test_make_site.py::SiteTest.test_page_language` |
 | R24 | `tools/make_site.py::fit_index`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget` |
 | R25 | `tools/make_site.py::Renderer.citation` | `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section` |
-| Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
+| Third party | `tools/make_site.py::build` (fonts served by the site, `tools/suite_bar.py::fonts`) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
 
@@ -448,10 +455,13 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 - **Plan, inventory and decisions versioned in the repository** (2026-12-04, owner's choice for HERMES). Issues cannot
   be checked by CI or linked one-to-one with specs; files can.
 - **Search index loaded on first focus**: pages stay light, and the index is fetched once.
-- **IBM Plex served by the site** (2026-12-04, owner's choice for HERMES). The charter's typefaces, with no third
+- **IBM Plex served by the site** (2026-12-04, owner's choice for HERMES; **superseded on 2026-12-18** by the suite
+  theme, [#1](https://github.com/SKOHscripts/wip/issues/1): the system font and JetBrains Mono, served under
+  `suite/fonts/`). The charter's typefaces, with no third
   party. Only the Latin-1 subsets of the weights used are shipped (Sans 400, 500, 600, 700 and Mono 400, 500, 600,
   plus the Sans "Pi" subset for arrows and mathematical signs): about 170 kB, each file loaded only when a page uses it.
-- **Body text at 15 px, interface at 13 px** (2026-12-04). The charter's 13 px base is for a dense application. Long
+- **Body text at 15 px, interface at 13 px** (2026-12-04; **superseded on 2026-12-18** by the theme's type scale,
+  body 16 px and interface 14 px, [theme spec](theme.md)). The charter's 13 px base is for a dense application. Long
   specs are read, not scanned, so the prose is larger; the sidebar, tables of contents and tables keep 13 px.
 - **The matrix also lists every requirement** (2026-12-04). A requirement that covers no inventory feature, and every
   requirement of a repository without an inventory, still shows its tests and gaps.
@@ -481,7 +491,8 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 - **An optional logo** (2026-12-17). wip has none. Without it, the template's `@@ICON@@` and `@@LOGO@@` stay empty,
   and at phone width the stylesheet hides the name only when a logo precedes it (`.brand img + span`), so the brand
   link never ends up empty.
-- **One look for every site until the suite theme** (2026-12-17). The stylesheet and fonts of `tools/site/` carry the
+- **One look for every site until the suite theme** (2026-12-17; **done on 2026-12-18**: the suite theme replaced the
+  charter for the three, [theme spec](theme.md)). The stylesheet and fonts of `tools/site/` carry the
   HERMES design charter. The [code map spec](code-map.md) leaves each page's chrome to its repository; here the whole
   site is the chrome, and moving it is what keeps HERMES's site unchanged. The suite theme
   ([#1](https://github.com/SKOHscripts/wip/issues/1)) replaces it for the three. Rejected: an override of `tools/site/`
