@@ -17,6 +17,10 @@ ORIGIN = "https://skohscripts.github.io"
 # repository's case: /Kairos/, never /kairos/.
 SITES = (("wip", "[wip]", f"{ORIGIN}/wip/"), ("hermes", "HERMES", f"{ORIGIN}/hermes/"),
          ("Kairos", "Kairos", f"{ORIGIN}/Kairos/"))
+# suite-bar R14: a site's sub-site, the folder the documentation-site generator builds under its address, and the word
+# that names its group ("Kairos · specifications") in each of the bar's languages.
+SUBSITES = {"Kairos": ("docs/", {"en": "specifications", "fr": "spécifications", "de": "Spezifikationen",
+                                 "es": "especificaciones", "it": "specifiche", "ru": "спецификации"})}
 TEXT = {
     "en": {"suite": "[wip] suite", "search": "Search the suite", "results": "Search results", "one": "1 result",
            "many": "{n} results", "none": 'No result for "{q}"', "dark": "Dark theme"},
@@ -58,10 +62,12 @@ def head(root):
             f'<script src="{root}suite/suite.js" defer></script>')
 
 
-def bar(site, language, root):
+def bar(site, language, root, sub=False):
     """suite-bar R1, R2, R4, R5: the bar of a page of `site` ("wip", "hermes" or "Kairos") in `language` (its
     <html lang>); the field and the theme control stay hidden until the script runs. A language with no texts reads
-    English and says so with lang="en" (R5)."""
+    English and says so with lang="en" (R5). `sub`: the page is in the site's sub-site (R15)."""
+    if sub and site not in SUBSITES:
+        raise ValueError(f"{site} has no sub-site")
     text = TEXT.get(language, TEXT["en"])
     fallback = ' lang="en"' if language not in TEXT else ""
     e = html.escape
@@ -70,8 +76,11 @@ def bar(site, language, root):
         if key == "wip" and language == "fr":
             url += "fr/"
         current = ' aria-current="true"' if key == site else ""
+        if key in SUBSITES:  # R14: the folder and the group's name, for the pages of every site
+            folder, words = SUBSITES[key]
+            current += f' data-sub="{folder}" data-sub-label="{e(name)} · {e(words.get(language, words["en"]))}"'
         links.append(f'<a href="{url}" data-site="{key}"{current}>{e(name)}</a>')
-    return f"""<div class="suite-bar"{fallback} data-site="{e(site)}" data-root="{e(root)}" data-one="{e(text['one'])}" \
+    return f"""<div class="suite-bar"{fallback} data-site="{e(site)}" data-root="{e(root)}"{" data-in-sub" if sub else ""} data-one="{e(text['one'])}" \
 data-many="{e(text['many'])}" data-none="{e(text['none'])}">
 <nav aria-label="{e(text['suite'])}">{"".join(links)}</nav>
 <button class="suite-theme" type="button" aria-pressed="false" hidden>{MOON}<span class="suite-hidden">\
