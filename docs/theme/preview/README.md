@@ -131,8 +131,9 @@ inverse family's own text instead (`#001847` / `#FFFFFF`, 7.5:1 and 5.4:1). Wort
 4. **Data tables.** `hermes.html`: the table sits in a card, separators between rows only, header sticky in the card,
    figures in monospace and right-aligned, the grey veil on the hovered row, status as a chip with a word. The key
    column also stays in view when the table scrolls sideways. The portal's tables follow the same rules.
-5. **Portal experience.** Home: one card per tool with one action each; one `[wip]` mark (the suite bar's: the header's
-   brand and the `[wip]` title are gone); prose at 70 characters while cards and tables use the width; a "Where the suite
+5. **Portal experience.** Home: one card per tool with one action each; the title stays `[wip]`, the name of the suite, in the
+   monospace (owner, 2026-12-18: "work in progress" is told on the Story page, not in the title); the header's brand is
+   gone, the suite bar carries it; prose at 70 characters while cards and tables use the width; a "Where the suite
    stands" summary that leads to Progress. Progress: the three-line summary first (in progress, next, decisions
    awaited), then one foldable block per tool (its progress, then its open work in waves), a legend, and a sticky first
    column in each Gantt. Focus rings everywhere (2 px accent, offset 2 px).
@@ -158,6 +159,8 @@ inverse family's own text instead (`#001847` / `#FFFFFF`, 7.5:1 and 5.4:1). Wort
 - **HERMES's key column also stays in view** when the table scrolls sideways; point 4 does not ask for it.
 - **"Blocked" is an outlined chip, not red.** Red is reserved for error and overrun: in HERMES it marks the days late.
 - **Kairos's Stop button text** departs from Kairos on purpose (see "Found while drawing").
+- **The owner approved these pages on 2026-12-18**, with one change, made here: the home page's title is `[wip]`. The
+  neutral Gantt bars and the text progress bars stay: their terminal look is wanted.
 
 ## Not decided yet
 

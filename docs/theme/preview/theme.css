@@ -9,6 +9,7 @@ body {
 }
 h1, h2, h3 { font-weight: var(--weight-bold); letter-spacing: 0; margin: 0; }
 h1 { font-size: var(--type-headline-m); line-height: var(--line-headline-m); }
+.brand { font-family: var(--font-mono); }
 h2 { font-size: var(--type-title-l); line-height: var(--line-title-l); }
 h3 { font-size: var(--type-title-m); line-height: var(--line-title-m); }
 p { margin: 0; }
