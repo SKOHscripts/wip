@@ -24,3 +24,6 @@ documentation. En décembre 2026, ils sont devenus une suite, [wip], avec un dé
 second outil en a besoin, et chaque outil reste utilisable seul. Le même mois, le propriétaire a décidé que les
 utilisateurs lisent les sites et que les pages GitHub y renvoient
 ([décision 0002](../../docs/decisions/0002-sites-first.md), en anglais) : ce portail en est le premier fruit.
+
+Le nom se lit *work in progress*, « travail en cours » : les outils s’améliorent sans cesse, et les crochets sont un
+clin d’œil au développement logiciel, où cette étiquette marque ce qui n’est pas encore fini.

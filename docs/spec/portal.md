@@ -1,10 +1,11 @@
 # Portal
 
 _Role: the [wip] site, where users read what the suite is, how far it has come and what comes next. Files covered:
-`tools/make_portal.py`, `portal/` (page sources), `portal/compatibility.json`, `.github/workflows/portal.yml`,
-`README.md`. Tests: `tools/test_make_portal.py`._
+`tools/make_portal.py`, `tools/portal/style.css`, `portal/` (page sources), `portal/compatibility.json`,
+`.github/workflows/portal.yml`, `README.md`. Tests: `tools/test_make_portal.py`._
 
-Status: implemented on 2026-12-06; R7 to R11 implemented on 2026-12-17. Tickets:
+Status: implemented on 2026-12-06; R7 to R11 implemented on 2026-12-17; on the suite theme on 2026-12-18 (R2, R4 and
+R10 amended, R12 and R13 added, [#1](https://github.com/SKOHscripts/wip/issues/1)). Tickets:
 [#19](https://github.com/SKOHscripts/wip/issues/19) (this spec), [#20](https://github.com/SKOHscripts/wip/issues/20)
 (build and publish), [#36](https://github.com/SKOHscripts/wip/issues/36) (compatibility page),
 [#21](https://github.com/SKOHscripts/wip/issues/21) (suite bar and search index). Decisions:
@@ -16,8 +17,8 @@ Status: implemented on 2026-12-06; R7 to R11 implemented on 2026-12-17. Tickets:
 
 Users come to the suite through its site ([decision 0002](../decisions/0002-sites-first.md)), and wip has none. What a
 user needs is scattered: the suite's description and the progress in the README, the plan and the decisions in
-Markdown files on GitHub. The portal gathers them at `https://skohscripts.github.io/wip/`, in English and French,
-content first: its look is provisional until the suite theme ([#1](https://github.com/SKOHscripts/wip/issues/1)).
+Markdown files on GitHub. The portal gathers them at `https://skohscripts.github.io/wip/`, in English and French, in the
+suite theme ([theme spec](theme.md)).
 
 ### Users and roles
 
@@ -31,10 +32,13 @@ content first: its look is provisional until the suite theme ([#1](https://githu
   at `https://skohscripts.github.io/wip/`.
 - **R2.** The portal has these pages, in English at the root and in French under `/fr/`, each reachable from a menu on
   every page:
-  - **Home** (`/`): what [wip] is, the two tools with a link to each tool's site, why they work together, where the
-    suite stands.
-  - **Progress and roadmap** (`/progress/`): the progress table and the Gantt chart of the open work in waves
-    ([gantt spec](gantt.md) R10 and R6), then the five steps of the plan with their goal and exit criterion.
+  - **Home** (`/`): its title "[wip]", the suite's name, in the monospace; what [wip] is; the two tools, one card each
+    with one link to the tool's site (R13); why they work together; where the suite stands (R12).
+  - **Progress and roadmap** (`/progress/`): where the suite stands (R12); then a legend and one foldable block per
+    repository, wip, HERMES and Kairos, open, its share of closed issues in its summary line ("<done> / <total>
+    closed · <percent> %"): the progress of its suite steps, phases or versions, each a text bar of 10 block
+    characters with its percentage and its counts ([gantt spec](gantt.md) R10), then its open work in waves (R4);
+    then the five steps of the plan with their goal and exit criterion.
   - **Compatibility** (`/compatibility/`): the compatibility table of the releases of HERMES and Kairos (R7).
   - **Story** (`/story/`): why the suite exists and where each tool comes from.
   - **Plan** (`/plan/`): `docs/plan/README.md`, rendered.
@@ -43,8 +47,11 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - **R3.** The plan and the decisions exist only in English: their French menu entries say so and lead to the English
   pages. Home, Progress, Compatibility and Story exist in both languages, and each page links to its other language; a page that
   exists only in English links to the French home.
-- **R4.** The Gantt chart is drawn in HTML and CSS from the same schedule as `docs/plan/gantt.md`: one row per issue,
-  grouped by section, its bar in its wave, decisions marked, each issue linked to GitHub. It needs no script.
+- **R4.** The Gantt chart is drawn in HTML and CSS from the same schedule as `docs/plan/gantt.md`, one chart per
+  repository, every chart on the waves of the whole suite: one row per issue, grouped by section, its bar in its wave,
+  each issue linked to GitHub with its full title on hover. Bars are neutral and told apart by shape: open work filled,
+  a decision hollow and marked by a chip "decision" ("décision"). A repository with no open work reads "There is no
+  open work." It needs no script.
 - **R5.** `python3 tools/make_portal.py --out DIR` writes the site into DIR; with `--check`, it builds in memory and
   exits with status 1, listing each error with its file, when a page source is missing in one language, a relative
   link points to nothing, or a placeholder is unknown. CI runs `--check` on every push.
@@ -62,17 +69,36 @@ content first: its look is provisional until the suite theme ([#1](https://githu
   `portal/compatibility.json` when it changed; the portal republishes after it (R1). A release of a tool appears on
   the page at the next refresh, a day later at most, or at once when the owner starts the refresh from the Actions tab.
 - **R10.** Every page of the portal starts with the suite bar ([suite-bar spec](suite-bar.md) R1), in the page's
-  language, with the portal marked as the current site; the portal serves the bar's files.
+  language, with the portal marked as the current site, then the portal's header: its menu and the link to the other
+  language, with no name of its own (the bar's "[wip]" is the page's mark). The portal serves the bar's files and the
+  theme's fonts, and every page is drawn in the suite theme ([theme spec](theme.md) R7): the theme's tokens, its
+  components, then the portal's own layout.
 - **R11.** The build writes the portal's `search-index.json` at its root in the suite's format (suite-bar R6): one
   entry per heading section of every page, in both languages, so that the bar's search finds the portal's pages.
+- **R12.** Where a page source holds `{{summary}}`, the portal shows where the suite stands in three lines, in a card:
+  "In progress" ("En cours"): for wip, HERMES and Kairos in that order, its first unfinished step, phase or version
+  ("<repository> · <part>", linked to its epic or milestone) with its counts "<done>/<total>"; "Next" ("Ensuite"): the
+  unfinished part after it, linked; "Decisions awaited" ("Décisions attendues"): the number of scheduled issues
+  labelled `decision`, then each one, linked, in the order of the Gantt (wave, then repository and number). A line with
+  nothing reads "None" ("Aucune").
+- **R13.** On Home, each level-3 section of the source is a card, and the cards that follow one another sit in one
+  grid; a card whose title is a tool's name (HERMES, Kairos) carries a chip with the tool's newest release from the
+  compatibility snapshot (R7), in the monospace, or "No release yet" ("Aucune version publiée") when it has none; with
+  no snapshot, no chip. In a card, the first paragraph is the description, the next ones are smaller and grey, and the
+  last one, a link alone, is the card's one action.
 
 ### Business rules and data
 
 - Page sources: `portal/en/<page>.md` and `portal/fr/<page>.md` for Home (`index`), Progress (`progress`),
-  Compatibility (`compatibility`) and Story (`story`). A source may contain `{{progress}}`, `{{gantt}}`, `{{steps}}`
-  and `{{compatibility}}`, replaced at build time.
-- Progress and Gantt come from `docs/plan/issues.json` through `tools/make_gantt.py` (`schedule`, `render_progress`):
-  the portal shows what the daily refresh committed.
+  Compatibility (`compatibility`) and Story (`story`). A source may contain `{{summary}}`, `{{progress}}` (the legend
+  and the blocks of R2, the Gantt charts inside them), `{{steps}}` and `{{compatibility}}`, replaced at build time.
+- Progress and Gantt come from `docs/plan/issues.json` through `tools/make_gantt.py` (`schedule`, `group_of`, `bar`):
+  the portal shows what the daily refresh committed. A percentage is rounded down, 100 % only when all is done; a
+  part with no issue shows "—" and "0 / 0". In a block, a section's name drops the repository's ("Step 1
+  foundations", "Phase 0 - Framing", "Backlog"), and a title longer than 60 characters is cut with "…".
+- The name: "[wip]" is the title of Home; "work in progress", its reading, is told on the Story page (owner,
+  2026-12-18).
+- Tables, the rendered ones and the compatibility tables, sit in a card and scroll sideways inside it.
 - The steps come from the "Steps" table of `docs/plan/README.md`.
 - Titles of issues stay in English on the French pages: they are GitHub's.
 - Links in the sources are relative paths to repository files, so they also work on GitHub. At build time, a link to
@@ -109,7 +135,8 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 ### Errors and edge cases
 
 - A decision file whose first line under the title is not a status line fails the build with its path.
-- An empty `docs/plan/issues.json` gives "There is no open work." in place of the chart.
+- An empty `docs/plan/issues.json` gives "There is no open work." in place of each chart, "No progress data yet."
+  ("Pas encore de données d’avancement.") in place of each progress table, and "None" on each line of the summary.
 - A tool with no final release (HERMES on 2026-12-17) shows "No release yet." ("Aucune version publiée pour
   l’instant.") under its heading, in place of its table.
 - `portal/compatibility.json` missing: the page reads "No compatibility data yet." ("Pas encore de données de
@@ -125,8 +152,10 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 
 - Standard library only: the portal does not need the pinned dependencies of the documentation site (`--fetch` calls
   the `gh` and `git` command lines).
-- No third party at run time: no script, font or stylesheet from another origin. No JavaScript but the suite bar's
-  (R10): its head line and `suite/suite.js`, served by the portal; every page reads and every link works without it.
+- No third party at run time: no script, font or stylesheet from another origin; the theme's fonts are served by the
+  portal under `suite/fonts/`. No JavaScript but the suite bar's (R10): its head line and `suite/suite.js`, served by
+  the portal; every page reads, every link works and every block opens and folds without it. No page carries a
+  `style` attribute or element: the look is in the stylesheets.
 - Each page readable at 360 px wide without horizontal scrolling, the Gantt chart excepted, which scrolls inside its
   own box.
 
@@ -135,7 +164,10 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - R1: the workflow builds on push and after "Suite Gantt refresh" (`tools/test_make_portal.py::PortalTest.test_workflow_triggers`).
 - R2, R3: the built site holds every page in its languages, with the menu and the language link (`tools/test_make_portal.py::PortalTest.test_pages_and_menu`).
 - R2: the Markdown subset renders without loss (`tools/test_make_portal.py::PortalTest.test_markdown_subset`); links to the sites of the suite keep the repository's case (`tools/test_make_portal.py::PortalTest.test_site_links_keep_the_repository_case`).
-- R4: the chart puts each issue in its wave and links it (`tools/test_make_portal.py::PortalTest.test_gantt_html`).
+- R4: the chart of a repository puts each of its issues in its wave, links it, marks a decision with its chip, says
+  when there is no open work, and runs to the last wave of the suite (`tools/test_make_portal.py::PortalTest.test_gantt_html`).
+- R2, R4: the legend, then one open block per repository with its total, its text bars and its chart, in both
+  languages (`tools/test_make_portal.py::PortalTest.test_progress_blocks`).
 - R5: a missing French source, a broken link, an unknown placeholder and a bad status line are reported (`tools/test_make_portal.py::PortalTest.test_check_reports_errors`); `--out` writes the site (`tools/test_make_portal.py::PortalTest.test_out_writes_the_site`); the repository's portal builds (`tools/test_make_portal.py::PortalTest.test_repository_portal_builds`).
 - R6: the README holds the portal links and no planned-content table (`tools/test_make_portal.py::PortalTest.test_readme_points_to_portal`).
 - R7: the table groups the releases before versions, links each version, and shows a pin that is no release, a
@@ -143,15 +175,19 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 - R8: from fake tags and API answers, the fetch keeps final releases only, reads the pin and `suite.json` only where
   they exist, and gives the same file twice (`tools/test_make_portal.py::PortalTest.test_compatibility_is_fetched`); a rate limit, unreadable tags or `gh` missing exit with status 1 and leave the file as it was (`tools/test_make_portal.py::PortalTest.test_fetch_failure_writes_nothing`).
 - R9: the daily workflow runs `--fetch` with the built-in token and commits the snapshot only on change (`tools/test_make_portal.py::PortalTest.test_compatibility_refresh_workflow`).
-- R10: every page carries the bar's head and markup in its language, with its root, the portal current, and the bar's
-  files served; no other script; the stylesheet's dark colours honour the reader's choice (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`).
+- R10: every page carries the bar's head and markup in its language, with its root, the portal current, the theme's
+  components and the portal's layout after them, and no name in its header; the bar's files and the fonts served; no
+  other script, no `style`; the portal's stylesheet is `tools/portal/style.css` and holds no colour (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`).
 - R11: one entry per heading section in both languages, with its menu entry and its language, each pointing to a page
   and an anchor that exist (`tools/test_make_portal.py::PortalTest.test_search_index`); the index's format is checked
   by the suite-bar spec's R6.
+- R12: the first unfinished part and the next one per repository, a finished or empty part skipped, the decisions
+  awaited, "None" for empty lines, in both languages (`tools/test_make_portal.py::PortalTest.test_summary_html`).
+- R13: Home's title in the monospace, its level-3 sections as cards in one grid, a release chip, "No release yet", no
+  chip without a snapshot or for a title that is no tool, other pages without cards (`tools/test_make_portal.py::PortalTest.test_home_cards`).
 
 ### Out of scope / deferred
 
-- **Design**: provisional styling only (decision 0002, point 4); the suite theme comes with #1.
 - **Custom domain**: [#22](https://github.com/SKOHscripts/wip/issues/22).
 - **Rebuilding the portal on the shared documentation generator** ([docs-site spec](docs-site.md)), as decision 0002
   plans: the generator is in wip since [#18](https://github.com/SKOHscripts/wip/issues/18), and the portal keeps
@@ -165,22 +201,28 @@ content first: its look is provisional until the suite theme ([#1](https://githu
 ### Design
 
 `tools/make_portal.py` reads the sources, renders Markdown with a small renderer for the subset the pages use
-(`markdown`: headings with anchors, paragraphs, nested lists, tables, block quotes, fenced code, bold, italic, inline
-code, links, images), inserts the generated blocks, wraps each page in one HTML template (`wrap`: menu, language
-link, footer, and the suite bar of `suite_bar.head` and `suite_bar.bar`), and writes `index.html` files, one folder
-per page, with a provisional `style.css`, the bar's files (`suite_bar.files`) and `search-index.json`. It imports
-`make_gantt` for the schedule (`schedule`, `group_of`) and the progress bars (`bar`):
+(`markdown`: headings with anchors, paragraphs, nested lists, tables in a `table-card`, block quotes, fenced code,
+bold, italic, inline code, links, images), inserts the generated blocks, wraps each page in one HTML template (`wrap`:
+the suite bar of `suite_bar.head` and `suite_bar.bar`, `suite/theme.css`, then `style.css`; the header's menu and
+language link, footer), and writes `index.html` files, one folder per page, with `style.css` (the text of
+`tools/portal/style.css`, `STYLESHEET`), the bar's and the theme's files (`suite_bar.files`, `suite_bar.fonts`, the
+fonts written as bytes) and `search-index.json`. It imports `make_gantt` for the schedule (`schedule`, `group_of`)
+and the progress bars (`bar`):
 
 - `build(root, snapshot)` returns every file of the site, or raises `BuildError` with all the errors at once;
 - `make_href` rewrites the links of a page (business rules), and `page_of_source` says which page a file becomes;
-- `progress_html`, `gantt_html` and `steps_markdown` produce `{{progress}}`, `{{gantt}}` and `{{steps}}`
+- `summary_html`, `progress_html` and `steps_markdown` produce `{{summary}}`, `{{progress}}` and `{{steps}}`
   (`compatibility_html` produces `{{compatibility}}`, below); a placeholder stands alone in its paragraph;
+  `parts` gives each repository's steps, phases or versions, `progress_html` calls `gantt_html` per repository, and
+  `issue_link` writes an issue's link in the monospace;
+- `cards` turns Home's level-3 sections into cards (`CARD`), with the release chip from `portal/compatibility.json`,
+  after the home's title gets the class `brand` (R13);
 - the decision register reads each decision's title and status line (`STATUS`);
 - `search_entries` cuts each rendered page at the headings `markdown` wrote (`HEADING`), so the index's anchors are
   the page's own, and `plain` turns each part into text (`BLOCK_TAG`); `section_of` gives the menu entry of a page,
   for the menu and for `s` (R11);
-- `STYLE` gives its dark colours (`DARK`) under the system's dark setting unless the reader chose light in the bar,
-  and when they chose dark (suite-bar R12, its Interfaces step 4);
+- the colours, light and dark, are the theme's tokens: `tools/portal/style.css` holds the portal's layout only (the
+  cards, the summary, the blocks, the Gantt, the text bars), on the tokens ([theme spec](theme.md) R5);
 - `compatibility_html` produces `{{compatibility}}` from `portal/compatibility.json` (R7);
 - `fetch_compatibility` builds that snapshot (R8): the final tags of wip, HERMES and Kairos come from
   `versions.remote_tags` (`git ls-remote`, annotated tags peeled, no API call), and for each final tag of a tool,
@@ -216,15 +258,17 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | Req. | Code | Tests |
 |------|------|-------|
 | R1 | `.github/workflows/portal.yml` | `tools/test_make_portal.py::PortalTest.test_workflow_triggers` |
-| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::PortalTest.test_pages_and_menu`, `test_markdown_subset`, `test_site_links_keep_the_repository_case` |
-| R4 | `tools/make_portal.py::gantt_html` | `tools/test_make_portal.py::PortalTest.test_gantt_html` |
+| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `parts`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::PortalTest.test_pages_and_menu`, `test_markdown_subset`, `test_site_links_keep_the_repository_case`, `test_progress_blocks` |
+| R4 | `tools/make_portal.py::gantt_html`, `tools/make_portal.py::issue_link` | `tools/test_make_portal.py::PortalTest.test_gantt_html`, `test_progress_blocks` |
 | R5 | `tools/make_portal.py::main`, `build`, `.github/workflows/checks.yml` | `tools/test_make_portal.py::PortalTest.test_check_reports_errors`, `test_out_writes_the_site`, `test_repository_portal_builds` |
 | R6 | `README.md` | `tools/test_make_portal.py::PortalTest.test_readme_points_to_portal` |
 | R7 | `tools/make_portal.py::compatibility_html`, `portal/en/compatibility.md`, `portal/fr/compatibility.md` | `tools/test_make_portal.py::PortalTest.test_compatibility_html`, `test_pages_and_menu` |
 | R8 | `tools/make_portal.py::fetch_compatibility`, `contents`, `suite_range`, `main`, `portal/compatibility.json` | `tools/test_make_portal.py::PortalTest.test_compatibility_is_fetched`, `test_fetch_failure_writes_nothing` |
 | R9 | `.github/workflows/gantt.yml` | `tools/test_make_portal.py::PortalTest.test_compatibility_refresh_workflow` |
-| R10 | `tools/make_portal.py::wrap`, `tools/make_portal.py::build`, `tools/make_portal.py::STYLE`, `tools/make_portal.py::DARK` | `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar` |
+| R10 | `tools/make_portal.py::wrap`, `tools/make_portal.py::build`, `tools/make_portal.py::STYLESHEET`, `tools/make_portal.py::main`, `tools/portal/style.css` | `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar` |
 | R11 | `tools/make_portal.py::search_entries`, `tools/make_portal.py::plain`, `tools/make_portal.py::section_of`, `tools/make_portal.py::build` | `tools/test_make_portal.py::PortalTest.test_search_index` |
+| R12 | `tools/make_portal.py::summary_html`, `tools/make_portal.py::parts` | `tools/test_make_portal.py::PortalTest.test_summary_html` |
+| R13 | `tools/make_portal.py::cards`, `tools/make_portal.py::CARD`, `tools/make_portal.py::build`, `portal/en/index.md`, `portal/fr/index.md` | `tools/test_make_portal.py::PortalTest.test_home_cards` |
 
 ### Decisions and pitfalls
 
@@ -236,7 +280,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   label, `[**name**](url)` (#41, 2026-12-17).
 - **Gantt in HTML and CSS** (2026-12-06): the portal serves no third-party script, and Mermaid would have to be bundled
   (several MB). Rejected: Mermaid in the page; an SVG rendered in CI with Node. It is a table: one column per wave,
-  the bar a filled cell, its wave and "decision to take" written for screen readers. The Kairos version markers of
+  the bar a cell with its wave written for screen readers; a decision is named by its chip (2026-12-18, below). The Kairos version markers of
   the Mermaid chart are left out; the progress table shows the versions.
 - **README: a link only** (owner, 2026-12-06, answer to this spec's open question): the README keeps its "Progress"
   heading with a sentence and a link to the portal; the generated table leaves it ([gantt spec](gantt.md) R11
@@ -289,8 +333,29 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 - **Menu: after "Progress and roadmap"** (2026-12-17): both pages are generated from GitHub data; the table is
   reference matter a user looks up, unlike the Story. French: "Compatibilité".
 - **The suite bar above the portal's own header** (2026-12-17, #21): the bar is the same on the three sites, and each
-  site keeps its own header under it, so the portal's "[wip]" link to its home in the page's language stays. Rejected:
-  dropping the header's name on the portal only, which would make it the one site whose header differs.
+  site keeps its own header under it. Its first form kept the portal's "[wip]" link in the header; **reopened on
+  2026-12-18** (#1): the owner approved the theme preview, whose header has no name, since the bar's "[wip]" is the
+  page's mark and the menu's "Home" leads home in the page's language; two "[wip]" one above the other read as a
+  stutter. Rejected: keeping both.
+- **The look comes from the theme** (2026-12-18, #1): the portal's own palette (`STYLE`, `DARK`) is gone; its
+  stylesheet moved from a Python string to `tools/portal/style.css`, so that the theme's check reads it as CSS
+  ([theme spec](theme.md) R5). Rejected: keeping the string and checking it from Python.
+- **One block per repository, the charts on one axis** (2026-12-18, #1, the approved preview): a reader follows one
+  tool at a time, and the blocks start open so the page reads as before and folding is the reader's choice. Every
+  chart has the waves of the whole suite, so wave 3 sits in the same column in every block. Rejected: one chart for
+  the suite (the former page, 60 rows before the first Kairos one); blocks closed by default (the Gantt hidden at
+  first).
+- **Neutral bars, a decision hollow and named by a chip** (owner, 2026-12-18): the terminal look is wanted, and the
+  accent stays for links. The chip replaces the hidden "decision to take", so sighted readers and screen readers read
+  the same word. Rejected: the accent for work and a solid block for decisions, the first try.
+- **The summary's rules** (2026-12-18, #1): "in progress" is the first unfinished part in each repository's order
+  (steps by number, phases by number, versions by version), "next" the one after; both come from the snapshot, so the
+  daily refresh keeps them true with no word to update. `issues.json` has no dates, so the decisions are listed in the
+  Gantt's order rather than by age. Rejected: the part with the most closed issues (it jumps between parts); writing
+  the lines by hand in the sources (stale within a day).
+- **Cards from level-3 sections** (2026-12-18, #1): the tools' texts stay in the Markdown sources, where the owner
+  writes them in both languages, and the build only frames them; the chip comes from data. Rejected: the tools' texts
+  in Python; a card syntax in the Markdown subset.
 - **The index cut from the rendered page** (2026-12-17, #21): the renderer already wrote each heading with its anchor;
   cutting its HTML there gives the same anchors as the page, with no second Markdown parser. Rejected: parsing the
   sources again, which could disagree with the page on an anchor. Generated blocks are indexed: the compatibility
@@ -307,6 +372,8 @@ None. Q1 (README: progress table or link only) was answered on 2026-12-06: link 
 
 - R10 and R11 (2026-12-17, #21) come from the [suite-bar spec](suite-bar.md); the non-functional "no JavaScript at
   all" has the bar's script as its one exception, and the out-of-scope entry about #21 is gone.
+- R2, R4, R10, R12, R13 (2026-12-18, #1) come from the [theme spec](theme.md): the out-of-scope entry "Design" is
+  gone.
 
 - `gantt.md`: R11 (README section) withdrawn; R12 republishes the portal through `workflow_run`.
 - `docs/plan/README.md` and `CLAUDE.md`: the portal is where users read the plan and the progress.

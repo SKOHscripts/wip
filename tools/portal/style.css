@@ -1,0 +1,88 @@
+/* The [wip] portal's own layout (docs/spec/portal.md), on the suite theme: suite/tokens.css gives every value and
+   suite/theme.css the base and the components (docs/spec/theme.md). Prose keeps to 70 characters; cards and tables
+   take the width. */
+
+/* ---- Rendered Markdown ---- */
+main > * + * { margin-top: var(--space-4); }
+main > h2 { margin-top: var(--space-8); }
+main > h3 { margin-top: var(--space-6); }
+main > :is(h1, h2, h3, p, ul, ol, blockquote, pre) { max-width: var(--measure); }
+main > h1 + p { color: var(--text-2); margin-top: var(--space-3); }
+main li + li { margin-top: var(--space-1); }
+main ul, main ol { padding-left: var(--space-6); }
+pre { overflow-x: auto; padding: var(--space-3) var(--space-4); background: var(--card); border-radius: var(--radius-card); }
+pre code { font-size: var(--type-body-m); line-height: var(--line-body-m); }
+blockquote { margin-left: 0; margin-right: 0; padding-left: var(--space-4); color: var(--text-2);
+  border-left: var(--critical-bar) solid var(--separator); }
+/* A table scrolls sideways in its card; a hidden label inside it stays inside (portal, pitfall). */
+.table-card { position: relative; max-height: none; }
+
+/* ---- Home: one card per tool, one action each ---- */
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr)); gap: var(--space-4); }
+.tool { display: flex; flex-direction: column; gap: var(--space-3); }
+.tool header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--space-1) var(--space-3); }
+.tool h3 { font-size: var(--type-title-l); line-height: var(--line-title-l); }
+.tool > p + p:not(:last-child) { color: var(--text-2); font-size: var(--type-body-m); line-height: var(--line-body-m); }
+.tool > p:last-child:not(:first-of-type) { margin-top: auto; padding-top: var(--space-2); }
+
+/* ---- Where the suite stands ---- */
+.summary { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
+.summary dt { font-weight: var(--weight-bold); }
+.summary dd { margin: 0; }
+
+/* ---- Progress: one foldable block per tool ---- */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);
+  font-size: var(--type-body-m); line-height: var(--line-body-m); color: var(--text-2); }
+.legend > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.swatch { display: inline-block; width: var(--space-4); height: var(--space-3); border-radius: var(--space-0); }
+.swatch-work { background: var(--text-2); }
+.swatch-decision { box-shadow: inset 0 0 0 var(--focus-width) var(--text); }
+.blocks { display: flex; flex-direction: column; gap: var(--space-4); }
+.tool-block { padding: 0; }
+.tool-block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3);
+  padding: var(--space-4) var(--space-5); cursor: pointer; list-style: none; border-radius: var(--radius-card); }
+.tool-block summary::-webkit-details-marker { display: none; }
+.tool-block summary::before { content: "▸"; font-family: var(--font-mono); color: var(--text-2); width: var(--space-3); }
+.tool-block[open] summary::before { content: "▾"; }
+.tool-block summary:hover { background: var(--veil-hover); }
+.tool-block h3 { font-size: var(--type-title-l); line-height: var(--line-title-l); }
+.summary-figure { margin-left: auto; color: var(--text-2); }
+.block-body { padding: 0 var(--space-5) var(--space-5); }
+.block-body h4 { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-title-m); line-height: var(--line-title-m); }
+.block-body > p { color: var(--text-2); }
+.scroll { overflow-x: auto; position: relative; }
+.parts { width: auto; min-width: min(100%, var(--table-min)); }
+/* The text progress bars: the terminal look is wanted (owner, 2026-12-18). */
+.progress-bar { font-family: var(--font-mono); font-size: var(--type-mono-ratio); white-space: nowrap; letter-spacing: 0; }
+.parts td, .parts th { white-space: nowrap; }
+/* The Gantt uses the block's width: the issue column takes what the waves leave, and scrolls below its minimum. */
+.gantt { table-layout: fixed; width: 100%; min-width: calc(var(--column-gantt) + 10 * var(--wave)); }
+.gantt th[scope="row"], .gantt .corner { position: sticky; left: 0; z-index: 1; background: var(--card);
+  font-weight: var(--weight-regular); border-right: var(--line-width) solid var(--separator); }
+.gantt .corner { z-index: 3; }
+.gantt thead th { position: static; }
+.gantt thead th.num { width: var(--wave); padding-left: 0; padding-right: 0; text-align: center; }
+.gantt td { padding: var(--space-1) 0; }
+.gantt td + td { border-left: var(--line-width) solid var(--separator); }
+/* Bars in neutrals, told apart by shape: open work filled, a decision hollow (and named by its chip). */
+.gantt td.bar, .gantt tbody tr:hover > td.bar { background: var(--text-2); }
+.gantt tr.decision td.bar, .gantt tbody tr.decision:hover > td.bar { background: var(--card);
+  box-shadow: inset 0 0 0 var(--focus-width) var(--text); }
+.gantt th .chip { margin-left: var(--space-1); }
+.gantt tbody th[scope="row"] { padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.gantt th[scope="row"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gantt .title { color: var(--text); }
+.gantt tr.group th { background: var(--fill); font-weight: var(--weight-bold);
+  font-size: var(--type-label-l); line-height: var(--line-label-l); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.gantt tr.group th span { position: sticky; left: var(--space-3); }
+.gantt tr.group:hover th { background: var(--fill); }
+.gantt tbody tr.group + tr > * { border-top: 0; }
+
+@media (max-width: 40rem) {
+  .summary { grid-template-columns: 1fr; gap: 0; }
+  .summary dd + dt { margin-top: var(--space-3); }
+  .gantt tbody th[scope="row"] { white-space: normal; }
+  .gantt .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .tool-block summary, .block-body { padding-left: var(--space-4); padding-right: var(--space-4); }
+}

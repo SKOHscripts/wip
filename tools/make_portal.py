@@ -10,8 +10,8 @@ portal/compatibility.json, so the portal shows what the daily refresh committed.
     python3 tools/make_portal.py --check       # build in memory and report errors (CI)
     python3 tools/make_portal.py --fetch       # refresh portal/compatibility.json from the tools' tags (gh, git)
 
-Every page carries the suite bar (docs/spec/suite-bar.md), and the build writes the portal's search-index.json in the
-suite's format.
+Every page carries the suite bar (docs/spec/suite-bar.md) and the suite theme (docs/spec/theme.md), and the build
+writes the portal's search-index.json in the suite's format.
 
 Standard library only. The Markdown renderer covers the subset these pages use; the shared documentation generator
 (issue #18) replaces it later.
@@ -45,7 +45,9 @@ CHART = "docs/plan/gantt.md"
 DECISIONS = "docs/decisions"
 COMPATIBILITY = "portal/compatibility.json"
 TOOLS = {"hermes": "HERMES", "kairos": "Kairos"}
-PLACEHOLDERS = ("progress", "gantt", "steps", "compatibility")
+PLACEHOLDERS = ("summary", "progress", "steps", "compatibility")
+# portal R2: the portal's own layout, on the suite theme's tokens and components (theme R7).
+STYLESHEET = Path(__file__).resolve().parent / "portal" / "style.css"
 STATUS = re.compile(r"Status: (proposed|accepted|rejected|superseded by \d{4}) on (\d{4}-\d{2}-\d{2})\.")
 
 TEXT = {
@@ -53,15 +55,20 @@ TEXT = {
         "menu": [("", "Home"), ("progress", "Progress and roadmap"), ("compatibility", "Compatibility"),
                  ("story", "Story"), ("plan", "Plan"), ("decisions", "Decisions")],
         "menu_label": "Portal", "other": "Français", "other_lang": "fr",
-        "part": "Part", "progress": "Progress", "closed": "Closed issues", "step": "Suite step",
-        "issue": "Issue", "wave": "Wave", "decision": "decision to take",
+        "progress": "Progress", "closed": "Closed issues", "step": "Step",
+        "kinds": {"wip": "Suite steps", "hermes": "Phases", "Kairos": "Versions"},
+        "column": {"wip": "Suite step", "hermes": "Phase", "Kairos": "Version"},
+        "figure": "{done} / {total} closed · {percent} %", "waves": "Open work in waves",
+        "issue": "Issue", "wave": "Wave", "decision": "decision",
+        "lines": ["In progress", "Next", "Decisions awaited"], "none": "None",
+        "legend": "Legend", "legend_work": "Open work, filled, in its wave",
+        "legend_decision": "Decision to take, hollow, also marked",
         "no_work": "There is no open work.", "no_progress": "No progress data yet.",
         "chart_note": "Each bar sits in its wave: wave 1 can start now, and an issue comes in the wave after its last "
-                      "blocker. Highlighted rows are decisions to take. What each issue waits for, and the deferred "
-                      "issues:",
+                      "blocker. What each issue waits for, and the deferred issues:",
         "register": ["Number", "Decision", "Status", "Date"],
         "compat_head": ["{tool} version", "wip version", "Compatible {other} versions"],
-        "no_release": "No release yet.", "no_compatibility": "No compatibility data yet.",
+        "no_release": "No release yet.", "no_compatibility": "No compatibility data yet.", "unreleased": "No release yet",
         "span": "{low} to {high} ({n} releases)", "before": "before versions",
         "not_release": "not a release ({commit})", "any": "any version", "undeclared": "not declared",
         "invalid": "invalid suite.json",
@@ -72,61 +79,28 @@ TEXT = {
                  ("fr/compatibility", "Compatibilité"), ("fr/story", "Histoire"), ("plan", "Plan (en anglais)"),
                  ("decisions", "Décisions (en anglais)")],
         "menu_label": "Portail", "other": "English", "other_lang": "en",
-        "part": "Partie", "progress": "Avancement", "closed": "Issues fermées", "step": "Étape de la suite",
-        "issue": "Issue", "wave": "Vague", "decision": "décision à prendre",
+        "progress": "Avancement", "closed": "Issues fermées", "step": "Étape",
+        "kinds": {"wip": "Étapes de la suite", "hermes": "Phases", "Kairos": "Versions"},
+        "column": {"wip": "Étape de la suite", "hermes": "Phase", "Kairos": "Version"},
+        "figure": "{done} / {total} fermées · {percent} %", "waves": "Travail ouvert en vagues",
+        "issue": "Issue", "wave": "Vague", "decision": "décision",
+        "lines": ["En cours", "Ensuite", "Décisions attendues"], "none": "Aucune",
+        "legend": "Légende", "legend_work": "Travail ouvert, plein, dans sa vague",
+        "legend_decision": "Décision à prendre, creuse, aussi marquée",
         "no_work": "Aucun travail ouvert.", "no_progress": "Pas encore de données d’avancement.",
         "chart_note": "Chaque barre est dans sa vague : la vague 1 peut commencer tout de suite, et une issue vient "
-                      "dans la vague qui suit son dernier bloquant. Les lignes mises en avant sont des décisions à "
-                      "prendre. Ce qu’attend chaque issue, et les issues reportées :",
+                      "dans la vague qui suit son dernier bloquant. Ce qu’attend chaque issue, et les issues "
+                      "reportées :",
         "register": ["Numéro", "Décision", "Statut", "Date"],
         "compat_head": ["Version de {tool}", "Version de wip", "Versions compatibles de {other}"],
         "no_release": "Aucune version publiée pour l’instant.",
-        "no_compatibility": "Pas encore de données de compatibilité.",
+        "no_compatibility": "Pas encore de données de compatibilité.", "unreleased": "Aucune version publiée",
         "span": "{low} à {high} ({n} versions)", "before": "avant les versions",
         "not_release": "pas une version publiée ({commit})", "any": "toute version", "undeclared": "non déclaré",
         "invalid": "suite.json invalide",
         "footer": "[wip] est un logiciel libre sous licence GNU AGPL v3.0 ou ultérieure.", "source": "Code source",
     },
 }
-
-# The dark colours, for the system's dark setting and for the reader's choice in the suite bar (suite-bar spec).
-DARK = ("--fg: #e4e4ea; --muted: #a8a9b3; --bg: #16171b; --line: #3a3b43; --accent: #a8bcff; --bar: #5a70b3;\n"
-        "    --decision: #e07898;")
-
-STYLE = """/* Provisional theme of the [wip] portal (docs/decisions/0002-sites-first.md, point 4): the suite theme replaces it
-   (issue #1). No font, script or stylesheet from another origin. Dark under the system's dark setting unless the
-   reader chose light in the suite bar, or when they chose dark (docs/spec/suite-bar.md, Interfaces). */
-:root { color-scheme: light dark; --fg: #1b1b1f; --muted: #5d5e66; --bg: #fbfbfe; --line: #d6d7de; --accent: #3557b7;
-  --bar: #7d93d6; --decision: #c0466c; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { """ + DARK + """ }
-}
-:root[data-theme="dark"] { """ + DARK + """ }
-* { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
-header { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; border-bottom: 1px solid var(--line); }
-header nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; list-style: none; margin: 0; padding: 0; }
-.brand { font-weight: 700; font-size: 1.2rem; }
-a { color: var(--accent); }
-a[aria-current="page"] { font-weight: 700; text-decoration: none; }
-h1 { line-height: 1.2; }
-table { border-collapse: collapse; margin: 1rem 0; display: block; max-width: 100%; overflow-x: auto; position: relative; }
-th, td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; vertical-align: top; }
-pre { overflow-x: auto; padding: .75rem; border: 1px solid var(--line); }
-code { font-family: ui-monospace, monospace; font-size: .9em; }
-blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--muted); }
-.progress-bar { font-family: ui-monospace, monospace; white-space: nowrap; }
-.gantt { font-size: .85rem; }
-.gantt th[scope="row"] { font-weight: 400; min-width: 16rem; }
-.gantt td { min-width: 1.6rem; padding: 0; }
-.gantt td.bar { background: var(--bar); }
-.gantt tr.decision td.bar { background: var(--decision); }
-.gantt tr.section th { background: var(--line); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-"""
-
 
 class BuildError(Exception):
     """One or more errors, each naming its file."""
@@ -253,10 +227,10 @@ def render_blocks(lines, href):
             while j < len(lines) and lines[j].startswith("|"):
                 rows.append(cells(lines[j]))
                 j += 1
-            table = ["<table>", "<thead><tr>" + "".join(f"<th>{inline(c, href)}</th>" for c in head) + "</tr></thead>",
+            table = ['<div class="table-card"><table class="data">', "<thead><tr>" + "".join(f"<th>{inline(c, href)}</th>" for c in head) + "</tr></thead>",
                      "<tbody>"]
             table += ["<tr>" + "".join(f"<td>{inline(c, href)}</td>" for c in row) + "</tr>" for row in rows]
-            out.append("\n".join(table + ["</tbody>", "</table>"]))
+            out.append("\n".join(table + ["</tbody>", "</table></div>"]))
             i = j
         elif LIST_ITEM.fullmatch(line):
             j = i + 1
@@ -345,7 +319,7 @@ def section_of(page):
 
 
 def wrap(page, language, title, body, other_page):
-    """The HTML page: suite bar, menu, link to the other language, footer."""
+    """The HTML page: suite bar, menu, link to the other language, footer, on the suite theme (portal R10)."""
     text = TEXT[language]
     section = section_of(page)
     items = []
@@ -359,21 +333,21 @@ def wrap(page, language, title, body, other_page):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · [wip]</title>
 {suite_bar.head(relative(page, ''))}
+<link rel="stylesheet" href="{relative(page, '')}suite/theme.css">
 <link rel="stylesheet" href="{relative(page, '')}style.css">
 </head>
 <body>
 {suite_bar.bar("wip", language, relative(page, ''))}
-<header>
-<a class="brand" href="{relative(page, PREFIX[language])}">[wip]</a>
+<header class="site-header frame">
 <nav aria-label="{text['menu_label']}"><ul>
 {chr(10).join(items)}
 </ul></nav>
-<a href="{relative(page, other_page)}" hreflang="{text['other_lang']}" lang="{text['other_lang']}">{text['other']}</a>
+<a class="lang" href="{relative(page, other_page)}" hreflang="{text['other_lang']}" lang="{text['other_lang']}">{text['other']}</a>
 </header>
-<main>
+<main class="frame">
 {body}
 </main>
-<footer>
+<footer class="site-footer frame">
 <p>{html.escape(text['footer'])} <a href="{GITHUB}">{text['source']}</a></p>
 </footer>
 </body>
@@ -411,60 +385,138 @@ def title_of(body_html, fallback):
 
 # --- Generated blocks --------------------------------------------------------------------------------------------
 
-def progress_html(snapshot, language):
-    """portal R2: the progress table, from the snapshot's progress (gantt spec R10)."""
+def parts(snapshot, language):
+    """The progress of each repository, in the suite's order: {repo: [(label, url, done, total)]}, from the snapshot's
+    progress (gantt spec R10)."""
     text = TEXT[language]
     progress = snapshot.get("progress") or {}
-    rows = []
+    out = {repo: [] for repo in make_gantt.REPOSITORIES}
     for s in progress.get("steps", []):
-        rows.append((f"{GITHUB}/issues/{s['number']}", f"{text['step']} {s['step']} · {s['name']}", s))
+        out["wip"].append((f"{text['step']} {s['step']} · {s['name']}", f"{GITHUB}/issues/{s['number']}",
+                           s["done"], s["total"]))
     for m in progress.get("milestones", []):
-        name = make_gantt.DISPLAY.get(m["repo"], m["repo"])
-        rows.append((f"https://github.com/{OWNER}/{m['repo']}/milestone/{m['number']}", f"{name} · {m['title']}", m))
-    if not rows:
-        return f"<p>{text['no_progress']}</p>"
-    out = ["<table>", f"<thead><tr><th>{text['part']}</th><th>{text['progress']}</th><th>{text['closed']}</th>"
-                      "</tr></thead>", "<tbody>"]
-    for url, label, part in rows:
-        shown, counts = make_gantt.bar(part["done"], part["total"])
-        out.append(f'<tr><td><a href="{html.escape(url)}">{html.escape(label)}</a></td>'
-                   f'<td class="progress-bar">{html.escape(shown)}</td><td>{html.escape(counts)}</td></tr>')
-    return "\n".join(out + ["</tbody>", "</table>"])
+        out.setdefault(m["repo"], []).append(
+            (m["title"], f"https://github.com/{OWNER}/{m['repo']}/milestone/{m['number']}", m["done"], m["total"]))
+    return out
 
 
-def gantt_html(snapshot, language):
-    """portal R4: the Gantt chart as an HTML table, one row per issue in its wave, grouped by section, no script."""
+def issue_link(k):
+    repo, number = k.split("#")
+    return f'<a class="mono" href="https://github.com/{OWNER}/{repo}/issues/{number}">{html.escape(k)}</a>'
+
+
+def summary_html(snapshot, language):
+    """portal R12: where the suite stands, in three lines: per repository, its first unfinished part with its counts,
+    then the unfinished part after it; then the decisions awaited, in the order of the waves."""
     text = TEXT[language]
-    plan = make_gantt.schedule(snapshot)
-    waves = plan["waves"]
-    if not waves:
-        return f"<p>{text['no_work']}</p>"
+    now, after = [], []
+    for repo, rows in parts(snapshot, language).items():
+        name = make_gantt.DISPLAY.get(repo, repo)
+        unfinished = [row for row in rows if row[2] < row[3]]
+        if unfinished:
+            label, url, done, total = unfinished[0]
+            now.append(f'<a href="{html.escape(url)}">{html.escape(name)} · {html.escape(label)}</a> '
+                       f'(<span class="num">{done}/{total}</span>)')
+        if len(unfinished) > 1:
+            label, url, _, _ = unfinished[1]
+            after.append(f'<a href="{html.escape(url)}">{html.escape(name)} · {html.escape(label)}</a>')
+    waves = make_gantt.schedule(snapshot)["waves"]
     issues = {make_gantt.key(i): i for i in snapshot["issues"]}
+    waiting = sorted((k for k in waves if "decision" in issues[k]["labels"]),
+                     key=lambda k: (waves[k], make_gantt.sort_key(k)))
+    decisions = f'<span class="num">{len(waiting)}</span>: ' + ", ".join(map(issue_link, waiting)) if waiting else ""
+    lines = ["; ".join(now), "; ".join(after), decisions]
+    return ('<div class="card prose"><dl class="summary">'
+            + "".join(f"<dt>{term}</dt><dd>{line or text['none']}</dd>" for term, line in zip(text["lines"], lines))
+            + "</dl></div>")
+
+
+def progress_html(snapshot, language):
+    """portal R2, R4: a legend, then one foldable block per repository, open, with its total in its summary line: the
+    progress of its steps, phases or versions (text bars), then its open work in waves; the chart note last."""
+    text = TEXT[language]
+    out = [f'<div class="legend" role="group" aria-label="{text["legend"]}">'
+           f'<span><i class="swatch swatch-work" aria-hidden="true"></i>{text["legend_work"]}</span>'
+           f'<span><i class="swatch swatch-decision" aria-hidden="true"></i>{text["legend_decision"]} '
+           f'<span class="chip chip-strong">{text["decision"]}</span></span></div>', '<div class="blocks">']
+    for repo, rows in parts(snapshot, language).items():
+        done, total = sum(row[2] for row in rows), sum(row[3] for row in rows)
+        figure = text["figure"].format(done=done, total=total, percent=done * 100 // total) if total else ""
+        out.append(f'<details class="card tool-block" open><summary><h3>{make_gantt.DISPLAY.get(repo, repo)}</h3>'
+                   f'<span class="muted">{text["kinds"].get(repo, "")}</span>'
+                   f'<span class="num summary-figure">{figure}</span></summary><div class="block-body">'
+                   f'<h4>{text["progress"]}</h4>')
+        if rows:
+            out += ['<div class="scroll"><table class="data parts">',
+                    f'<thead><tr><th scope="col">{text["column"].get(repo, "")}</th><th scope="col">'
+                    f'{text["progress"]}</th><th scope="col" class="num">{text["closed"]}</th></tr></thead>', "<tbody>"]
+            for label, url, part_done, part_total in rows:
+                shown, counts = make_gantt.bar(part_done, part_total)
+                blocks, _, percent = shown.partition(" ")
+                out.append(f'<tr><th scope="row"><a href="{html.escape(url)}">{html.escape(label)}</a></th>'
+                           f'<td><span class="progress-bar">{blocks}</span> <span class="num">{percent}</span></td>'
+                           f'<td class="num">{counts}</td></tr>')
+            out.append("</tbody></table></div>")
+        else:
+            out.append(f"<p>{text['no_progress']}</p>")
+        out += [f'<h4>{text["waves"]}</h4>', gantt_html(snapshot, language, repo), "</div></details>"]
+    out += ["</div>", f'<p>{html.escape(text["chart_note"])} <a href="{GITHUB}/blob/main/{CHART}">{CHART}</a>.</p>']
+    return "\n".join(out)
+
+
+def gantt_html(snapshot, language, repo):
+    """portal R4: the open work of one repository as an HTML table: one row per issue in its wave, grouped by section,
+    a decision marked by a chip, every chart of the page on the same waves; no script."""
+    text = TEXT[language]
+    waves = make_gantt.schedule(snapshot)["waves"]
+    issues = {make_gantt.key(i): i for i in snapshot["issues"]}
+    keys = [k for k in waves if issues[k]["repo"] == repo]
+    if not keys:
+        return f"<p>{text['no_work']}</p>"
     last = max(waves.values())
     sections = {}
-    for k in waves:
+    for k in keys:
         name, order = make_gantt.group_of(issues[k])
         sections.setdefault((order, name), []).append(k)
-    out = ['<table class="gantt">', "<thead><tr>" + f'<th scope="col">{text["issue"]}</th>'
-           + "".join(f'<th scope="col"><span class="visually-hidden">{text["wave"]} </span>{n}</th>'
+    out = ['<div class="scroll"><table class="data gantt">',
+           f'<thead><tr><th scope="col" class="corner">{text["issue"]}</th>'
+           + "".join(f'<th scope="col" class="num"><span class="visually-hidden">{text["wave"]} </span>{n}</th>'
                      for n in range(1, last + 1)) + "</tr></thead>", "<tbody>"]
-    for (_, name), keys in sorted(sections.items()):
-        out.append(f'<tr class="section"><th scope="rowgroup" colspan="{last + 1}">{html.escape(name)}</th></tr>')
-        for k in sorted(keys, key=lambda k: (waves[k], make_gantt.sort_key(k))):
-            repo, number = k.split("#")
+    for (_, name), section in sorted(sections.items()):
+        name = name.split(" · ", 1)[-1]  # the block already names the repository
+        out.append(f'<tr class="group"><th scope="rowgroup" colspan="{last + 1}"><span>'
+                   f'{html.escape(name[:1].upper() + name[1:])}</span></th></tr>')
+        for k in sorted(section, key=lambda k: (waves[k], make_gantt.sort_key(k))):
             decision = "decision" in issues[k]["labels"]
-            label = (f'<a href="https://github.com/{OWNER}/{repo}/issues/{number}">{html.escape(k)}</a> '
-                     + html.escape(make_gantt.short(issues[k]["title"])))
-            if decision:
-                label += f' <span class="visually-hidden">({text["decision"]})</span>'
+            title = issues[k]["title"]
+            chip = f' <span class="chip chip-strong">{text["decision"]}</span>' if decision else ""
             row = [f'<tr{" class=" + chr(34) + "decision" + chr(34) if decision else ""}>',
-                   f'<th scope="row">{label}</th>']
+                   f'<th scope="row" title="{html.escape(title)}">{issue_link(k)}{chip} '
+                   f'<span class="title">{html.escape(make_gantt.short(title))}</span></th>']
             for n in range(1, last + 1):
                 row.append(f'<td class="bar"><span class="visually-hidden">{text["wave"]} {n}</span></td>'
                            if n == waves[k] else "<td></td>")
             out.append("".join(row) + "</tr>")
-    out += ["</tbody>", "</table>", f'<p>{html.escape(text["chart_note"])} <a href="{GITHUB}/blob/main/{CHART}">{CHART}</a>.</p>']
-    return "\n".join(out)
+    return "\n".join(out + ["</tbody></table></div>"])
+
+
+CARD = re.compile(r'(<h3 id="[^"]*">(.*?)</h3>)(.*?)(?=<h[1-3][ >]|\Z)', re.S)
+
+
+def cards(body, compatibility, language):
+    """portal R13: on Home, each level-3 section is a card and the cards in a row form a grid; a card named after a
+    tool carries its newest release, or "No release yet" when it has none."""
+    releases = {name: (compatibility or {}).get(tool) for tool, name in TOOLS.items()}
+
+    def card(m):
+        rows = releases.get(plain(m.group(2)))
+        chip = ("" if rows is None else f' <span class="chip chip-strong mono">{html.escape(rows[0]["version"])}</span>'
+                if rows else f' <span class="chip">{TEXT[language]["unreleased"]}</span>')
+        return f'<article class="card tool"><header>{m.group(1)}{chip}</header>{m.group(3).strip()}</article>\n'
+
+    body = CARD.sub(card, body)
+    return re.sub(r'(?:<article class="card tool">.*?</article>\n)+', lambda m: f'<div class="tools">{m.group(0)}</div>\n',
+                  body, flags=re.S)
 
 
 def steps_markdown(root):
@@ -486,8 +538,8 @@ def compatibility_html(data, language):
             out.append(f"<p>{text['no_release']}</p>")
             continue
         head = (h.format(tool=name, other=TOOLS[versions.OTHER[tool]]) for h in text["compat_head"])
-        out += ["<table>", "<thead><tr>" + "".join(f"<th>{html.escape(h)}</th>" for h in head) + "</tr></thead>",
-                "<tbody>"]
+        out += ['<div class="table-card"><table class="data">',
+                "<thead><tr>" + "".join(f"<th>{html.escape(h)}</th>" for h in head) + "</tr></thead>", "<tbody>"]
         # Consecutive releases without a wip pin predate decision 0005: one row for the run, not one each.
         for before, run in itertools.groupby(rows, key=lambda r: r["pin"] is None):
             run = list(run)
@@ -504,7 +556,7 @@ def compatibility_html(data, language):
                 range_cell = {None: text["undeclared"], "invalid": text["invalid"], "*": text["any"]}.get(
                     compatible, html.escape(compatible or ""))
                 out.append(f"<tr><td>{tool_cell}</td><td>{wip_cell}</td><td>{range_cell}</td></tr>")
-        out += ["</tbody>", "</table>"]
+        out += ["</tbody>", "</table></div>"]
     return "\n".join(out)
 
 
@@ -561,7 +613,7 @@ def decision_files(root):
 def build(root=ROOT, snapshot=None):
     """Every page of the portal as {relative file path: content}; raises BuildError listing every error."""
     errors = []
-    files = {"style.css": STYLE, **suite_bar.files()}
+    files = {"style.css": STYLESHEET.read_text(encoding="utf-8"), **suite_bar.files(), **suite_bar.fonts()}
     entries = []  # the search index (portal R11)
     if snapshot is None:
         snapshot = json.loads((root / make_gantt.SNAPSHOT.relative_to(make_gantt.ROOT)).read_text(encoding="utf-8"))
@@ -585,6 +637,8 @@ def build(root=ROOT, snapshot=None):
         for name in PLACEHOLDERS:
             if f"<p>@@{name}@@</p>" in body:
                 body = body.replace(f"<p>@@{name}@@</p>", blocks[name](href) if blocks else "")
+        if blocks and page in ("", "fr"):  # portal R13: Home, its title in the monospace and its tools as cards
+            body = cards(body.replace("<h1 ", '<h1 class="brand" ', 1), compatibility, language)
         title = title_of(body, "[wip]")
         files[(page + "/" if page else "") + "index.html"] = wrap(page, language, title, body, other_page)
         entries.extend(search_entries(page, language, title, body))
@@ -597,8 +651,8 @@ def build(root=ROOT, snapshot=None):
                 errors.append(f"{path}: missing (each page exists in English and French)")
                 continue
             blocks = {
+                "summary": lambda href, lang=language: summary_html(snapshot, lang),
                 "progress": lambda href, lang=language: progress_html(snapshot, lang),
-                "gantt": lambda href, lang=language: gantt_html(snapshot, lang),
                 "steps": lambda href: markdown(steps_markdown(root), href),
                 "compatibility": lambda href, lang=language: compatibility_html(compatibility, lang),
             }
@@ -669,7 +723,10 @@ def main(argv=None, root=ROOT, snapshot=None, api=make_gantt.gh_api, run=subproc
         for name, content in files.items():
             target = args.out / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content, encoding="utf-8")
+            if isinstance(content, bytes):  # the theme's fonts
+                target.write_bytes(content)
+            else:
+                target.write_text(content, encoding="utf-8")
         print(f"{len(files)} files written to {args.out}")
     return 0
 
