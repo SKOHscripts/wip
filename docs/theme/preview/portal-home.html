@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · [wip] · theme preview</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="theme.css">
+<script>try{var t=localStorage.getItem("wip-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../../tools/suite/suite.js" defer></script>
+<style>
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr)); gap: var(--space-4); }
+.tool { display: flex; flex-direction: column; gap: var(--space-3); }
+.tool header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.tool h3 { font-size: var(--type-title-l); line-height: var(--line-title-l); }
+.tool .where { color: var(--text-2); font-size: var(--type-body-m); line-height: var(--line-body-m); }
+.tool .action { margin-top: auto; padding-top: var(--space-2); }
+.status { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0;
+  font-size: var(--type-body-m); line-height: var(--line-body-m); }
+.status dt { font-weight: var(--weight-bold); }
+.status dd { margin: 0; }
+.status + p { margin-top: var(--space-4); }
+@media (max-width: 30rem) { .status { grid-template-columns: 1fr; gap: 0; } .status dd + dt { margin-top: var(--space-3); } }
+</style>
+</head>
+<body>
+<div class="suite-bar" data-site="wip" data-root="./" data-one="1 result" data-many="{n} results" data-none="No result for &quot;{q}&quot;">
+<nav aria-label="[wip] suite"><a href="https://skohscripts.github.io/wip/" data-site="wip" aria-current="true">[wip]</a><a href="https://skohscripts.github.io/hermes/" data-site="hermes">HERMES</a><a href="https://skohscripts.github.io/Kairos/" data-site="Kairos" data-sub="docs/" data-sub-label="Kairos · specifications">Kairos</a></nav>
+<button class="suite-theme" type="button" aria-pressed="false" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><span class="suite-hidden">Dark theme</span></button>
+<div class="suite-search" role="search" hidden>
+<label class="suite-hidden" for="suite-search">Search the suite</label>
+<input id="suite-search" type="search" placeholder="Search the suite" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suite-results">
+<div id="suite-results" role="listbox" aria-label="Search results" hidden></div>
+<p id="suite-status" class="suite-hidden" role="status" aria-live="polite"></p>
+</div>
+</div>
+<header class="site-header frame">
+<nav aria-label="Portal"><ul>
+<li><a href="portal-home.html" aria-current="page">Home</a></li>
+<li><a href="portal-progress.html">Progress and roadmap</a></li>
+<li><a href="https://skohscripts.github.io/wip/compatibility/">Compatibility</a></li>
+<li><a href="https://skohscripts.github.io/wip/story/">Story</a></li>
+<li><a href="https://skohscripts.github.io/wip/plan/">Plan</a></li>
+<li><a href="https://skohscripts.github.io/wip/decisions/">Decisions</a></li>
+</ul></nav>
+<a class="lang" href="https://skohscripts.github.io/wip/fr/" hreflang="fr" lang="fr">Français</a>
+</header>
+<main class="frame">
+<section class="prose">
+<h1 class="brand">[wip]</h1>
+<p class="lead">A suite of two tools that work together, each usable on its own. The tools are always being improved,
+and the name is a nod to software development.</p>
+</section>
+
+<section aria-labelledby="tools">
+<h2 id="tools">The two tools</h2>
+<div class="tools">
+<article class="card tool" aria-labelledby="t-hermes">
+<header><h3 id="t-hermes">HERMES</h3><span class="chip">Being rebuilt</span></header>
+<p>Steers a team's IT products from its issue trackers: one backlog kept in sync across trackers, prioritisation
+shared between stakeholders, dependencies between tickets, delivery dates forecast as probabilities.</p>
+<p class="where">Rebuilt in Kotlin Multiplatform, specification first: nothing to install yet. Now in
+phase 3, specifications.</p>
+<p class="action"><a href="hermes.html">Read the HERMES specifications</a></p>
+</article>
+<article class="card tool" aria-labelledby="t-kairos">
+<header><h3 id="t-kairos">Kairos</h3><span class="chip chip-strong mono">4.7.0</span></header>
+<p>Plans your day: you capture your tasks, Kairos decides what comes first and fits it into the free time of your
+calendar. Its Team space plans a team's load.</p>
+<p class="where">Android, desktop (Windows, Linux, macOS) and the browser. No account; your data stays on your
+device.</p>
+<p class="action"><a href="kairos.html">Get Kairos</a></p>
+</article>
+</div>
+</section>
+
+<section class="prose" aria-labelledby="why">
+<h2 id="why">Why together</h2>
+<p>HERMES looks at a team's products; Kairos at each person's day and a team's load. They meet where a team's work
+becomes someone's day, and they share needs: forecasting and machine learning, public holidays and working days,
+design and documentation tooling.</p>
+<p>The suite gives them one place for what they share, without making either depend on the other: each tool works on
+its own, and neither reads the other's data.</p>
+</section>
+
+<section aria-labelledby="stands">
+<h2 id="stands">Where the suite stands</h2>
+<div class="card prose">
+<dl class="status">
+<dt>In progress</dt>
+<dd>Suite step 1, foundations (<span class="num">16/20</span>) · HERMES phase 3, specifications
+(<span class="num">4/7</span>) · Kairos <span class="mono">4.8.0</span> (<span class="num">2/6</span>)</dd>
+<dt>Next</dt>
+<dd>Suite step 4, the theme · HERMES phase 4, walking skeleton · Kairos <span class="mono">4.9.0</span></dd>
+<dt>Decisions awaited</dt>
+<dd><span class="num">9</span>, the oldest <a href="https://github.com/SKOHscripts/wip/issues/32" class="mono">wip#32</a>,
+sites first</dd>
+</dl>
+<p><a href="portal-progress.html">Progress and roadmap</a></p>
+</div>
+</section>
+</main>
+<footer class="site-footer frame">
+<p>[wip] is free software under the GNU AGPL v3.0 or later. <a href="https://github.com/SKOHscripts/wip">Source code</a></p>
+</footer>
+</body>
+</html>
