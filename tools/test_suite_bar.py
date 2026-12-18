@@ -127,19 +127,22 @@ class SuiteBarTest(unittest.TestCase):
         self.assertFalse(any("l" in e for e in json.loads(docs)))  # the HERMES format, unchanged
 
     def test_stylesheet(self):
-        """suite-bar R3, R12: the field alone on its line at phone width, results within the bar, hidden stays hidden,
-        and the kept choice sets color-scheme."""
-        css = suite_bar.files()["suite/suite.css"]
+        """suite-bar R3, R12: the field alone on its line at phone width, results within the bar, hidden stays hidden;
+        the bar's colours are the theme's tokens, whose stylesheet sets color-scheme for a kept choice."""
+        files = suite_bar.files()
+        css = files["suite/suite.css"]
         self.assertRegex(css, r"@media \(max-width: 40rem\) \{\s*\.suite-search \{ flex-basis: 100%; \}")
-        self.assertIn("width: min(36rem, 100%)", css)
+        self.assertIn("width: min(var(--results-width), 100%)", css)
         self.assertIn(".suite-bar [hidden] { display: none !important; }", css)
-        self.assertIn(':root[data-theme="light"] { color-scheme: light; }', css)
-        self.assertIn(':root[data-theme="dark"] { color-scheme: dark; }', css)
-        # Dark colours for a dark system unless "light" is kept, and for a kept "dark"; no light-dark(), which older
-        # browsers turn into unset colours.
-        self.assertRegex(css, r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \.suite-bar \{')
-        self.assertIn(':root[data-theme="dark"] .suite-bar {', css)
-        self.assertNotIn("light-dark(", css)
+        for token in ("var(--card)", "var(--text)", "var(--accent)", "var(--raised)", "var(--font-mono)"):
+            self.assertIn(token, css)
+        self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b|--suite-")
+        # Dark colours for a dark system unless "light" is kept, and for a kept "dark" (theme R2); no light-dark(),
+        # which older browsers turn into unset colours.
+        tokens = files["suite/tokens.css"]
+        self.assertIn(':root[data-theme="light"] { color-scheme: light; }', tokens)
+        self.assertIn(':root[data-theme="dark"] { color-scheme: dark; }', tokens)
+        self.assertNotIn("light-dark(", css + tokens)
 
     @needs_node
     def test_sources_by_origin(self):
@@ -317,7 +320,8 @@ class SuiteBarTest(unittest.TestCase):
         """suite-bar R13: the head line applies a kept "dark" or "light", ignores another value, and survives a storage
         that throws; it comes before the stylesheet and the script."""
         head = suite_bar.head("../")
-        self.assertTrue(head.startswith('<link rel="stylesheet" href="../suite/suite.css">\n<script>try{'))
+        self.assertTrue(head.startswith('<link rel="stylesheet" href="../suite/tokens.css">\n'
+                                        '<link rel="stylesheet" href="../suite/suite.css">\n<script>try{'))
         self.assertTrue(head.endswith('<script src="../suite/suite.js" defer></script>'))
         line = re.fullmatch(r"<script>(.*)</script>", suite_bar.THEME_LINE).group(1)
         got = node("""
@@ -337,17 +341,21 @@ class SuiteBarTest(unittest.TestCase):
 
     def test_no_third_party_resource(self):
         """suite-bar, non-functional: the bar's files and markup load nothing from another origin, fetch only
-        search-index.json, and weigh under 20 kB together."""
+        search-index.json, and the bar's script and stylesheet weigh under 20 kB together; the theme's files come with
+        them, its fonts from the site itself (theme R8)."""
         files = suite_bar.files()
-        self.assertEqual(["suite/suite.css", "suite/suite.js"], sorted(files))
+        self.assertEqual(["suite/suite.css", "suite/suite.js", "suite/theme.css", "suite/tokens.css"], sorted(files))
         markup = suite_bar.head("./") + suite_bar.bar("wip", "en", "./")
         for name, content in [*files.items(), ("markup", markup)]:
+            fonts = name == "suite/tokens.css"  # the theme's own fonts, at addresses relative to it
             for pattern in (r'<script[^>]+src="(https?:)?//', r'<link[^>]+href="(https?:)?//', r'<img[^>]+src="(https?:)?//',
-                            r"url\(", r"@import", r"@font-face", r"fetch\(\s*[\"'`]https?:"):
+                            r"url\(\s*[\"']?(https?:)?//" if fonts else r"url\(", r"@import",
+                            r"@font-face[^}]*url\(\s*(?![\"']?fonts/)" if fonts else r"@font-face",
+                            r"fetch\(\s*[\"'`]https?:"):
                 self.assertIsNone(re.search(pattern, content), f"{name}: {pattern}")
         self.assertEqual(['fetch(url)'], re.findall(r"fetch\([^)]*\)", files["suite/suite.js"]))
         self.assertIn('fetchIndex(source.base + "search-index.json")', files["suite/suite.js"])
-        self.assertLess(sum(len(c.encode()) for c in files.values()), 20_000)
+        self.assertLess(len((files["suite/suite.css"] + files["suite/suite.js"]).encode()), 20_000)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@ _Role: the bar that links the three sites of the suite, searches all three at on
 preference for all of them, and the search index format the three sites share. Files covered: `tools/suite_bar.py`,
 `tools/suite/suite.js`, `tools/suite/suite.css`. Tests: `tools/test_suite_bar.py`._
 
-Status: implemented on 2026-12-17 (amended on 2026-12-18: #45 six languages; #49 a sub-site's index), and used by the documentation-site generator on 2026-12-17
+Status: implemented on 2026-12-17 (amended on 2026-12-18: #45 six languages; #49 a sub-site's index; #1 the suite
+theme: the bar drawn on its tokens, which `files()` and `head()` now carry, and the fonts served by `fonts()`), and used by the documentation-site generator on 2026-12-17
 ([#42](https://github.com/SKOHscripts/wip/issues/42)). Ticket: [#21](https://github.com/SKOHscripts/wip/issues/21).
 Decisions: [0001](../decisions/0001-suite-and-common-repository.md) (points 3 and 5),
 [0002](../decisions/0002-sites-first.md).
@@ -260,15 +261,16 @@ The sites are public and read-only. Nobody needs a permission.
 - R12: the next kept value from the shown and the system theme (`tools/test_suite_bar.py::SuiteBarTest.test_theme_choice`).
 - R13: the line in the page's head applies "dark" or "light", ignores another value and survives a storage that throws
   (`tools/test_suite_bar.py::SuiteBarTest.test_theme_before_first_paint`).
-- No third party, weight: the bar's files and markup load nothing from another origin and weigh under 20 kB
+- No third party, weight: the bar's files and markup load nothing from another origin, the theme's fonts being served
+  with them; the bar's script and stylesheet weigh under 20 kB
   (`tools/test_suite_bar.py::SuiteBarTest.test_no_third_party_resource`).
+- The bar's stylesheet reads only the theme's tokens, with no colour of its own, and the `color-scheme` that a kept
+  choice forces is the tokens' (`tools/test_suite_bar.py::SuiteBarTest.test_stylesheet`).
 
 ### Out of scope / deferred
 
 - **A search index on the Kairos site**: SKOHscripts/Kairos#315. The bar on the Kairos site comes with its
   generator, SKOHscripts/Kairos#314.
-- **The look**: the bar's colours and spacing are provisional, like the portal's, until the suite theme
-  ([#1](https://github.com/SKOHscripts/wip/issues/1)).
 - **A custom domain** ([#22](https://github.com/SKOHscripts/wip/issues/22)): the addresses of the three sites are
   written in the bar; a domain changes them there, in one place.
 - Fuzzy matching, search suggestions, search analytics, a search page of its own: not asked.
@@ -286,11 +288,15 @@ The sites are public and read-only. Nobody needs a permission.
   - the suite: `sources` (R7, R8), `load` (R11), `language` (R10), `searchAll` (R9) and `nextTheme` (R12);
   - when the page has a `.suite-bar`, it unhides the field and the control (R2), wires the combobox and the `/` key
     (R4), and the theme control (R12). Without a bar, it does nothing, so a page loads it for the engine alone.
-- `tools/suite/suite.css`: the bar's provisional look, its line break at phone width (R3), the visually hidden texts
-  and the `color-scheme` that a kept choice forces (R12, R13).
+- `tools/suite/suite.css`: the bar's look on the suite theme's tokens ([theme spec](theme.md)), its line break at
+  phone width (R3) and the visually hidden texts. The tokens, `tools/suite/tokens.css`, generated, give the colours
+  light and dark and the `color-scheme` that a kept choice forces (R12, R13); `tools/suite/theme.css` holds the
+  theme's shared components, and `tools/suite/fonts/` its fonts.
 - `tools/suite_bar.py`, standard library only, imported by the Python generators of the three sites: `SITES` and
   `TEXT` (§ Business rules), `head(root)` and `bar(site, language, root)`, the markup each page carries, and
-  `files()`, the component's files, served under `suite/`, and `SUBSITES`, the sub-sites (R14).
+  `files()`, the component's text files, served under `suite/` (the bar's script and stylesheet, the theme's tokens and
+  components), `fonts()`, the theme's fonts and their licence, served under `suite/fonts/` (bytes), and `SUBSITES`,
+  the sub-sites (R14).
 - The portal shows the bar on every page and writes its own index ([portal spec](portal.md) R10, R11). The
   documentation-site generator shows it on every page of a repository that configures a `site`, and keeps its own
   search index (docs-site R19).
@@ -307,20 +313,22 @@ The sites are public and read-only. Nobody needs a permission.
 R19, which HERMES and Kairos run from their `wip`; Kairos's own script next), from the wip it pins:
 
 1. Serve each file of `suite_bar.files()` (path → text) under its path, at the site's root: `suite/suite.js`,
-   `suite/suite.css`.
+   `suite/suite.css`, `suite/tokens.css`, `suite/theme.css`; and each file of `suite_bar.fonts()` (path → bytes):
+   `suite/fonts/`. A site that serves `files()` alone, as before the theme, shows the system's monospace in place of
+   JetBrains Mono, with no error ([theme spec](theme.md) R8).
 2. In every page's `<head>`, before its own stylesheet and before any deferred script of its own that uses the
    engine (deferred scripts run in document order), `suite_bar.head(root)`, where `root` is the relative address of
-   the site's root from the page (`./`, `../`, `../../`; `./` for a page at the root, never empty): the stylesheet,
-   the line that applies a kept choice before the first paint (R13) and the deferred script. A page loads it once:
+   the site's root from the page (`./`, `../`, `../../`; `./` for a page at the root, never empty): the theme's tokens,
+   the bar's stylesheet, the line that applies a kept choice before the first paint (R13) and the deferred script. A page loads it once:
    a second copy of the script would wire the bar twice.
 3. First in `<body>`, before a skip link, `suite_bar.bar(site, language, root, sub)`, where `site` is `wip`, `hermes` or `Kairos`, `language`
    the page's `<html lang>`, and `sub` (default false) says that the page is in the site's sub-site (R15): only the
    documentation-site generator sets it, for a `site` that has one.
-4. Give its light colours by default, and its dark colours both under `:root[data-theme="dark"]` and, inside
-   `@media (prefers-color-scheme: dark)`, under `:root:not([data-theme="light"])`; set `color-scheme` only as
-   `light dark` on `:root`, which `suite/suite.css` narrows to the kept choice. A dark block under
-   `prefers-color-scheme` alone, as both sites had, ignores the choice: a site changes its selector and adds the
-   `data-theme` block.
+4. Take its colours from the theme's tokens (`suite/tokens.css`, loaded by `head`), which give the light ones by
+   default and the dark ones both under `:root[data-theme="dark"]` and, inside `@media (prefers-color-scheme: dark)`,
+   under `:root:not([data-theme="light"])`, with the `color-scheme` of the kept choice. A site with colours of its own
+   gives its dark ones under the same two selectors: a dark block under `prefers-color-scheme` alone ignores the
+   choice.
 5. Publish its `search-index.json` at its root (R6), and test it against the format and the budget. A site with a
    sub-site (Kairos) also gets its sub-site's index, written by the generator at the generated site's root, which is
    the sub-site's folder (R14).
@@ -363,8 +371,8 @@ site with a sub-site `data-sub`, its folder, and `data-sub-label`, the name of i
 | R10 | `tools/suite/suite.js` (`language`) | `tools/test_suite_bar.py::SuiteBarTest.test_language_of_entries` |
 | R11 | `tools/suite/suite.js` (`load`, `prepare`) | `tools/test_suite_bar.py::SuiteBarTest.test_failed_index_is_skipped` |
 | R12 | `tools/suite/suite.js` (`nextTheme`) | `tools/test_suite_bar.py::SuiteBarTest.test_theme_choice` |
-| R13 | `tools/suite_bar.py::head`, `tools/suite/suite.css` | `tools/test_suite_bar.py::SuiteBarTest.test_theme_before_first_paint` |
-| Third party, weight | `tools/suite_bar.py::files`, `tools/suite_bar.py::head` | `tools/test_suite_bar.py::SuiteBarTest.test_no_third_party_resource` |
+| R13 | `tools/suite_bar.py::head`, `tools/suite/tokens.css` | `tools/test_suite_bar.py::SuiteBarTest.test_theme_before_first_paint` |
+| Third party, weight | `tools/suite_bar.py::files`, `tools/suite_bar.py::fonts`, `tools/suite_bar.py::head` | `tools/test_suite_bar.py::SuiteBarTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
 
@@ -432,7 +440,7 @@ site with a sub-site `data-sub`, its folder, and `data-sub-label`, the name of i
 - **Dark colours under two selectors** (2026-12-17): `:root[data-theme="dark"]`, and
   `:root:not([data-theme="light"])` inside `prefers-color-scheme: dark`. Every browser with custom properties honours
   both the system and the choice, and a site's existing dark block only changes its selector. The cost is the dark
-  values written twice; the portal writes them once in Python (`DARK`). Rejected: `light-dark()`, one declaration per
+  values written twice, by the theme's generator ([theme spec](theme.md) R2), from one source. Rejected: `light-dark()`, one declaration per
   colour. Pitfall: a browser without it (Safari before 17.5, 2024) keeps the custom property but computes each
   `var()` that uses it to `unset`, so the Gantt's bars and the results' background vanish rather than fall back.
 - **The kept choice applied by a line in the head** (2026-12-17): it runs before the first paint, so no flash.

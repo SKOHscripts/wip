@@ -4,6 +4,7 @@ Spec: docs/spec/suite-bar.md. Standard library only: the portal (tools/make_port
 documentation-site generator and the Kairos site's script, from the wip they pin.
 
     files = suite_bar.files()            # {"suite/suite.css": ..., "suite/suite.js": ...}, served at the site's root
+    fonts = suite_bar.fonts()            # {"suite/fonts/...woff2": bytes, ...}, served at the site's root
     suite_bar.head("../")                # in <head>, before the site's own stylesheet
     suite_bar.bar("wip", "fr", "../")    # first in <body>
 """
@@ -50,15 +51,23 @@ MOON = ('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><pat
 
 
 def files():
-    """suite-bar § Interfaces: the component's files, as {served path: text}, under suite/ at the site's root."""
+    """suite-bar § Interfaces: the component's files, as {served path: text}, under suite/ at the site's root: the bar's
+    script and stylesheet, and the theme's tokens and components (theme R7)."""
     return {f"suite/{p.name}": p.read_text(encoding="utf-8") for p in sorted(SUITE_DIR.iterdir()) if p.is_file()}
 
 
+def fonts():
+    """theme R8: the theme's fonts and their licence, as {served path: bytes}, under suite/fonts/ at the site's root,
+    where tokens.css finds them. A site that serves only files() shows the system's monospace instead."""
+    return {f"suite/fonts/{p.name}": p.read_bytes() for p in sorted((SUITE_DIR / "fonts").iterdir()) if p.is_file()}
+
+
 def head(root):
-    """suite-bar R13: the bar's stylesheet, the line that applies a kept choice, and the deferred script. `root` is the
-    relative address of the site's root from the page ("./", "../")."""
+    """suite-bar R13: the theme's tokens (theme R7), the bar's stylesheet, the line that applies a kept choice, and the
+    deferred script. `root` is the relative address of the site's root from the page ("./", "../")."""
     root = html.escape(root)
-    return (f'<link rel="stylesheet" href="{root}suite/suite.css">\n{THEME_LINE}\n'
+    return (f'<link rel="stylesheet" href="{root}suite/tokens.css">\n<link rel="stylesheet" href="{root}suite/suite.css">\n'
+            f'{THEME_LINE}\n'
             f'<script src="{root}suite/suite.js" defer></script>')
 
 
