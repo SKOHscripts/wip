@@ -76,8 +76,9 @@
   --icon-small: 14px;
   --measure: 70ch;
   --page-max: 76rem;
-  --column-sticky: 26rem;
-  --column-sticky-narrow: 13rem;
+  --column-title: 18rem;
+  --column-gantt: 13rem;
+  --table-min: 40rem;
   --wave: 1.75rem;
   --rail: 88px;
   --table-max-height: 70vh;
