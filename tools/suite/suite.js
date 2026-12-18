@@ -65,14 +65,22 @@
   // ---- Across the sites -----------------------------------------------------------------------------------------------
   const PER_SITE = 8;
 
-  // suite-bar R7, R8: the current site's index from its own root, first; the bar's other sites only when they share
-  // the page's origin, from their root (the first folder of their address: the French portal link is /wip/fr/).
-  function sources(site, root, links, origin) {
+  // suite-bar R7, R8, R14, R15: the current site's index from its own root, first; the bar's other sites only when they
+  // share the page's origin, from their root (the first folder of their address: the French portal link is /wip/fr/).
+  // A site's sub-site follows it, at the folder its link names; on a page of the sub-site (`inSub`), it comes first and
+  // the site's index is above the page's root, one "../" per folder of the sub-site's.
+  function sources(site, root, links, origin, inSub) {
     const list = [];
     for (const link of links) {
       const url = new URL(link.href);
-      if (link.site === site) list.unshift({ site, label: link.label, base: root });
-      else if (url.origin === origin) list.push({ site: link.site, label: link.label, base: `/${url.pathname.split("/")[1]}/` });
+      const here = link.site === site;
+      if (!here && url.origin !== origin) continue;
+      const up = link.sub && inSub && here ? "../".repeat(link.sub.split("/").length - 1) : "";
+      const base = here ? root + up : `/${url.pathname.split("/")[1]}/`;
+      const main = { site: link.site, label: link.label, base };
+      const sub = link.sub && { site: link.site, label: link.subLabel, base: up ? root : base + link.sub };
+      const group = sub ? (up ? [sub, main] : [main, sub]) : [main];
+      if (here) list.unshift(...group); else list.push(...group);
     }
     return list;
   }
@@ -132,8 +140,8 @@
     const input = bar.querySelector("#suite-search");
     const list = bar.querySelector("#suite-results");
     const status = bar.querySelector("#suite-status");
-    const links = [...bar.querySelectorAll("nav a[data-site]")].map((a) => ({ site: a.dataset.site, label: a.textContent, href: a.href }));
-    const all = sources(bar.dataset.site, bar.dataset.root, links, window.location.origin);
+    const links = [...bar.querySelectorAll("nav a[data-site]")].map((a) => ({ site: a.dataset.site, label: a.textContent, href: a.href, sub: a.dataset.sub, subLabel: a.dataset.subLabel }));
+    const all = sources(bar.dataset.site, bar.dataset.root, links, window.location.origin, "inSub" in bar.dataset);
     const loaded = all.map(() => null);
     let started = false, settled = 0, options = [], active = -1;
 

@@ -1015,9 +1015,10 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
     if site.config["site"]:
         suite_head = suite_bar.head(root or "./")
         bar_lang = lang.split("-")[0].lower()
-        bar_lang = bar_lang if bar_lang in suite_bar.TEXT else "en"  # the bar's texts exist in English and French
+        bar_lang = bar_lang if bar_lang in suite_bar.TEXT else "en"  # a language the bar has no texts in: English
         mark = lang_attr(lang, bar_lang)
-        suite_top = (f"<div{mark}>" if mark else "") + suite_bar.bar(site.config["site"], bar_lang, root or "./") \
+        sub = site.config["site"] in suite_bar.SUBSITES
+        suite_top = (f"<div{mark}>" if mark else "") + suite_bar.bar(site.config["site"], bar_lang, root or "./", sub) \
             + ("</div>" if mark else "") + "\n"
     else:
         suite_head, suite_top = f'<script src="{root}suite/suite.js" defer></script>', ""
