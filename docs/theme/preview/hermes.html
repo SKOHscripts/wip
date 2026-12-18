@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R3 readiness · HERMES · theme preview</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="theme.css">
+<script>try{var t=localStorage.getItem("wip-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../../tools/suite/suite.js" defer></script>
+<style>
+body { font-size: var(--type-body-m); line-height: var(--line-body-m); }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6);
+  padding-top: var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--line-width) solid var(--separator); }
+.app-name { font-size: var(--type-title-l); line-height: var(--line-title-l); font-weight: var(--weight-bold); color: var(--text); text-decoration: none; }
+.product { color: var(--text-2); }
+.tabs ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); list-style: none; margin: 0; padding: 0; }
+.tabs a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--text-2); text-decoration: none;
+  font-weight: var(--weight-medium); }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--accent); font-weight: var(--weight-bold); }
+main { padding-top: var(--space-6); }
+.title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+.meta { margin-top: var(--space-1); color: var(--text-2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.forecast { margin-top: var(--space-5); }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); margin: 0; }
+.figures div { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
+.figures dt { color: var(--text-2); }
+.figures dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.figure { font-family: var(--font-mono); font-size: var(--type-headline-s); line-height: var(--line-headline-s);
+  font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.percentiles { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--line-width) solid var(--separator);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.percentiles > span { display: inline-flex; gap: var(--space-2); white-space: nowrap; }
+.percentiles .num { font-weight: var(--weight-bold); }
+.method { margin-top: var(--space-2); color: var(--text-2); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-6) 0 var(--space-3); }
+.filters .field { min-height: var(--button-height); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.filters .search { flex: 1 1 var(--search-width); }
+.filters label { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); }
+.count { margin: 0 0 var(--space-2); color: var(--text-2); }
+.items td.title { min-width: var(--column-sticky); }
+.items td:not(.title) { white-space: nowrap; }
+.items .by { display: block; color: var(--text-2); font-size: var(--type-body-s); line-height: var(--line-body-s); }
+.items tr[hidden] { display: none; }
+/* The key stays in view when the table scrolls sideways. */
+.items tbody td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
+.items thead th:first-child { left: 0; z-index: 3; }
+.items tbody tr:hover > td:first-child { background: var(--veil-hover); }
+@media (max-width: 52rem) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="suite-bar" data-site="hermes" data-root="./" data-one="1 result" data-many="{n} results" data-none="No result for &quot;{q}&quot;">
+<nav aria-label="[wip] suite"><a href="https://skohscripts.github.io/wip/" data-site="wip">[wip]</a><a href="https://skohscripts.github.io/hermes/" data-site="hermes" aria-current="true">HERMES</a><a href="https://skohscripts.github.io/Kairos/" data-site="Kairos" data-sub="docs/" data-sub-label="Kairos · specifications">Kairos</a></nav>
+<button class="suite-theme" type="button" aria-pressed="false" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><span class="suite-hidden">Dark theme</span></button>
+<div class="suite-search" role="search" hidden>
+<label class="suite-hidden" for="suite-search">Search the suite</label>
+<input id="suite-search" type="search" placeholder="Search the suite" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suite-results">
+<div id="suite-results" role="listbox" aria-label="Search results" hidden></div>
+<p id="suite-status" class="suite-hidden" role="status" aria-live="polite"></p>
+</div>
+</div>
+
+<header class="app-bar frame">
+<a class="app-name" href="hermes.html">HERMES</a>
+<span class="product">Payments platform</span>
+<nav class="tabs" aria-label="HERMES"><ul>
+<li><a href="#backlog">Backlog</a></li>
+<li><a href="#releases" aria-current="page">Releases</a></li>
+<li><a href="#forecasts">Forecasts</a></li>
+<li><a href="#dependencies">Dependencies</a></li>
+<li><a href="#reports">Reports</a></li>
+</ul></nav>
+</header>
+<main class="frame">
+<div class="title-row">
+<div>
+<h1>Release <span class="mono">R3</span> readiness</h1>
+<p class="meta">Target <span class="mono">2027-02-17</span> · 25 work items from 2 trackers · synced at <span class="mono">09:40</span></p>
+</div>
+<div class="actions">
+<button class="button button-text" type="button">Share a read-only link</button>
+<button class="button button-primary" type="button">Export the readiness report</button>
+</div>
+</div>
+
+<section class="card forecast" aria-labelledby="forecast-title">
+<h2 id="forecast-title" class="visually-hidden">Forecast</h2>
+<dl class="figures">
+<div><dt>open items</dt><dd><span class="figure">14</span><span class="muted">of 25</span></dd></div>
+<div><dt>points left</dt><dd><span class="figure">50</span></dd></div>
+<div><dt>points per week, last 8 weeks</dt><dd><span class="figure">9.5</span></dd></div>
+<div><dt>chance to be done by <span class="mono">2027-02-17</span></dt><dd><span class="figure">66 %</span><span class="chip chip-watch">at risk</span></dd></div>
+</dl>
+<p class="percentiles"><span class="muted">Done by</span>
+<span><span class="num">50 %</span> <span class="mono">2027-02-11</span></span>
+<span><span class="num">70 %</span> <span class="mono">2027-02-18</span></span>
+<span><span class="num">85 %</span> <span class="mono">2027-02-26</span></span>
+<span><span class="num">95 %</span> <span class="mono">2027-03-08</span></span></p>
+<p class="method">Monte Carlo, 10 000 runs on the throughput of the last 8 weeks; public holidays and weekends excluded.</p>
+</section>
+
+<section aria-labelledby="items-title">
+<h2 id="items-title" class="visually-hidden">Work items</h2>
+<div class="filters">
+<div class="segmented" role="group" aria-label="Show">
+<button type="button" aria-pressed="true" data-show="all">All <span class="mono">25</span></button>
+<button type="button" aria-pressed="false" data-show="open">Open <span class="mono">14</span></button>
+<button type="button" aria-pressed="false" data-show="blocked">Blocked <span class="mono">2</span></button>
+<button type="button" aria-pressed="false" data-show="late">Late <span class="mono">3</span></button>
+</div>
+<label>Team <select class="field"><option>All</option><option>Data</option><option>Mobile</option><option>Payments</option><option>Platform</option></select></label>
+<label>Tracker <select class="field"><option>Both</option><option>tracker.example.org</option><option>issues.example.net</option></select></label>
+<input class="field search" type="search" placeholder="Key or title" aria-label="Filter by key or title">
+</div>
+<p class="count" id="count" role="status">25 work items, by WSJF score</p>
+<div class="table-card">
+<table class="data items" aria-describedby="count">
+<thead><tr><th scope="col">Key</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Team</th>
+<th scope="col">Status</th><th scope="col" class="num">Points</th><th scope="col" class="num">WSJF</th>
+<th scope="col" class="num">Age, days</th><th scope="col">Due</th></tr></thead>
+<tbody>
+<tr id="PAY-1190" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1190">PAY-1190</a></td><td class="title">Ledger: idempotency keys on transfer creation</td><td>Story</td><td>Payments</td><td><span class="chip chip-done">Done</span></td><td class="num">5</td><td class="num">9.6</td><td class="num">30</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1156" data-status="review"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1156">PAY-1156</a></td><td class="title">Settlement report: currency rounding off by one cent</td><td>Bug</td><td>Payments</td><td><span class="chip chip-strong">In review</span></td><td class="num">2</td><td class="num">9.1</td><td class="num">4</td><td class="due"><span class="mono">2026-12-20</span></td></tr>
+<tr id="PAY-1187" data-status="review"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1187">PAY-1187</a></td><td class="title">Checkout form errors are read by screen readers</td><td>Bug</td><td>Mobile</td><td><span class="chip chip-strong">In review</span></td><td class="num">2</td><td class="num">8.8</td><td class="num">5</td><td class="due"><span class="mono">2026-12-22</span></td></tr>
+<tr id="PAY-1142" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1142">PAY-1142</a></td><td class="title">Card tokenisation: rotate the vault keys</td><td>Story</td><td>Payments</td><td><span class="chip chip-done">Done</span></td><td class="num">5</td><td class="num">8.4</td><td class="num">12</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1205" data-status="progress"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1205">PAY-1205</a></td><td class="title">Daily reconciliation job misses late settlement files</td><td>Bug</td><td>Data</td><td><span class="chip chip-select">In progress</span></td><td class="num">3</td><td class="num">8.1</td><td class="num">6</td><td class="due"><span class="mono">2026-12-16</span> <span class="chip chip-error">2 d late</span></td></tr>
+<tr id="PAY-1151" data-status="progress"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1151">PAY-1151</a></td><td class="title">Refund API: partial refunds on split payments</td><td>Story</td><td>Payments</td><td><span class="chip chip-select">In progress</span></td><td class="num">8</td><td class="num">7.9</td><td class="num">9</td><td class="due"><span class="mono">2027-01-15</span></td></tr>
+<tr id="PAY-1211" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1211">PAY-1211</a></td><td class="title">Audit log for manual refund approvals</td><td>Story</td><td>Payments</td><td><span class="chip chip-done">Done</span></td><td class="num">3</td><td class="num">7.7</td><td class="num">16</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="OPS-322" data-status="todo"><td><a class="mono" href="https://issues.example.net/ops/OPS-322">OPS-322</a></td><td class="title">Feature store: expose merchant category codes</td><td>Story</td><td>Data</td><td><span class="chip">To do</span></td><td class="num">3</td><td class="num">7.3</td><td class="num">9</td><td class="due"><span class="mono">2027-01-10</span></td></tr>
+<tr id="PAY-1178" data-status="blocked"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1178">PAY-1178</a></td><td class="title">Fraud score threshold per merchant category<span class="by">blocked by <a class="mono" href="#OPS-322">OPS-322</a></span></td><td>Story</td><td>Data</td><td><span class="chip chip-watch">Blocked</span></td><td class="num">5</td><td class="num">7.1</td><td class="num">11</td><td class="due"><span class="mono">2027-01-22</span></td></tr>
+<tr id="PAY-1181" data-status="progress"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1181">PAY-1181</a></td><td class="title">Payout calendar: skip public holidays per country</td><td>Story</td><td>Payments</td><td><span class="chip chip-select">In progress</span></td><td class="num">5</td><td class="num">6.9</td><td class="num">8</td><td class="due"><span class="mono">2027-01-29</span></td></tr>
+<tr id="PAY-1174" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1174">PAY-1174</a></td><td class="title">Webhook signatures: accept the previous secret during rotation</td><td>Story</td><td>Platform</td><td><span class="chip chip-done">Done</span></td><td class="num">3</td><td class="num">6.7</td><td class="num">18</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="OPS-318" data-status="progress"><td><a class="mono" href="https://issues.example.net/ops/OPS-318">OPS-318</a></td><td class="title">Staging cluster: two more nodes for load tests</td><td>Task</td><td>Platform</td><td><span class="chip chip-select">In progress</span></td><td class="num">2</td><td class="num">6.4</td><td class="num">12</td><td class="due"><span class="mono">2026-12-12</span> <span class="chip chip-error">6 d late</span></td></tr>
+<tr id="PAY-1160" data-status="progress"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1160">PAY-1160</a></td><td class="title">3-D Secure 2.2 challenge flow on mobile web</td><td>Story</td><td>Mobile</td><td><span class="chip chip-select">In progress</span></td><td class="num">5</td><td class="num">6.2</td><td class="num">15</td><td class="due"><span class="mono">2026-12-15</span> <span class="chip chip-error">3 d late</span></td></tr>
+<tr id="OPS-312" data-status="done"><td><a class="mono" href="https://issues.example.net/ops/OPS-312">OPS-312</a></td><td class="title">Gateway certificates: automate the renewal</td><td>Task</td><td>Platform</td><td><span class="chip chip-done">Done</span></td><td class="num">2</td><td class="num">6.0</td><td class="num">27</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1208" data-status="review"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1208">PAY-1208</a></td><td class="title">Checkout: show the instalment plan before confirmation</td><td>Story</td><td>Mobile</td><td><span class="chip chip-strong">In review</span></td><td class="num">5</td><td class="num">5.8</td><td class="num">3</td><td class="due"><span class="mono">2027-01-27</span></td></tr>
+<tr id="PAY-1163" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1163">PAY-1163</a></td><td class="title">Retry policy for acquirer timeouts</td><td>Task</td><td>Platform</td><td><span class="chip chip-done">Done</span></td><td class="num">3</td><td class="num">5.5</td><td class="num">21</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="OPS-315" data-status="done"><td><a class="mono" href="https://issues.example.net/ops/OPS-315">OPS-315</a></td><td class="title">Alert when a settlement file is over 2 h late</td><td>Task</td><td>Platform</td><td><span class="chip chip-done">Done</span></td><td class="num">1</td><td class="num">5.2</td><td class="num">14</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1196" data-status="blocked"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1196">PAY-1196</a></td><td class="title">Load test: 400 payments per second on staging<span class="by">blocked by <a class="mono" href="#OPS-318">OPS-318</a></span></td><td>Task</td><td>Platform</td><td><span class="chip chip-watch">Blocked</span></td><td class="num">3</td><td class="num">5.0</td><td class="num">10</td><td class="due"><span class="mono">2027-01-08</span></td></tr>
+<tr id="PAY-1199" data-status="progress"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1199">PAY-1199</a></td><td class="title">Chargeback evidence upload, 10 MB limit</td><td>Story</td><td>Payments</td><td><span class="chip chip-select">In progress</span></td><td class="num">3</td><td class="num">4.6</td><td class="num">7</td><td class="due"><span class="mono">2027-01-20</span></td></tr>
+<tr id="OPS-325" data-status="done"><td><a class="mono" href="https://issues.example.net/ops/OPS-325">OPS-325</a></td><td class="title">Restore drill for the ledger database backups</td><td>Task</td><td>Platform</td><td><span class="chip chip-done">Done</span></td><td class="num">2</td><td class="num">4.4</td><td class="num">22</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1185" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1185">PAY-1185</a></td><td class="title">Upgrade the HTTP client of the acquirer connector</td><td>Task</td><td>Platform</td><td><span class="chip chip-done">Done</span></td><td class="num">2</td><td class="num">4.1</td><td class="num">25</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1202" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1202">PAY-1202</a></td><td class="title">Remove the legacy 3-D Secure 1 fallback</td><td>Task</td><td>Mobile</td><td><span class="chip chip-done">Done</span></td><td class="num">2</td><td class="num">3.9</td><td class="num">19</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1170" data-status="todo"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1170">PAY-1170</a></td><td class="title">Merchant dashboard: export disputes as CSV</td><td>Story</td><td>Data</td><td><span class="chip">To do</span></td><td class="num">3</td><td class="num">3.8</td><td class="num">6</td><td class="due"><span class="mono">2027-02-05</span></td></tr>
+<tr id="PAY-1214" data-status="done"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1214">PAY-1214</a></td><td class="title">API documentation: refund and payout endpoints</td><td>Task</td><td>Payments</td><td><span class="chip chip-done">Done</span></td><td class="num">2</td><td class="num">3.1</td><td class="num">5</td><td class="due"><span class="muted">–</span></td></tr>
+<tr id="PAY-1194" data-status="todo"><td><a class="mono" href="https://tracker.example.org/browse/PAY-1194">PAY-1194</a></td><td class="title">Release notes of R3</td><td>Task</td><td>Payments</td><td><span class="chip">To do</span></td><td class="num">1</td><td class="num">2.0</td><td class="num">2</td><td class="due"><span class="mono">2027-02-12</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<script>
+// The segmented filter of the preview: shows all, open, blocked or late items.
+document.querySelectorAll(".segmented button").forEach((button, _, all) => button.addEventListener("click", () => {
+  all.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  const show = button.dataset.show;
+  let n = 0;
+  document.querySelectorAll(".items tbody tr").forEach((row) => {
+    const keep = show === "all" || (show === "open" && row.dataset.status !== "done") ||
+      (show === "blocked" && row.dataset.status === "blocked") || (show === "late" && !!row.querySelector(".chip-error"));
+    row.hidden = !keep; n += keep;
+  });
+  document.getElementById("count").textContent = `${n} work items, by WSJF score`;
+}));
+</script>
+</body>
+</html>
