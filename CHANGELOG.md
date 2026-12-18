@@ -4,6 +4,30 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
+## 1.3.0 (2026-12-18)
+
+Nothing changes in what the tools already take from wip: moving a pin from 1.2.0 needs no change in HERMES or Kairos.
+A tool whose documents are not in English may add `"lang"` to its `docs-site.json`; a tool that cut the texts of its
+own search index to stay within the budget may drop that cut.
+
+### Added
+
+- Documentation-site generator: `docs-site.json` takes `lang`, the language of the tool's documents; the generator
+  keeps `search-index.json` within the suite's budget by cutting the entry texts, with a warning; the "map" links
+  appear only when "Code map" is among the `sections` (#50).
+- Suite bar: its texts in German, Spanish, Italian and Russian; in a page of a language it has no texts in, it is in
+  English and says so with `lang="en"` (#45).
+- Suite bar: a site may have a sub-site with its own search index, shown as its own group of results; Kairos's
+  specifications under `docs/` are the first (#49).
+- Shared Kotlin build `kotlin/`, which a tool includes from its `wip` submodule with `includeBuild`, and its `kotlin`
+  job in wip's checks ([decision 0006](docs/decisions/0006-shared-kotlin-build.md), #23).
+- Shared Kotlin module `holidays`: public holidays of 13 countries and working-day arithmetic, moved from Kairos, with
+  its table generator `tools/make_holidays.py` (#24).
+
+### Changed
+
+- Code map: only a `wip` folder at the top of a source directory is skipped as the pinned submodule (#23).
+
 ## 1.2.0 (2026-12-18)
 
 Moving a pin from 1.1.0: a tool that builds its site with the generator adds `"site"` to its `docs-site.json`
