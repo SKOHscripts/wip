@@ -17,8 +17,8 @@ It holds what both tools share, and nothing that belongs to only one of them: th
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
 holds decisions, the plan, the common labels, the portal, the suite bar and search, the shared Claude Code files and
-GitHub templates, the code map generator, the documentation-site generator, the version checks and the build of
-the shared Kotlin modules.
+GitHub templates, the code map generator, the documentation-site generator, the version checks, the build of the
+shared Kotlin modules and the public holidays and working days module.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -41,14 +41,17 @@ the shared Kotlin modules.
   ([spec](docs/spec/shared-skills.md)).
 - `tools/`: Python scripts used by CI, each with its tests (`tools/test_*.py`), on the standard library alone except
   the documentation-site generator `tools/make_site.py`, whose dependencies are pinned with their hashes in
-  `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)). HERMES and Kairos run it, and the code map generator,
+  `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)), and the holiday table generator
+  `tools/make_holidays.py`, which imports python-holidays only to write or check the table; its tests run without it
+  ([spec](docs/spec/holidays.md)). HERMES and Kairos run it, and the code map generator,
   from their `wip` submodule; wip runs its check on its own documents (`docs-site.json`).
 - `CHANGELOG.md` and `tools/versions.py`: the versions of wip and the version checks HERMES and Kairos run at their
   releases ([decision 0005](docs/decisions/0005-coherent-versions.md), [spec](docs/spec/versions.md)).
 - `kotlin/`: the Gradle build of the shared Kotlin Multiplatform modules, one directory per module, on the JVM,
   Android, wasmJs and linuxX64, at the versions of Kairos; HERMES and Kairos include it from their `wip` submodule as a
   Gradle included build ([decision 0006](docs/decisions/0006-shared-kotlin-build.md),
-  [spec](docs/spec/shared-kotlin.md)). Its only module today is a placeholder, `skeleton`.
+  [spec](docs/spec/shared-kotlin.md)). Its module today: `holidays`, the public holidays of 13 countries and the
+  working-day arithmetic, whose table `tools/make_holidays.py` generates ([spec](docs/spec/holidays.md)).
 
 ## Releases
 
@@ -57,6 +60,10 @@ with `### Breaking changes`, what the tools must change), push it, then start "w
 the version. It runs the checks, refuses a version that breaks the rules (`python3 tools/versions.py wip-release
 X.Y.Z` says why), then tags and publishes the release. A tool's release fails when its pin is not the latest wip
 release of its major: release wip first when `main` has changes the tools need.
+
+When a tool's release refuses a stale holiday table (its gate runs `wip/tools/make_holidays.py --check` with the
+latest python-holidays): run `pip install --upgrade holidays` and `python3 tools/make_holidays.py` here, push the
+table, release wip (a patch), then move the tool's pin ([spec](docs/spec/holidays.md)).
 
 ## Language
 

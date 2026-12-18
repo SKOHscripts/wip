@@ -18,4 +18,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":skeleton")
+include(":holidays")

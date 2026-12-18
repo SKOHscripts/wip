@@ -3,6 +3,10 @@
 [versions]
 kotlin = "2.4.20"
 agp = "9.4.1"
+datetime = "0.8.0"
+
+[libraries]
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
