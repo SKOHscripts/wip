@@ -12,7 +12,7 @@ them, from one shared Kotlin Multiplatform module and one generated table. Files
 `kotlin/holidays/src/commonTest/kotlin/com/skohscripts/wip/holidays/HermesFixturesTest.kt`,
 `tools/test_make_holidays.py`._
 
-Status: specified on 2026-12-18, not implemented. Ticket: [#24](https://github.com/SKOHscripts/wip/issues/24).
+Status: implemented on 2026-12-18. Ticket: [#24](https://github.com/SKOHscripts/wip/issues/24).
 
 ## 1. Business need
 
@@ -249,22 +249,23 @@ Each tool does this in its own pull request; nothing here changes them.
 **Kairos** (SKOHscripts/Kairos#317; the release freeze makes it a later pull request, by the owner's decision):
 
 1. Move the `wip` pin to the wip release that holds this module.
-2. `kmp/settings.gradle.kts`: stop with "run git submodule update --init" when `../wip/kotlin/settings.gradle.kts` is
+2. kmp/settings.gradle.kts: stop with "run git submodule update --init" when ../wip/kotlin/settings.gradle.kts is
    missing, then `includeBuild("../wip/kotlin")` (decision 0006, points 1 and 5).
-3. `kmp/core/build.gradle.kts`, `commonMain` dependencies: `implementation("com.skohscripts.wip:holidays")`.
-4. Delete `core/engine/PublicHolidays.kt` and `core/engine/HolidayTable.kt`; `core/model/Settings.kt` and
-   `core/settings/SettingsForm.kt` import `com.skohscripts.wip.holidays.PublicHolidays` instead of Kairos's.
-5. `core/engine/Workdays.kt` becomes a thin wrapper: each function of the shared `Workdays` delegates to it
+3. kmp/core/build.gradle.kts, `commonMain` dependencies: `implementation("com.skohscripts.wip:holidays")`.
+4. Under kmp/core/src/commonMain/kotlin/com/skohscripts/kairos/: delete core/engine/PublicHolidays.kt and
+   core/engine/HolidayTable.kt; core/model/Settings.kt and
+   core/settings/SettingsForm.kt import `com.skohscripts.wip.holidays.PublicHolidays` instead of Kairos's.
+5. core/engine/Workdays.kt becomes a thin wrapper: each function of the shared `Workdays` delegates to it
    (`import com.skohscripts.wip.holidays.Workdays as Shared`), and the two functions that read `KairosSnapshot`
    (`holidaysFor(today, snapshot)`, `buildHolidays(years, snapshot)`) stay as they are. No caller changes.
 6. Tests: `PublicHolidaysTest` is deleted (it lives here now); `ImportedHolidaysTest`, `HolidayCountrySettingsTest`,
    `CalendarHolidaysTest` and `DifferentialTest` stay and now run against the shared code.
-7. Delete `kmp/tools/make_holidays.py` and `kmp/tools/test_make_holidays.py` (`metadata.yml` runs the tests of
+7. Delete kmp/tools/make_holidays.py and kmp/tools/test_make_holidays.py (`metadata.yml` runs the tests of
    `kmp/tools/` by discovery: nothing to change there).
 8. `.github/workflows/kmp-tag.yml`, step "Fériés à jour": `python wip/tools/make_holidays.py --check` after installing
    the latest python-holidays; a stale table fails the tag with the refresh steps of this spec, and the step no longer
    opens a pull request.
-9. `NOTICE`: the table's path becomes `wip/kotlin/holidays/src/commonMain/kotlin/com/skohscripts/wip/holidays/HolidayTable.kt`.
+9. `NOTICE`: the table's path becomes wip/kotlin/holidays/src/commonMain/kotlin/com/skohscripts/wip/holidays/HolidayTable.kt.
 10. `docs/spec/jours-feries.md` is rewritten whole in the suite format (decision 0004), pointing to this spec for what
     moved; `docs/spec/ordonnancement.md` § "Jours ouvrés et fériés" points to it too.
 11. The rest of decision 0006, point 5: `submodules: true` in every checkout that builds Kotlin and in the F-Droid
@@ -301,7 +302,8 @@ Each tool does this in its own pull request; nothing here changes them.
 ### Decisions and pitfalls
 
 - **Kairos's code moved as it is** (2026-12-18): same names (`Workdays`, `addBusinessDays`, `businessDaysBetween`),
-  same behaviour, comments in English; Kairos's callers then change no line (a wrapper, "Adoption"). Rejected:
+  same behaviour, comments in English; the callers of Kairos's `Workdays` then change no line (a wrapper,
+  "Adoption"). Rejected:
   HERMES's names (`isWorkingDay`, `addWorkingDays`), which would rename some 20 call sites in Kairos for no change of
   behaviour; HERMES maps its fixture names instead (table above).
 - **Every snapshot-free function of `Workdays` moves, `weekday` and `endOfWeek` included** (2026-12-18): `isWorkday`
@@ -331,6 +333,18 @@ Each tool does this in its own pull request; nothing here changes them.
   `DifferentialTest`.
 - **`api` for kotlinx-datetime** (2026-12-18): `LocalDate` is in every signature; a tool gets it without declaring it.
   Kairos declares it anyway, at the same version.
+- **The table stays at python-holidays 0.109** (2026-12-18): Kairos's version, so that wip gives Kairos's results.
+  python-holidays 0.111, the latest on that day, already changes Ireland (adds 2001-09-14, removes 2011-09-14): the
+  first tool release that runs the check refreshes the table, as "Refresh" says. Rejected: refreshing in this change,
+  which would mix a move with a change of data.
+- **Kairos probe** (2026-12-18): Kairos at `db677b7b` copied, this tree copied at its `wip/`, Kairos steps 2 to 5 of
+  "Adoption" applied, Kairos's generator and its test deleted, and Kairos's `PublicHolidaysTest` kept with one import
+  of the shared `PublicHolidays`. `:core:jvmTest` passes (1017 tests, among them `PublicHolidaysTest`,
+  `ImportedHolidaysTest`, `HolidayCountrySettingsTest` and `DifferentialTest` with its golden calendar),
+  `:data:jvmTest` passes `CalendarHolidaysTest`, and `:ui:compileKotlinJvm`, `:core:compileAndroidMain` and
+  `:core:compileKotlinWasmJs` compile: `implementation` is enough, no other Kairos module reads the shared types. Not
+  run: Kairos's Android, desktop and web applications, its wasm tests in a browser, its F-Droid build, and the
+  missing-submodule stop.
 - **Pitfall: `--check` compares dates only**: the header and `SOURCE` name the python-holidays version, and a new
   version that changes no date must not fail a release.
 - **Pitfall: kotlinx-datetime pulls an npm package on wasmJs** (2026-12-18): `@js-joda/core`, fetched by the wasmJs
@@ -343,7 +357,3 @@ Each tool does this in its own pull request; nothing here changes them.
 None. The owner confirms the refresh procedure (Business rules, "Refresh" and "When") in the pull request that brings
 this module.
 
-### Impacts on existing specs
-
-- `CLAUDE.md`: `kotlin/` holds the `holidays` module; `tools/make_holidays.py` is the second tool that needs a library
-  (python-holidays), at generation time only.
