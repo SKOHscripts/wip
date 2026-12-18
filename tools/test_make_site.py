@@ -9,6 +9,7 @@ import pathlib
 import re
 import tempfile
 import unittest
+import unittest.mock
 
 import make_site as ms
 import suite_bar
@@ -551,6 +552,104 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn("lychee", workflow)
         _, site = ms.build(ROOT, STAMP, DATE)
         self.assertEqual([], site.errors)
+
+
+    def test_page_language(self):
+        """docs-site R23: `lang` is the language of the documents; the generator's words stay English and carry their own
+        `lang`; the bar follows the page when it has texts in its language; with `en`, nothing is added."""
+        base, _ = self.build()
+        self.assertTrue(all('<html lang="en"' in v for k, v in base.items() if k.endswith(".html")))
+        self.assertNotIn('lang="fr"', "".join(v for k, v in base.items() if k.endswith(".html")))
+        self.write("docs-site.json", json.dumps({**CONFIG, "lang": "fr"}))
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        spec = files["spec/sync/index.html"]
+        self.assertIn('<html lang="fr"', spec)
+        for part in ('<a class="skip" lang="en"', '<header class="topbar" lang="en"', 'aria-label="Documentation" lang="en"',
+                     '<details class="toc" open lang="en">', '<ul lang="fr">', '<footer class="foot" lang="en">',
+                     '<a class="anchor" lang="en"', '<a class="map" lang="en"'):
+            self.assertIn(part, spec)
+        self.assertIn('<a href="../../spec/sync/" aria-current="page" lang="fr">', spec)
+        self.assertIn('<a href="../../spec/">Index and template</a>', spec)  # the generator's label: English, no mark
+        self.assertIn('class="badge ok" lang="en"', spec)
+        self.assertIn('data-site="hermes"', spec)
+        self.assertNotIn('<div lang="en"><div class="suite-bar"', spec)
+        self.assertIn("Aucun résultat", spec)  # the bar's French texts
+        # The home page: its description is in `lang`, what the generator adds is English.
+        home = files["index.html"]
+        self.assertIn('<html lang="fr"', home)
+        self.assertIn('<header class="page-head" lang="en"><h1>HERMES documentation', home)
+        self.assertIn('<h2 id="specifications" lang="en">', home)
+        self.assertIn('<ul class="cards" lang="en">', home)
+        self.assertIn('<strong lang="en">About HERMES:</strong>', home)
+        self.assertIn('<h2 id="phases" lang="en">', home)
+        # Generated pages and the shared skills are English pages.
+        for page in ("traceability/", "decisions/", "code/", "guide/spec/"):
+            self.assertIn('<html lang="en"', files[page + "index.html"])
+        self.assertIn('<html lang="fr"', files["decisions/0001-no-delete/index.html"])
+        # A language the bar has no texts in: English bar, in its own element.
+        self.write("docs-site.json", json.dumps({**CONFIG, "lang": "pt-BR"}))
+        files, _ = self.build()
+        self.assertIn('<html lang="pt-BR"', files["spec/sync/index.html"])
+        self.assertRegex(files["spec/sync/index.html"], r'<div lang="en"><div class="suite-bar"')
+        # The entries carry no language, and a bad tag stops the build.
+        self.assertFalse(any("l" in e for e in json.loads(files["search-index.json"])))
+        self.write("docs-site.json", json.dumps({**CONFIG, "lang": "français"}))
+        with self.assertRaisesRegex(ms.ConfigError, '"lang" is not a language tag'):
+            ms.build(self.root, STAMP, DATE)
+
+    def test_index_is_cut_to_the_budget(self):
+        """docs-site R24: over the budget, every text is cut to the same, largest length that fits, with a warning;
+        titles, headings and IDs stay; within the budget, the index is written whole."""
+        files, site = self.build()
+        whole = files["search-index.json"]
+        self.assertEqual([], [w for w in site.warnings if "search-index" in w])
+        self.write("docs/spec/sync.md", SYNC_SPEC + "\n## Long\n\n" + "word " * 400 + "\n")
+        full, _ = self.build()
+        size = len(full["search-index.json"].encode())
+        budget = size - 700
+        with unittest.mock.patch.object(ms, "INDEX_BUDGET", budget):
+            files, site = self.build()
+        cut = json.loads(files["search-index.json"])
+        raw = files["search-index.json"].encode()
+        self.assertLessEqual(len(raw), budget)
+        warning = next(w for w in site.warnings if "search-index.json" in w)
+        length = int(re.search(r"cut to (\d+) characters", warning).group(1))
+        self.assertIn(f"{size} bytes, over the {budget} budget", warning)
+        original = {e["u"]: e for e in json.loads(full["search-index.json"])}
+        self.assertEqual(set(original), {e["u"] for e in cut})
+        for e in cut:
+            for key in "phsi":
+                self.assertEqual(original[e["u"]][key], e[key])
+            self.assertEqual(original[e["u"]]["x"][:length].rstrip(), e["x"])
+        # The largest length: one character more does not fit.
+        for e in cut:
+            e["x"] = original[e["u"]]["x"][:length + 1].rstrip()
+        self.assertGreater(len(json.dumps(cut, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()), budget)
+        # No room even without any text: an error.
+        with unittest.mock.patch.object(ms, "INDEX_BUDGET", 100):
+            _, site = self.build()
+        self.assertTrue(any("without any text" in e for e in site.errors))
+        # HERMES-like index within the budget: the same bytes as without the rule.
+        self.write("docs/spec/sync.md", SYNC_SPEC)
+        again, _ = self.build()
+        self.assertEqual(whole, again["search-index.json"])
+
+    def test_code_map_links_need_the_section(self):
+        """docs-site R25: the "map" link of a citation exists only with the "Code map" section; the link to the file
+        stays, and no page links to `code/` without it."""
+        files, _ = self.build()
+        self.assertIn('class="map"', files["spec/sync/index.html"])
+        sections = [s for s in ms.SECTIONS if s != "Code map"]
+        self.write("docs-site.json", json.dumps({**CONFIG, "sections": sections}))
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        self.assertNotIn("code/index.html", files)
+        pages = "".join(v for k, v in files.items() if k.endswith(".html"))
+        self.assertNotIn('class="map"', pages)
+        self.assertNotIn('href="../../code/', pages)
+        self.assertNotIn('href="code/', pages)
+        self.assertIn('class="cite" href="https://github.com/SKOHscripts/hermes/blob/', files["spec/sync/index.html"])
 
 
 if __name__ == "__main__":

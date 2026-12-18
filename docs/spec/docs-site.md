@@ -9,7 +9,8 @@ configuration), `.github/workflows/checks.yml`. Tests: `tools/test_make_site.py`
 
 Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42](https://github.com/SKOHscripts/wip/issues/42)
 (R6, R12, R13 and R18 amended, R19 added); amended on 2026-12-18 by [#44](https://github.com/SKOHscripts/wip/issues/44)
-(R4, R10 and R16 amended, R20 to R22 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+(R4, R10 and R16 amended, R20 to R22 added); amended on 2026-12-18 by [#50](https://github.com/SKOHscripts/wip/issues/50)
+(R18 and R19 amended, R23 to R25 added). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
@@ -151,14 +152,14 @@ The site is public and read-only. Nobody needs a permission.
 #### Configuration
 
 - **R18.** A repository configures the site in `docs-site.json` at its root: its name, its logo, its sections (R3),
-  its "About" pages, whether a decision's status line names its issue (R5) and, since #42, its `site` among the
-  suite's (R19). The repository's GitHub URL is the `repo` of its `code-map.json` (`code-map.md` R6). When
-  `docs-site.json` is missing or not valid JSON, has no name or no sections, lists an unknown section, or has a `site`
-  that is not one of the suite's, or when `code-map.json` gives no `repo`, the generator writes nothing and exits with
+  its "About" pages, whether a decision's status line names its issue (R5), since #42 its `site` among the
+  suite's (R19), and since #50 the language of its documents (R23). The repository's GitHub URL is the `repo` of its `code-map.json` (`code-map.md` R6). When
+  `docs-site.json` is missing or not valid JSON, has no name or no sections, lists an unknown section, has a `site`
+  that is not one of the suite's or a `lang` that is not a language tag, or when `code-map.json` gives no `repo`, the generator writes nothing and exits with
   status 2, naming the file and the problem.
 - **R19.** When `docs-site.json` has a `site` (R18), every page of the site, the code map's too, starts with the suite
-  bar of that site ([suite-bar spec](suite-bar.md)), above the page's top bar (R6), in English, with the link of that
-  site marked as the current one. The page takes the bar from `tools/suite_bar.py`, which writes its markup and its
+  bar of that site ([suite-bar spec](suite-bar.md)), above the page's top bar (R6), in the page's language when the
+  bar has its texts in it, in English otherwise (R23), with the link of that site marked as the current one. The page takes the bar from `tools/suite_bar.py`, which writes its markup and its
   `<head>` lines; the site serves the bar's files as `suite/suite.css` and `suite/suite.js`. The page shows the kept
   light or dark choice from its first paint, and its stylesheet honours that choice: the dark colours apply when the
   reader chose dark, or when the reader chose nothing and the system is dark (suite-bar R12, R13, § Interfaces step 4).
@@ -182,6 +183,28 @@ The site is public and read-only. Nobody needs a permission.
   `#development`, below its first level-2 heading) becomes a link to that heading of the README on the repository, at
   the published commit (R11). A link to a heading the README does not have is still an error (R16).
 
+- **R23.** `docs-site.json` has an optional `lang`, the language of the repository's documents, as a language tag
+  (`en`, `fr`, `pt-BR`; default `en`). A page's `<html lang>` is the language of its content: `lang` for the
+  repository's documents and for the home page (whose description is the README's), `en` for the pages the generator
+  writes whole (the decision register, the traceability matrix, the code map) and for the shared skills (R3), which are
+  in English. The generator's own words stay English, and whatever of them sits in a page in another language carries
+  `lang="en"`: the skip link, the top bar, the sidebar (its section names and the labels the generator gives, such as
+  "Overview" and "Index and template"; each page title carries the language of its page), "On this page", the status
+  badges, the footer, the link of each heading and the "map" link of a citation, and on the home page its title, its
+  headings, counts and section cards, the line "About <name>:" and "Phases". The suite bar gets the page's language
+  when it has texts in it (`en` or `fr`, suite-bar R5), otherwise English in an element with `lang="en"`. With `lang`
+  `en` nothing is added, and a page is what it was. The search entries carry no `l` whatever `lang` is (§ Decisions).
+- **R24.** The search index stays within the budget of suite-bar R6, 1,500,000 bytes of JSON. When the index built from
+  the full texts is larger, the text `x` of every entry is cut to the largest number of characters, the same for all
+  entries, with which the index fits, and the spaces left at the end of a cut text are dropped. Nothing else is cut or
+  removed: every entry keeps its `u`, `p`, `s`, `h` and `i`, so a title, a heading, a requirement or feature ID and a
+  file name still find their entry. The build reports a warning with the size, the budget and the length. An index that
+  does not fit even without any text is an error. An index within the budget is written as before, byte for byte.
+- **R25.** A cited file is always linked to the file on the repository (R11). The "map" link that follows it, to the
+  module in the code map, exists only when the "Code map" section is listed (R3, R7); otherwise the citation has the
+  link to the file alone, and no page of the site links to `code/`. There is no setting to point those links at a
+  code map built elsewhere (§ Decisions).
+
 ### Business rules and data
 
 - `docs-site.json` keys:
@@ -194,6 +217,7 @@ The site is public and read-only. Nobody needs a permission.
   | `about` | list of `[page, label]` | `[]` | The "About" pages: source `docs/about/<page>.md`, sidebar label. |
   | `decision_issue` | boolean | `false` | A decision's status line must end with ` Issue: #<n>.` (R5). |
   | `site` | text | none | The repository's site among the suite's, as the key of suite-bar § Business rules: `wip`, `hermes` or `Kairos` (capital K), case included. Any other value stops the build (R18). Without it, the pages carry no suite bar (R19). |
+| `lang` | language tag | `en` | The language of the repository's documents, written in the `lang` attribute of their pages (R23). Anything that is not a tag (letters, then `-` and subtags) stops the build (R18). |
 
 - Site URLs, one folder per page: `/`, `/about/` (page `index`), `/about/<page>/`, `/plan/` (`docs/plan/README.md`),
   `/plan/<name>/`, `/inventory/<domain>/`, `/spec/` (`docs/spec/README.md`), `/spec/<name>/`, `/decisions/`
@@ -219,9 +243,9 @@ The site is public and read-only. Nobody needs a permission.
 - A code citation links to GitHub at the commit given by `--stamp` (`main` without it), so the links of a published
   page always show the code that page was generated from.
 - The search index is `search-index.json` at the site's root, in the suite's format ([suite-bar spec](suite-bar.md),
-  § Business rules), with no `l`: one entry per heading section, plus one per requirement and per feature so that an ID
-  lands on its line; `s` is the entry's sidebar section (R3), `i` the requirement and feature IDs and the cited file
-  names found in it. Its ranking is the suite's.
+  § Business rules), with no `l` (R23): one entry per heading section, plus one per requirement and per feature so that
+  an ID lands on its line; `s` is the entry's sidebar section (R3), `i` the requirement and feature IDs and the cited
+  file names found in it. Its texts are cut when the index is over the budget (R24). Its ranking is the suite's.
 - The skills' front matter (`name`, `description`) is shown as the page title and lead, not as raw text.
 - The footer of the "Traceability" and "Code map" pages links to the generator that builds them: under `wip/tools/`
   in a repository that pins wip, under `tools/` in wip.
@@ -270,6 +294,7 @@ The site is public and read-only. Nobody needs a permission.
 - R9: `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order`.
 - R10: `tools/test_make_site.py::SiteTest.test_traceability_gaps`.
 - R11: `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues`.
+- R24: `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget`.
 - R12, R13: `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`; the page has no field of its own
   (`tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`); the search behaviour is checked in a browser on a
   published site at 360 px and on desktop, in light and dark themes (manual check, listed in the pull request of the
@@ -290,6 +315,8 @@ The site is public and read-only. Nobody needs a permission.
   and `/` key on a generated page, the look light and dark, at 360 px and on desktop (a sidebar and a table of contents
   taller than the window, at several scroll positions): manual check in Firefox, listed in the pull request (the
   placement is plain DOM measurement, which the unit tests cannot run).
+- R23: `tools/test_make_site.py::SiteTest.test_page_language`.
+- R25: `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section`.
 - Non-functional, third party: `tools/test_make_site.py::SiteTest.test_no_third_party_resource`.
 - Parity with HERMES, the proof for SKOHscripts/hermes#35: the HERMES site built by its own generator and by this one
   with the HERMES configuration, same commit and `--stamp`, compared with `diff -r` (manual check, results in the pull
@@ -314,7 +341,9 @@ The site is public and read-only. Nobody needs a permission.
   (`portal.md` R5).
 - Syntax highlighting of code blocks: it would add a dependency for little value in specs, which quote little code.
 - Versioned documentation (one site per release).
-- Translations: the documentation of the suite is in English.
+- Translations of the generator's own words ("On this page", the section names, the badges…): they stay English,
+  marked as such (R23); see § Decisions.
+- A setting to point the code map links at a code map built elsewhere: see § Decisions (R25).
 - Making coverage gaps fail the build (feature without requirement, requirement without test). The matrix shows them;
   turning them into errors, domain by domain, is SKOHscripts/hermes#26.
 - API documentation generated from KDoc (Dokka): reconsidered once there is Kotlin code to document.
@@ -396,6 +425,9 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R20 | `tools/make_site.py::collect`, `tools/make_site.py::home`, `tools/make_site.py::traceability` | `tools/test_make_site.py::SiteTest.test_spec_without_status_line_has_no_badge_and_no_count` |
 | R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
 | R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
+| R23 | `tools/make_site.py::lang_attr`, `tools/make_site.py::doc_lang`, `tools/make_site.py::page`, `tools/make_site.py::sidebar`, `tools/make_site.py::toc`, `tools/make_site.py::badge`, `tools/make_site.py::home`, `tools/make_site.py::load_config`, `tools/site/page.html` | `tools/test_make_site.py::SiteTest.test_page_language` |
+| R24 | `tools/make_site.py::fit_index`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget` |
+| R25 | `tools/make_site.py::Renderer.citation` | `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section` |
 | Third party | `tools/site/style.css` (fonts served by the site) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
@@ -482,7 +514,8 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 - **The bar comes first in the page, the skip link second** (2026-12-17, #42): suite-bar R1 says the page starts with
   the bar, as the portal does, and the skip link still skips the top bar and the sidebar. Rejected: the skip link
   first, which breaks the contract's order for every site.
-- **The bar's language is English** (2026-12-17, #42): the pages are `lang="en"` (§ Out of scope, translations).
+- **The bar's language is English** (2026-12-17, #42): the pages are `lang="en"`. Amended by #50: the bar follows the
+  page's language when it has texts in it (R23).
 - **A spec with no status line gets no badge, and is counted nowhere** (2026-12-18, #44). The badge said "implemented"
   for every spec without a `Status:` line: 67 of 68 on Kairos, including one abandoned, which is false. Not counting it
   as anything, rather than as "specified", keeps the page from claiming what the file does not say; the home page says
@@ -504,6 +537,42 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 - **A README link to a heading below the description goes to the README on GitHub** (2026-12-18, #44). The heading is
   not on the home page, and the README on the repository is where it is. A link to a heading the README lacks stays an
   error, so a typo is found. Not handled: `README.md#heading`, which is not written in a README for GitHub.
+- **The generator's words stay English, marked `lang="en"`, rather than translated** (2026-12-18, #50). A French
+  site (Kairos: 68 specs) was read by screen readers in an English voice. The page takes the repository's language
+  from one key, and what the generator writes is marked, because text in another language than its page must say so.
+  Translating the interface would need a table of texts per language (the suite bar's covers two), and a page in a
+  third language would need the marks anyway; the marks work for every language and add no text. The cost: a French
+  page keeps a few English words (menu, "On this page", badges). Rejected: translating (a table to maintain for
+  every language, and the marks still needed for the others); `lang="en"` on every page whatever the documents are
+  (the bug); a language per document (a front-matter key in 68 files, for a site that is in one language). Pages
+  that are English whatever `lang` says: the generated ones and the shared skills, which the repository copies from
+  wip. The accessible names (`aria-label`) of the navigation blocks, of the menu button and of the heading links take
+  the language of their element, so they carry the marks too.
+- **No `l` on the search entries of a site in another language** (2026-12-18, #50). Suite-bar R10 shows an entry
+  with a language only on pages in that language, or in English when the index has none in the page's language: a
+  French-only index with `l: "fr"` would never show on an English page (the portal, HERMES), and the specs would
+  be unfindable from the suite's search, while `l` exists to tell the languages of one site's pages apart ("only in a
+  site with pages in several languages", suite-bar § Business rules). Without `l`, they are results on every page,
+  and the reader meets a French spec, which is what the site is. Revisit when a site has pages in several languages.
+- **The index budget is kept by cutting every text to the same length** (2026-12-18, #50). Kairos's 68 long specs
+  made 2.15 MB, over the budget; each entry's text carries the words of one section, so cutting them all to one length
+  (a binary search on the length, a few serialisations) keeps every title, heading, ID and file
+  name, which the search ranks first, and loses only the tail of the longest sections. One length for all is easy to
+  state and to reproduce (R15). A site that is within the budget is unchanged, so HERMES's index is the same bytes.
+  Rejected: raising the budget (it is the shared contract of suite-bar R6, read by every page of the three sites on
+  the first search: the cost is the reader's); a `docs-site.json` key for the length (the author would tune a number
+  the generator can compute); dropping entries or whole pages (an ID or a title would no longer be found); a cut
+  proportional to each text (no simple statement of what is lost); compressing (the budget is uncompressed bytes). The
+  length is in characters of the text, the budget in bytes: the cut is measured on the bytes written, so a script with
+  accents or wide characters gets a shorter cut, never an index over the budget.
+- **A citation without the code map section links to the file only** (2026-12-18, #50). The "map" link led to
+  `<site>/code/`, a page that does not exist when "Code map" is not listed. The link to the file on the repository was
+  already there, so the citation keeps it and drops the second link; there is nothing to configure. Rejected: plain
+  code with no link (it loses the link to the file, which works); a `code_map` key giving the address of a code map
+  built elsewhere: Kairos has one at `/Kairos/code/`, but it is built in "package" graph mode, where the page's
+  anchors are package ids (`core:core.alerts`) and its files have none, while the links are `#<module name>`; they
+  would lead to the top of that page. Reconsider the key if that page gains the anchors, or the links learn the
+  package mode.
 - **Python set up in CI** (2026-12-17): `pip install` into the runner's system Python is refused (PEP 668), so the
   checks use `actions/setup-python` with 3.11, the version the suite's tools target, as HERMES does.
 

@@ -38,7 +38,9 @@ SITE_DIR = pathlib.Path(__file__).resolve().parent / "site"
 # [page, sidebar label] in order), "decision_issue" (a decision's status line ends with its issue) and "site" (the
 # repository's site among the suite's, which bar its pages show, R19) are optional.
 CONFIG = "docs-site.json"
-DEFAULTS = {"logo": "", "about": [], "decision_issue": False, "site": ""}
+DEFAULTS = {"logo": "", "about": [], "decision_issue": False, "site": "", "lang": "en"}
+LANG_RE = re.compile(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")  # a BCP 47 tag, as written in `lang`
+INDEX_BUDGET = 1_500_000  # bytes, uncompressed: suite-bar R6
 # The sections a repository may list, after "Overview" (the home page), which is always first.
 SECTIONS = ["About", "Plan", "Inventory", "Specifications", "Decisions", "Traceability", "Code map",
             "Contributor guide"]
@@ -109,6 +111,8 @@ def load_config(root: pathlib.Path) -> dict:
     problems += [f'unknown section "{s}"' for s in config.get("sections") or [] if s not in SECTIONS]
     if config["site"] and config["site"] not in [key for key, _, _ in suite_bar.SITES]:
         problems.append(f'unknown site "{config["site"]}" (one of {", ".join(key for key, _, _ in suite_bar.SITES)})')
+    if not isinstance(config["lang"], str) or not LANG_RE.fullmatch(config["lang"]):
+        problems.append(f'"lang" is not a language tag ("en", "fr", "pt-BR"): {config["lang"]!r}')  # R23
     config["repo"] = cm.load_config(root)["repo"].rstrip("/")
     if not config["repo"]:
         problems.append(f'no "repo" in {root / cm.CONFIG}')
@@ -446,7 +450,7 @@ class Renderer:
             path, anchor = found[0], f"#L{found[1]}"
         out = f'<a class="cite" href="{self.site.repo}/blob/{html.escape(self.site.ref)}/{path}{anchor}"><code>' \
               f'{html.escape(content)}</code></a>'
-        if path in self.modules:
+        if path in self.modules and self.site.has("Code map"):  # R25: no page, no link to it
             out += f' <a class="map" href="{rel(doc.url, "code/")}#{html.escape(self.modules[path].name)}" ' \
                    f'title="{html.escape(self.modules[path].name)} in the code map">map</a>'
         return out
@@ -627,9 +631,9 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def badge(status: str) -> str:
+def badge(status: str, lang: str = "") -> str:
     key = status.split()[0] if status else ""
-    return f'<span class="badge {BADGES.get(key, "neu")}">{esc(status)}</span>' if status else ""
+    return f'<span class="badge {BADGES.get(key, "neu")}"{lang}>{esc(status)}</span>' if status else ""
 
 
 def table(head: list[str], rows: list[str], cls: str = "") -> str:
@@ -689,14 +693,19 @@ def home(site: Site, md: MarkdownIt, renderer: Renderer) -> None:
     doc.text = intro.rstrip() + links + ("\n\n## Phases\n\n" + phases + "\n" if phases else "")
     doc.tokens = drop_foreign_images(md.parse(doc.text))
     taken = doc.anchors
+    en = lang_attr(site.config["lang"], "en")  # R23: the words the generator adds are English
     for i, t in enumerate(doc.tokens):
         if t.type == "heading_open":
             t.attrSet("id", unique(slug(plain(doc.tokens[i + 1])), taken))
+            if en and t.attrGet("id") == "phases":
+                t.attrSet("lang", "en")
+        elif en and t.type == "inline" and t.content.startswith(f"**About {site.config['name']}:**"):
+            next(c for c in t.children if c.type == "strong_open").attrSet("lang", "en")
     renderer.render(doc)
     specs = [d for d in site.docs if d.kind == "spec"]
     implemented = sum(d.implemented is True for d in specs)
     unstated = sum(d.implemented is None for d in specs)
-    counts = (f"<p>{len(specs)} specifications: <strong>{implemented}</strong> implemented, "
+    counts = (f"<p{en}>{len(specs)} specifications: <strong>{implemented}</strong> implemented, "
               f"<strong>{len(specs) - implemented - unstated}</strong> specified, not implemented yet."
               + (f" <strong>{unstated}</strong> with no status line in the suite format." if unstated else "") + "</p>")
     cards = []
@@ -707,10 +716,10 @@ def home(site: Site, md: MarkdownIt, renderer: Renderer) -> None:
         count = sum(d.section == section for d in site.docs)
         cards.append(f'<li><a href="{rel(doc.url, first.url)}"><span>{esc(section)}</span>'
                      f'<span class="meta">{count} page{"s" if count > 1 else ""}</span></a></li>')
-    doc.body += (f'<h2 id="specifications">Specifications<a class="anchor" href="#specifications" '
+    doc.body += (f'<h2 id="specifications"{en}>Specifications<a class="anchor" href="#specifications" '
                  f'aria-label="Link to this section"></a></h2>\n{counts}\n'
-                 f'<h2 id="sections">Sections<a class="anchor" href="#sections" aria-label="Link to this section"></a>'
-                 f'</h2>\n<ul class="cards">{"".join(cards)}</ul>\n')
+                 f'<h2 id="sections"{en}>Sections<a class="anchor" href="#sections" aria-label="Link to this section"></a>'
+                 f'</h2>\n<ul class="cards"{en}>{"".join(cards)}</ul>\n')
     doc.toc += [(2, "specifications", "Specifications"), (2, "sections", "Sections")]
 
 
@@ -930,6 +939,20 @@ def code_page(site: Site) -> None:
 
 # ---- Page assembly ---------------------------------------------------------------------------------------------------
 
+def lang_attr(context: str, wanted: str) -> str:
+    """R23: ` lang="<wanted>"` when text in `wanted` sits in an element in `context` (another primary language)."""
+    same = context.split("-")[0].lower() == wanted.split("-")[0].lower()
+    return "" if same else f' lang="{wanted}"'
+
+
+def doc_lang(site: Site, doc: Doc) -> str:
+    """R23: the language of a page's title and headings: English for the pages the generator writes and for the shared
+    skills, the site's `lang` for the documents of the repository."""
+    if doc.kind in ("home", "register", "traceability", "code") or doc.source.startswith(".claude/skills/"):
+        return "en"
+    return site.config["lang"]
+
+
 def sidebar(site: Site, doc: Doc) -> str:
     out = []
     for section in ["Overview", *site.config["sections"]]:
@@ -938,7 +961,8 @@ def sidebar(site: Site, doc: Doc) -> str:
             continue
         here = doc.section == section
         current = ' aria-current="page"'
-        items = "".join(f'<li><a href="{rel(doc.url, p.url)}"{current if p is doc else ""}>{esc(p.nav or p.title)}'
+        items = "".join(f'<li><a href="{rel(doc.url, p.url)}"{current if p is doc else ""}'
+                        f'{lang_attr("en", "en" if p.kind == "spec-index" else doc_lang(site, p))}>{esc(p.nav or p.title)}'
                         "</a></li>" for p in pages)
         if len(pages) == 1:
             out.append(f'<li class="single"><a href="{rel(doc.url, pages[0].url)}"'
@@ -949,13 +973,13 @@ def sidebar(site: Site, doc: Doc) -> str:
     return "<ul>" + "".join(out) + "</ul>"
 
 
-def toc(doc: Doc) -> str:
+def toc(site: Site, doc: Doc, chrome: str) -> str:
     if not any(level == 2 for level, _, _ in doc.toc):
         return ""
     items = "".join(f'<li class="l{level}"><a href="#{esc(anchor)}">{esc(text)}</a></li>'
                     for level, anchor, text in doc.toc)
-    return (f'<details class="toc" open><summary class="toc-title">On this page</summary>'
-            f'<nav aria-label="On this page"><ul>{items}</ul></nav></details>')
+    return (f'<details class="toc" open{chrome}><summary class="toc-title">On this page</summary>'
+            f'<nav aria-label="On this page"><ul{lang_attr("en", doc_lang(site, doc))}>{items}</ul></nav></details>')
 
 
 def page(site: Site, doc: Doc, template: str, date: str) -> str:
@@ -971,7 +995,13 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
     else:
         kind = "tree" if source.is_dir() else "blob"
         edit = f'<a href="{site.repo}/{kind}/main/{doc.source}">Source of this page</a>'
-    header = f"<h1>{esc(doc.title)}{badge(doc.badge)}</h1>"
+    # R23: the page's language, and the marks for what is not in it: the generator's own words are English.
+    lang = site.config["lang"] if doc.kind == "home" else doc_lang(site, doc)
+    chrome = lang_attr(lang, "en")
+    body = doc.body
+    if chrome:  # the aria-label of a heading's link and the title of a code map link are English words
+        body = body.replace('<a class="anchor"', f'<a class="anchor"{chrome}').replace('<a class="map"', f'<a class="map"{chrome}')
+    header = f"<h1>{esc(doc.title)}{badge(doc.badge, chrome)}</h1>"
     if doc.lead:
         header += f'<p class="lead">{esc(doc.lead)}</p>'
     name = site.config["name"]
@@ -984,17 +1014,44 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
     # uses it for the filters).
     if site.config["site"]:
         suite_head = suite_bar.head(root or "./")
-        suite_top = suite_bar.bar(site.config["site"], "en", root or "./") + "\n"
+        bar_lang = lang.split("-")[0].lower()
+        bar_lang = bar_lang if bar_lang in suite_bar.TEXT else "en"  # the bar's texts exist in English and French
+        mark = lang_attr(lang, bar_lang)
+        suite_top = (f"<div{mark}>" if mark else "") + suite_bar.bar(site.config["site"], bar_lang, root or "./") \
+            + ("</div>" if mark else "") + "\n"
     else:
         suite_head, suite_top = f'<script src="{root}suite/suite.js" defer></script>', ""
-    values = {"ROOT": root, "SUITEHEAD": suite_head, "SUITEBAR": suite_top, "TITLE": esc(doc.title if doc.kind != "home" else f"{name} documentation"),
+    values = {"LANG": lang, "CHROME": chrome, "HEADLANG": lang_attr(lang, doc_lang(site, doc)), "ROOT": root, "SUITEHEAD": suite_head, "SUITEBAR": suite_top, "TITLE": esc(doc.title if doc.kind != "home" else f"{name} documentation"),
               "NAME": esc(name), "ICON": icon, "LOGO": image,
-              "DESCRIPTION": esc(description), "NAV": sidebar(site, doc), "TOC": toc(doc), "HEADER": header,
-              "BODY": doc.body, "EDIT": edit, "STAMP": stamp, "KIND": doc.kind, "REPO": site.repo}
+              "DESCRIPTION": esc(description), "NAV": sidebar(site, doc), "TOC": toc(site, doc, chrome), "HEADER": header,
+              "BODY": body, "EDIT": edit, "STAMP": stamp, "KIND": doc.kind, "REPO": site.repo}
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m.group(1)], template)
 
 
 # ---- Build -----------------------------------------------------------------------------------------------------------
+
+def fit_index(index: list[dict], site: Site) -> bytes:
+    """R24: the index as compact JSON; over the budget, every entry's text `x` is cut to the largest length that fits."""
+    dump = lambda: json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    full = dump()
+    if len(full) <= INDEX_BUDGET:
+        return full
+    texts = [e["x"] for e in index]
+    def cut(n: int) -> bytes:
+        for e, x in zip(index, texts):
+            e["x"] = x[:n].rstrip()
+        return dump()
+    low, high = 0, max(map(len, texts))  # the cut fits at `low`, not at `high`
+    if len(cut(0)) > INDEX_BUDGET:
+        site.errors.append(f"search-index.json: {len(cut(0))} bytes without any text, over the {INDEX_BUDGET} budget")
+        return full
+    while high - low > 1:
+        mid = (low + high) // 2
+        low, high = (mid, high) if len(cut(mid)) <= INDEX_BUDGET else (low, mid)
+    site.warnings.append(f"search-index.json: {len(full)} bytes, over the {INDEX_BUDGET} budget: the text of each entry "
+                         f"is cut to {low} characters")
+    return cut(low)
+
 
 def build(root: pathlib.Path, stamp: str | None = None, date: str | None = None) -> tuple[dict[str, bytes], Site]:
     """Every output file (path -> bytes) and the site with its errors and warnings."""
@@ -1020,8 +1077,7 @@ def build(root: pathlib.Path, stamp: str | None = None, date: str | None = None)
     out: dict[str, bytes] = {}
     for doc in site.docs:
         out[doc.url + "index.html"] = page(site, doc, template, date).encode("utf-8")
-    index = [entry for doc in site.docs for entry in doc.search]
-    out["search-index.json"] = json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    out["search-index.json"] = fit_index([entry for doc in site.docs for entry in doc.search], site)
     for asset in sorted(p for p in SITE_DIR.rglob("*") if p.is_file() and p.name != "page.html"):
         out[asset.relative_to(SITE_DIR).as_posix()] = asset.read_bytes()
     # The suite's bar, search engine and stylesheet (docs/spec/suite-bar.md): the pages load them (R19).
