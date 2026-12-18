@@ -29,7 +29,8 @@ python3 -m http.server 8000 --bind 127.0.0.1    # from the repository's root
 # then open http://127.0.0.1:8000/docs/theme/preview/portal-home.html
 ```
 
-The moon button of the suite bar switches light and dark and keeps the choice (`localStorage` key `wip-theme`), as on
+The suite bar's search finds nothing here: no `search-index.json` sits next to the pages, and the bar reads only its
+own site's index on another address. The moon button of the suite bar switches light and dark and keeps the choice (`localStorage` key `wip-theme`), as on
 the published sites; with no choice the pages follow the system. No page requests anything from another origin: the
 monospace is served from `fonts/`, the text uses the system's font, the icons are inline SVG.
 
@@ -107,7 +108,8 @@ task and the check icon (non-text) need 3:1.
 | `green` on `card` | 5.4:1 | 7.4:1 | 3:1 |
 | `accent` on `fill` | 4.3:1 | 5.0:1 | 3:1, so never text |
 
-The accent is never used as text on `--fill`: that is why the secondary button's label is `--text` (Cadran's own
+The Gantt's bars use `text-2` (open work) and `text` (the border of a decision) on `card`: 6.0:1 and 21.0:1 in light,
+7.7:1 and 17.0:1 in dark. The accent is never used as text on `--fill`: that is why the secondary button's label is `--text` (Cadran's own
 reason).
 
 ### Found while drawing
@@ -122,8 +124,8 @@ inverse family's own text instead (`#001847` / `#FFFFFF`, 7.5:1 and 5.4:1). Wort
    the three reserved colours with exclusive use (red: P0, overrun, late; green: done; purple: deep work, on the Kairos
    page only), shapes 12 / 10 / 22 and pills, bold titles without letter spacing.
 2. **One accent, the ocean.** Links, the one primary button of each page ("Export the readiness report", "Add"),
-   focus rings, the current item (HERMES's "Releases" tab, Kairos's "Day"). The open-work bars of the Gantt are the one
-   wider use (see below).
+   focus rings, the current item (HERMES's "Releases" tab, Kairos's "Day"). The Gantt's bars are neutral: open work
+   filled in `--text-2`, a decision hollow with a `--text` border, and named by a chip.
 3. **System font for text, JetBrains Mono for identity and data.** The `[wip]` mark of the suite bar, identifiers
    (`wip#32`, `PAY-1190`, `R3`), versions, dates, figures, the text progress bars of the portal.
 4. **Data tables.** `hermes.html`: the table sits in a card, separators between rows only, header sticky in the card,
@@ -140,6 +142,22 @@ inverse family's own text instead (`#001847` / `#FFFFFF`, 7.5:1 and 5.4:1). Wort
    error container with the red bar of a critical task, deep work in purple, the rail at 600 px and wider (accent icon
    and label, no pill), a top bar and a row of chips below 600 px. No capture of a real Cadran screen was available:
    the page follows `style-cadran.md` and the Material store screenshots, not a capture.
+
+## Choices the direction left open
+
+- **Progress blocks start open.** The page reads like today's, and folding is the reader's choice. Set aside: blocks
+  closed by default, the figure of each in its summary line, which gives a shorter page but hides the Gantt at first.
+- **Gantt bars in neutrals, told apart by shape.** Set aside: work in the accent and decisions in black, the first try,
+  which made the accent the loudest colour of the page and the decisions white blocks in dark.
+- **The suite bar on `--card`, with a separator**, like Cadran's bars. Set aside: the bar on `--page`, which melts into
+  the portal's grey page.
+- **`theme.css` replaces `tools/suite/suite.css`** rather than restyling it, because the bar's stylesheet holds raw
+  colours. Set aside: loading both and overriding the colours.
+- **HERMES's table scrolls inside its card (70 % of the window's height)**, which keeps the sticky header working while
+  the table scrolls sideways on a phone. Set aside: the header sticky to the page, which needs the card not to scroll.
+- **HERMES's key column also stays in view** when the table scrolls sideways; point 4 does not ask for it.
+- **"Blocked" is an outlined chip, not red.** Red is reserved for error and overrun: in HERMES it marks the days late.
+- **Kairos's Stop button text** departs from Kairos on purpose (see "Found while drawing").
 
 ## Not decided yet
 
