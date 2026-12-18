@@ -1,0 +1,9 @@
+# The versions of Kairos, under the same keys (decision 0006: Kairos leads, HERMES follows). Only the entries the
+# shared modules use; an upgrade changes them here first, then in the tools (docs/spec/shared-kotlin.md).
+[versions]
+kotlin = "2.4.20"
+agp = "9.4.1"
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

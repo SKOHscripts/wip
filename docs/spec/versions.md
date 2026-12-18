@@ -123,8 +123,8 @@ refuses a release that breaks these rules, so that the compatibility table of th
     `tools/apply_labels.py`.
 - `.github/workflows/release.yml` ("wip release"): `workflow_dispatch` with the input `version`, permission
   `contents: write`, concurrency group `release`. Job 1 calls `.github/workflows/checks.yml` (which gains a
-  `workflow_call` trigger). Job 2, after it, refuses a ref other than `main`, runs `versions.py wip-release`, writes the
-  notes with `versions.py notes`, then `gh release create vX.Y.Z --target "$GITHUB_SHA" --title "wip X.Y.Z" --notes-file …`,
+  `workflow_call` trigger), so the shared Kotlin build is tested too (`shared-kotlin.md` R2). Job 2, after it, refuses
+  a ref other than `main`, runs `versions.py wip-release`, writes the notes with `versions.py notes`, then `gh release create vX.Y.Z --target "$GITHUB_SHA" --title "wip X.Y.Z" --notes-file …`,
   which creates the tag and the release in one call.
 - `CHANGELOG.md`: written with the first release, `1.0.0`, listing what wip holds then.
 

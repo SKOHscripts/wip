@@ -29,10 +29,12 @@ from dataclasses import dataclass, field
 # order) and "template" (HTML page for --html).
 CONFIG = "code-map.json"
 DEFAULTS = {"repo": "", "src": ["."], "specs": "docs/spec", "strip": "", "graph": "file", "template": None}
-# Directories never read, wherever they are (virtual environments, caches, build output, VCS, IDE), and `wip`, the
-# submodule a tool pins the suite with (decision 0003 of SKOHscripts/wip): its code is mapped in wip.
+# Directories never read, wherever they are (virtual environments, caches, build output, VCS, IDE).
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", "build", "dist", "_site", ".gradle", ".kotlin",
-             ".idea", "wip"}
+             ".idea"}
+# The submodule a tool pins the suite with (decision 0003 of SKOHscripts/wip), skipped at the top only: its code is
+# mapped in wip, and a deeper `wip` folder is code, such as the package com/skohscripts/wip/ of the shared modules.
+SUBMODULE = "wip"
 SOURCE_SUFFIXES = (".py", ".kt", ".kts")
 # A backticked token ending in `.py`, `.kt` or `.kts`, optionally followed by `::name` (test or declaration), e.g.
 # `app/sync.py`, `Sync.kt`, `tests/test_sync.py::test_idempotent`, `core/.../SyncTest.kt::mergesTwice`; the pytest form
@@ -76,9 +78,10 @@ def is_test(path: pathlib.Path) -> bool:
 
 
 def source_files(base: pathlib.Path, suffixes: tuple[str, ...] = SOURCE_SUFFIXES) -> list[pathlib.Path]:
-    """Every source file under [base] with one of [suffixes], sorted, outside SKIP_DIRS."""
+    """Every source file under [base] with one of [suffixes], sorted, outside SKIP_DIRS and the top SUBMODULE."""
     return sorted(p for p in base.rglob("*") if p.suffix in suffixes and p.is_file()
-                  and not SKIP_DIRS.intersection(p.relative_to(base).parts[:-1]))
+                  and not SKIP_DIRS.intersection(p.relative_to(base).parts[:-1])
+                  and p.relative_to(base).parts[0] != SUBMODULE)
 
 
 def py_files(base: pathlib.Path) -> list[pathlib.Path]:

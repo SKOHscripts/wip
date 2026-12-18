@@ -41,8 +41,9 @@ designed on real screens; until then the portal uses a provisional theme.
 
 ## Dependencies on the tools' own plans
 
-- **Step 5 waits for the HERMES technical stack** (SKOHscripts/hermes#4): the shared Kotlin modules must build in both
-  tools' toolchains.
+- **Step 5 builds on Kairos's toolchain**: the HERMES technical stack (SKOHscripts/hermes#4, accepted on 2026-12-09)
+  takes Kairos's Kotlin version and base libraries, and the shared Kotlin build follows Kairos too: Kairos leads,
+  HERMES follows ([decision 0006](../decisions/0006-shared-kotlin-build.md)).
 - **HERMES uses the shared holidays** in its vertical slices, after its walking skeleton (SKOHscripts/hermes#27).
 - **The exchange contract serves HERMES phase 8** (SKOHscripts/hermes#29). The analysis of shared forecasting code
   comes with the machine-learning work of that phase (SKOHscripts/hermes#30), as the owner decided.

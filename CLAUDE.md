@@ -17,7 +17,8 @@ It holds what both tools share, and nothing that belongs to only one of them: th
 bar and search, the documentation tooling, the exchange contract, shared forecasting code, public holidays and working
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
 holds decisions, the plan, the common labels, the portal, the suite bar and search, the shared Claude Code files and
-GitHub templates, the code map generator, the documentation-site generator and the version checks.
+GitHub templates, the code map generator, the documentation-site generator, the version checks and the build of
+the shared Kotlin modules.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -44,6 +45,10 @@ GitHub templates, the code map generator, the documentation-site generator and t
   from their `wip` submodule; wip runs its check on its own documents (`docs-site.json`).
 - `CHANGELOG.md` and `tools/versions.py`: the versions of wip and the version checks HERMES and Kairos run at their
   releases ([decision 0005](docs/decisions/0005-coherent-versions.md), [spec](docs/spec/versions.md)).
+- `kotlin/`: the Gradle build of the shared Kotlin Multiplatform modules, one directory per module, on the JVM,
+  Android, wasmJs and linuxX64, at the versions of Kairos; HERMES and Kairos include it from their `wip` submodule as a
+  Gradle included build ([decision 0006](docs/decisions/0006-shared-kotlin-build.md),
+  [spec](docs/spec/shared-kotlin.md)). Its only module today is a placeholder, `skeleton`.
 
 ## Releases
 
@@ -63,13 +68,14 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 1. **Specify first**, as the `spec` skill describes, with its template `.claude/skills/spec/template.md`. Locate code
    with `python3 tools/make_code_map.py --index <filter>` ([spec](docs/spec/code-map.md)), the generator HERMES and
    Kairos run from their `wip` submodule. Tests live in `tools/test_*.py`, and each test
-   that proves a requirement starts its docstring with it (`"""shared-skills R5: …"""`).
+   that proves a requirement starts its docstring with it (`"""shared-skills R5: …"""`); Kotlin tests live in the
+   `commonTest` source set of their module, and start their KDoc the same way (`/** shared-kotlin R1: … */`).
 2. **Users read the portal**, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
    [spec](docs/spec/portal.md)): what the suite is, its story, progress, roadmap, compatibility, plan and decisions.
 3. **Push directly to `main`.** Owner's decision of 2026-12-04, for this repository only: it replaces the pull
    requests of the suite rules. HERMES and Kairos keep them.
 4. **Commit scopes**: `decisions`, `plan`, `labels`, `ci`, `workflow`, `tools`, `readme`, `portal`, `theme`, `skills`,
-   `templates`, `codemap`, `site`, `holidays`, `contract`, `forecast`.
+   `templates`, `codemap`, `site`, `kotlin` (the Gradle build in `kotlin/`), `holidays`, `contract`, `forecast`.
 
 ## Planning
 
@@ -94,6 +100,8 @@ python3 tools/make_code_map.py --check   # the specs cite only files, functions 
 python3 tools/make_gantt.py --check   # the suite Gantt matches its snapshot
 python3 tools/make_portal.py --check  # the portal builds: pages in both languages, links, placeholders, decisions
 python3 tools/make_site.py --check    # wip's documents: links and anchors, requirement references, decision files
+(cd kotlin && ./gradlew build)       # the shared Kotlin modules on the four targets; needs Java 21 and an Android SDK
 ```
 
-CI (`.github/workflows/checks.yml`) runs the same checks on every push.
+CI (`.github/workflows/checks.yml`) runs the same checks on every push and pull request, the Kotlin build in a job of
+its own.
