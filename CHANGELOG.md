@@ -4,6 +4,31 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
+## 1.4.0 (2026-12-18)
+
+Nothing changes in what the tools already take from wip: moving a pin from 1.3.0 needs no change in HERMES or Kairos.
+Their documentation sites and the suite bar take the suite theme with the pin. A site that draws the suite bar outside
+the generator gets the theme's colours from `suite_bar.files()` as before; to show JetBrains Mono it also serves the
+files of `suite_bar.fonts()`.
+
+### Added
+
+- Suite theme: one token file `theme/tokens.json`, colours in light and dark, sizes and font faces, and its generator
+  `tools/make_theme.py`, which writes `tools/suite/tokens.css`; its `--check` fails when the stylesheet is behind the
+  tokens or when a stylesheet of wip holds a literal value (`docs/spec/theme.md`, #1).
+- Suite bar: `suite_bar.fonts()`, the font files a site serves under `suite/fonts/`; JetBrains Mono is hosted with its
+  licence (#1).
+- Portal: the home page shows each tool's latest release and where the suite stands; the progress page opens with what
+  is in progress and what comes next (#1).
+
+### Changed
+
+- Documentation-site generator, suite bar and portal are drawn from the theme's tokens; JetBrains Mono replaces IBM
+  Plex in the documentation sites (#1).
+- Suite bar: `suite_bar.head()` links `tokens.css` first, and `suite_bar.files()` also returns `tokens.css` and
+  `theme.css` (#1).
+- Portal: its header no longer repeats the `[wip]` link, which the suite bar carries (#1).
+
 ## 1.3.0 (2026-12-18)
 
 Nothing changes in what the tools already take from wip: moving a pin from 1.2.0 needs no change in HERMES or Kairos.
