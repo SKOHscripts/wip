@@ -33,8 +33,9 @@ the shared Kotlin modules.
   `tools/make_portal.py` ([spec](docs/spec/portal.md)), and `portal/compatibility.json`, the compatibility table of
   the releases of HERMES and Kairos, refreshed every day with the Gantt (`python3 tools/make_portal.py --fetch`).
 - `tools/suite/` and `tools/suite_bar.py`: the suite bar shown on the three sites, its search across their
-  `search-index.json` files, in one format, and the light or dark choice they share; the portal shows it, and HERMES
-  and Kairos take it from their `wip` submodule ([spec](docs/spec/suite-bar.md)).
+  `search-index.json` files, in one format, and the light or dark choice they share; the portal and the
+  documentation-site generator show it (the generator's `site` key in `docs-site.json`), and HERMES and Kairos take it
+  from their `wip` submodule ([spec](docs/spec/suite-bar.md)).
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).

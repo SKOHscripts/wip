@@ -25,6 +25,10 @@ from the tools' tags.
 Later the same day, once wip 1.0.0 was out, the owner asked that everything be available for Kairos 4.7.0: the release
 gate of Kairos starts with **4.7.0**, its pin moved to wip 1.0.0 beforehand.
 
+On 2026-12-15, Kairos 4.7.0 was out without the gate: SKOHscripts/Kairos#329 was not ready at its tag. The gate of
+Kairos starts during the betas of 4.8.0, with the first tag after **4.8.0-beta.1**, betas included (owner's decision of
+2026-12-15); 4.8.0-beta.1, pinned at wip 1.0.0, met the rule without being checked.
+
 ## Decision
 
 1. **wip versions.** wip is released as semantic versions, tags `vX.Y.Z` on `main`, cut by a "wip release" workflow
@@ -55,10 +59,9 @@ gate of Kairos starts with **4.7.0**, its pin moved to wip 1.0.0 beforehand.
 5. **CI checks**, so that nothing relies on memory:
    - **In every pull request of a tool**: `suite.json` exists and its ranges are valid, a failure otherwise; the pin
      notice is unchanged.
-   - **At a tool's release** (Kairos: the "Kairos tag" workflow, from 4.7.0; HERMES: its release workflow,
-     SKOHscripts/hermes#27): the pin is a
-     wip release tag, the latest of its major, and each range of `suite.json` contains at least one released version
-     of the other tool. Any failure stops the release.
+   - **At a tool's release** (Kairos: the "Kairos tag" workflow, from the first tag after 4.8.0-beta.1; HERMES: its
+     release workflow, SKOHscripts/hermes#27): the pin is a wip release tag, the latest of its major, and each range of
+     `suite.json` contains at least one released version of the other tool. Any failure stops the release.
    - **At a wip release**: the checks of wip, a greater version, and a `CHANGELOG.md` section.
    - **When a dependency exists**: the contract test of point 3, in the pull requests of the tool that depends.
 6. **The shared scripts** (the pin and `suite.json` checks) live in `tools/` of wip, like the other shared tooling,
@@ -85,7 +88,8 @@ gate of Kairos starts with **4.7.0**, its pin moved to wip 1.0.0 beforehand.
 - **wip 0.x first**: under 0.x any change may break, and the "latest of its major" gate could not tell a breaking
   change from a fix.
 - **The Kairos gate from 4.8.0 only**: first chosen, then dropped the same day once wip 1.0.0 existed, so that 4.7.0
-  ships with everything (owner's request, SKOHscripts/Kairos#330).
+  ships with everything (owner's request, SKOHscripts/Kairos#330). 4.7.0 was tagged before SKOHscripts/Kairos#329
+  was merged, so the gate starts during the betas of 4.8.0 after all (2026-12-15).
 - **A compatibility table written by hand in wip**: a tool's release token cannot write to wip, and a hand-kept table
   is forgotten, as the owner said.
 - **Failing every pull request when the pin is behind**: rejected by decision 0003 for the reasons it gives; the gate
