@@ -1,0 +1,162 @@
+/* Tokens of the [wip] suite theme, preview (issue #1): the only file of these pages that holds a colour, a radius, a
+   spacing, a type size or a font. Values are Cadran's (Kairos docs/spec/style-cadran.md, CadranTheme.kt); README.md
+   gives the source of each one. Dark under the system's dark setting unless the reader chose light in the suite bar,
+   or when they chose dark (localStorage "wip-theme", docs/spec/suite-bar.md R12, R13): the two dark blocks below must
+   stay identical. */
+
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Fonts: the system's for text (Roboto on Android, as Cadran), JetBrains Mono for identity and data. */
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* Type scale: Kairos's (Material 3's default scale, titleLarge 22/28), size / line height. Titles bold, no letter
+     spacing (Cadran). */
+  --type-display-s: 36px; --line-display-s: 44px;
+  --type-headline-m: 28px; --line-headline-m: 36px;
+  --type-headline-s: 24px; --line-headline-s: 32px;
+  --type-title-l: 22px; --line-title-l: 28px;
+  --type-title-m: 16px; --line-title-m: 24px;
+  --type-body-l: 16px; --line-body-l: 24px;
+  --type-body-m: 14px; --line-body-m: 20px;
+  --type-body-s: 12px; --line-body-s: 16px;
+  --type-label-l: 14px; --line-label-l: 20px;
+  --type-label-m: 12px; --line-label-m: 16px;
+  /* Monospace runs a little wide next to the system font: data in it is set one step smaller. */
+  --type-mono-ratio: 0.92em;
+
+  /* Shapes (CadranTheme.shapes): chips 8, fields 10, cards 12, large 16, dialogs 22; buttons and badges are pills. */
+  --radius-chip: 8px;
+  --radius-field: 10px;
+  --radius-card: 12px;
+  --radius-large: 16px;
+  --radius-dialog: 22px;
+  --radius-pill: 999px;
+  --radius-segment-rail: 9px;
+  --radius-segment: 7px;
+
+  /* Spacing, on a 4 px step. */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* Lines, targets and measures. */
+  --line-width: 1px;
+  --underline-offset: 0.2em;
+  --card-min: 22rem;
+  /* Cadran's press: a button pales to 45 % (cadranPressDim). */
+  --press-opacity: 0.45;
+  --hover-opacity: 0.85;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --critical-bar: 3px;
+  --target: 48px;
+  --button-height: 36px;
+  --icon: 20px;
+  --icon-small: 14px;
+  --measure: 70ch;
+  --page-max: 76rem;
+  --column-sticky: 26rem;
+  --column-sticky-narrow: 13rem;
+  --wave: 1.75rem;
+  --rail: 88px;
+  --table-max-height: 70vh;
+  --segment-height: 28px;
+  --search-width: 22rem;
+  --results-width: 36rem;
+  --kairos-content: 46rem;
+  --icon-button: 40px;
+  --logo: 28px;
+  --logo-rail: 34px;
+  --icon-nav: 24px;
+  --icon-small-button: 18px;
+
+  /* Neutral greys, never tinted by the accent (CadranTheme LightGreys). */
+  --page: #F2F2F7;
+  --card: #FFFFFF;
+  --raised: #FFFFFF;
+  --fill: #E5E5EA;
+  --text: #000000;
+  --text-2: #636366;
+  --outline: #8A8A8E;
+  --separator: #C6C6C8;
+  --inverse: #1C1C1E;
+  --on-inverse: #FFFFFF;
+  --segment-on: #FFFFFF;
+  /* Cadran's grey veil (CadranHighlight): the text colour at 5 % (pointer) and 10 % (press), flattened on the card so
+     that a sticky cell stays opaque. */
+  --veil-hover: #F2F2F2;
+  --veil-press: #E6E6E6;
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+
+  /* The accent: Kairos's ocean #2F6FED, hue and chroma kept, at tone 45 (CadranTheme.family). */
+  --accent: #1B63E1;
+  --on-accent: #FFFFFF;
+  --accent-inverse: #88A9FF;
+  /* Text on the inverse accent (the stop button of the now card): the inverse family's own text (tone 10 / 100).
+     Kairos today pairs it with Material's onPrimaryContainer (#304578 / #DAE2FF), 4.1:1 and 4.2:1: see README. */
+  --on-accent-inverse: #001847;
+  /* The selected item (chip, segment, current filter): Material's secondaryContainer of the same seed. */
+  --select: #DCE2F9;
+  --on-select: #404659;
+
+  /* Reserved colours, exclusive use: red = error and overrun, green = done, purple = deep work (Kairos only). */
+  --red: #D31615;
+  --red-container: #FFDAD5;
+  --on-red-container: #380C08;
+  --green: #007C2E;
+  --green-container: #BFEFBD;
+  --on-green-container: #002107;
+  --purple: #9B3DCA;
+  --purple-container: #F6D9FF;
+  --on-purple-container: #2B0F39;
+
+  /* Kairos's logo keeps its honey in both themes (Kairos docs/DESIGN_SYSTEM.md, logo). */
+  --logo-dial: #FFEEDC;
+  --logo-ring: #FFCC85;
+  --logo-sector: #C28417;
+  --logo-axis: #2B251C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #000000; --card: #1C1C1E; --raised: #2C2C2E; --fill: #3A3A3C; --text: #FFFFFF; --text-2: #AEAEB2;
+    --outline: #8E8E93; --separator: #38383A; --inverse: #F2F2F7; --on-inverse: #000000; --segment-on: #636366;
+    --veil-hover: #272729; --veil-press: #333334; --shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+    --accent: #88A9FF; --on-accent: #001847; --accent-inverse: #1B63E1; --on-accent-inverse: #FFFFFF; --select: #404659; --on-select: #DCE2F9;
+    --red: #FF8A7B; --red-container: #6F362F; --on-red-container: #FFDAD5;
+    --green: #30C456; --green-container: #264F2B; --on-green-container: #BFEFBD;
+    --purple: #DA8CFF; --purple-container: #593B67; --on-purple-container: #F6D9FF;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #000000; --card: #1C1C1E; --raised: #2C2C2E; --fill: #3A3A3C; --text: #FFFFFF; --text-2: #AEAEB2;
+  --outline: #8E8E93; --separator: #38383A; --inverse: #F2F2F7; --on-inverse: #000000; --segment-on: #636366;
+  --veil-hover: #272729; --veil-press: #333334; --shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  --accent: #88A9FF; --on-accent: #001847; --accent-inverse: #1B63E1; --on-accent-inverse: #FFFFFF; --select: #404659; --on-select: #DCE2F9;
+  --red: #FF8A7B; --red-container: #6F362F; --on-red-container: #FFDAD5;
+  --green: #30C456; --green-container: #264F2B; --on-green-container: #BFEFBD;
+  --purple: #DA8CFF; --purple-container: #593B67; --on-purple-container: #F6D9FF;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
