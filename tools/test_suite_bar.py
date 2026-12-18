@@ -4,6 +4,7 @@ The search and theme logic of tools/suite/suite.js runs in Node, which the CI ru
 are skipped.
 """
 
+import html
 import json
 import re
 import shutil
@@ -18,7 +19,9 @@ import suite_bar
 SCRIPT = Path(__file__).resolve().parent / "suite" / "suite.js"
 NODE = shutil.which("node")
 needs_node = unittest.skipUnless(NODE, "node is not installed")
-LINKS = [{"site": key, "label": name, "href": url} for key, name, url in suite_bar.SITES]
+LINKS = [{"site": key, "label": name, "href": url, **({"sub": suite_bar.SUBSITES[key][0],
+          "subLabel": f"{name} · specifications"} if key in suite_bar.SUBSITES else {})}
+         for key, name, url in suite_bar.SITES]
 
 
 def node(code, **data):
@@ -42,7 +45,8 @@ class SuiteBarTest(unittest.TestCase):
         self.assertIn('<a href="https://skohscripts.github.io/wip/" data-site="wip">[wip]</a>', en)
         self.assertIn('<a href="https://skohscripts.github.io/hermes/" data-site="hermes" aria-current="true">HERMES</a>',
                       en)
-        self.assertIn('<a href="https://skohscripts.github.io/Kairos/" data-site="Kairos">Kairos</a>', en)
+        self.assertIn('<a href="https://skohscripts.github.io/Kairos/" data-site="Kairos" data-sub="docs/" '
+                      'data-sub-label="Kairos · specifications">Kairos</a>', en)
         self.assertEqual(1, en.count("aria-current"))
         self.assertIn('data-site="hermes" data-root="../../"', en)
         # R2: hidden until the script runs; R4: landmark, toggle, combobox, list box, live region, in Tab order.
@@ -64,9 +68,45 @@ class SuiteBarTest(unittest.TestCase):
                      'data-one="1 résultat" data-many="{n} résultats" data-none="Aucun résultat pour « {q} »"',
                      "Thème sombre"):
             self.assertIn(text, fr)
+        self.assertNotIn(" lang=", en + fr)
+        pt = suite_bar.bar("Kairos", "pt", "../")
+        self.assertIn('href="https://skohscripts.github.io/wip/" data-site="wip">', pt)
+        self.assertIn("Search the suite", pt)
+
+    def test_texts_in_six_languages(self):
+        """suite-bar R5: each of the six languages shows its seven texts in the markup, with no lang attribute; every
+        language has the English texts' keys and placeholders."""
+        english = suite_bar.TEXT["en"]
+        self.assertEqual(["en", "fr", "de", "es", "it", "ru"], list(suite_bar.TEXT))
+        for language, text in suite_bar.TEXT.items():
+            self.assertEqual(set(english), set(text), language)
+            self.assertEqual(7, len(text), language)
+            for key, value in text.items():
+                self.assertTrue(value.strip(), (language, key))
+                for placeholder in ("{n}", "{q}"):
+                    self.assertEqual(placeholder in english[key], placeholder in value, (language, key))
+            bar = suite_bar.bar("hermes", language, "./")
+            self.assertNotIn(" lang=", bar, language)
+            self.assertIn(f'<nav aria-label="{html.escape(text["suite"])}">', bar, language)
+            for key in ("search", "results", "dark"):
+                self.assertIn(html.escape(text[key]), bar, (language, key))
+            for key, attribute in (("one", "data-one"), ("many", "data-many"), ("none", "data-none")):
+                self.assertIn(f'{attribute}="{html.escape(text[key])}"', bar, (language, key))
         de = suite_bar.bar("Kairos", "de", "../")
-        self.assertIn('href="https://skohscripts.github.io/wip/" data-site="wip">', de)
-        self.assertIn("Search the suite", de)
+        self.assertIn('data-none="Kein Ergebnis für „{q}“"', de)
+        self.assertIn('<span class="suite-hidden">Dunkles Design</span>', de)
+        self.assertIn('data-many="Результатов: {n}"', suite_bar.bar("Kairos", "ru", "../"))
+
+    def test_fallback_carries_lang(self):
+        """suite-bar R5: a language with no texts reads English and the bar carries lang="en"; a language it has
+        carries none."""
+        for language in ("pt", "de-AT", "", "zh"):
+            bar = suite_bar.bar("Kairos", language, "../")
+            self.assertEqual(1, bar.count(' lang="'), language)
+            self.assertIn('<div class="suite-bar" lang="en" data-site="Kairos"', bar, language)
+            self.assertIn('<nav aria-label="[wip] suite">', bar, language)
+        for language in suite_bar.TEXT:
+            self.assertNotIn(" lang=", suite_bar.bar("Kairos", language, "../"), language)
 
     def test_index_format(self):
         """suite-bar R6: the portal's index and wip's documentation-site index follow the format, under 1.5 MB."""
@@ -103,19 +143,30 @@ class SuiteBarTest(unittest.TestCase):
 
     @needs_node
     def test_sources_by_origin(self):
-        """suite-bar R7, R8: on the suite's origin, the three indexes, the current site's first from its own root;
-        elsewhere, the current site's only."""
-        got = node("console.log(JSON.stringify([w.sources('hermes', '../../', links, 'https://skohscripts.github.io'),"
-                   " w.sources('Kairos', './', fr, 'https://skohscripts.github.io'),"
-                   " w.sources('wip', './', links, 'http://localhost:8000')]));",
+        """suite-bar R7, R8, R14, R15: on the suite's origin, the three indexes and the sub-site's, the current site's
+        first from its own root; elsewhere, the current site's own and its sub-site's only, from a page of the site and
+        from a page of the sub-site (its site's index above its root, the sub-site's group first)."""
+        got = node("const O = 'https://skohscripts.github.io';"
+                   "console.log(JSON.stringify([w.sources('hermes', '../../', links, O),"
+                   " w.sources('Kairos', './', fr, O),"
+                   " w.sources('wip', './', links, 'http://localhost:8000'),"
+                   " w.sources('Kairos', './', links, 'http://localhost:8000', false),"
+                   " w.sources('Kairos', '../../', links, 'http://localhost:8000', true),"
+                   " w.sources('Kairos', '../', links, O, true)]));",
                    links=LINKS, fr=[{**LINKS[0], "href": LINKS[0]["href"] + "fr/"}] + LINKS[1:])
-        suite, kairos_fr, local = got
-        self.assertEqual([("hermes", "../../"), ("wip", "/wip/"), ("Kairos", "/Kairos/")],
-                         [(s["site"], s["base"]) for s in suite])
-        self.assertEqual("HERMES", suite[0]["label"])
-        self.assertEqual([("Kairos", "./"), ("wip", "/wip/"), ("hermes", "/hermes/")],
-                         [(s["site"], s["base"]) for s in kairos_fr])  # the French portal link, read from its root
+        suite, kairos_fr, local, kairos_local, docs_local, docs = got
+        pairs = lambda sources: [(s["label"], s["base"]) for s in sources]  # noqa: E731
+        self.assertEqual([("HERMES", "../../"), ("[wip]", "/wip/"), ("Kairos", "/Kairos/"),
+                          ("Kairos · specifications", "/Kairos/docs/")], pairs(suite))
+        self.assertEqual([("Kairos", "./"), ("Kairos · specifications", "./docs/"), ("[wip]", "/wip/"),
+                          ("HERMES", "/hermes/")], pairs(kairos_fr))  # the French portal link, read from its root
         self.assertEqual([{"site": "wip", "label": "[wip]", "base": "./"}], local)
+        # R8: off the origin, a page of Kairos reads Kairos's two indexes, and nothing of the other sites.
+        self.assertEqual([("Kairos", "./"), ("Kairos · specifications", "./docs/")], pairs(kairos_local))
+        # R15: a page of the sub-site (root "../../": two folders under the sub-site) finds its site above it.
+        self.assertEqual([("Kairos · specifications", "../../"), ("Kairos", "../../../")], pairs(docs_local))
+        self.assertEqual([("Kairos · specifications", "../"), ("Kairos", "../../"), ("[wip]", "/wip/"),
+                          ("HERMES", "/hermes/")], pairs(docs))
 
     @needs_node
     def test_results_grouped_by_site(self):
@@ -175,6 +226,84 @@ class SuiteBarTest(unittest.TestCase):
         self.assertEqual([["a/"], None, None, None, None], got["loaded"])
         self.assertEqual(["wip"], got["groups"])
         self.assertEqual([], got["none"])
+
+    def test_subsite_markup(self):
+        """suite-bar R14, R15: the Kairos link of every bar carries the sub-site's folder and its group's name in the
+        bar's language (English for another); no other link does; data-in-sub only on a page of the sub-site."""
+        words = {"en": "specifications", "fr": "spécifications", "de": "Spezifikationen", "es": "especificaciones",
+                 "it": "specifiche", "ru": "спецификации", "pt": "specifications"}
+        self.assertEqual(set(suite_bar.TEXT), set(suite_bar.SUBSITES["Kairos"][1]))
+        for language, word in words.items():
+            for site in ("wip", "hermes", "Kairos"):
+                bar = suite_bar.bar(site, language, "../")
+                self.assertEqual(1, bar.count("data-sub="), (site, language))
+                self.assertIn(f' data-sub="docs/" data-sub-label="Kairos · {word}">Kairos</a>',
+                              bar.replace(' aria-current="true"', ""), (site, language))
+                self.assertNotIn("data-in-sub", bar)
+        self.assertIn('<div class="suite-bar" data-site="Kairos" data-root="../" data-in-sub data-one=',
+                      suite_bar.bar("Kairos", "en", "../", sub=True))
+        with self.assertRaises(ValueError):
+            suite_bar.bar("hermes", "en", "../", sub=True)
+
+    @needs_node
+    def test_subsite_groups(self):
+        """suite-bar R9, R11, R14, R15: from the portal, a tool's site, a page of Kairos and a page of its sub-site,
+        a query that matches both Kairos indexes shows two groups, each limited to 8, each opening its own folder; the
+        sub-site's group comes first on its own pages; one index failing leaves the other group."""
+        user = [entry(f"fr/p{n}/", f"Search {n}", "search the planner", l="fr") for n in range(10)]
+        user += [entry(f"en/p{n}/", f"Search {n}", "search the planner", l="en") for n in range(10)]
+        specs = [entry(f"spec/s{n}/", f"Spec {n}", "search engine") for n in range(12)]
+        got = node("""
+            const pages = {
+              portal: ['https://skohscripts.github.io/wip/fr/progress/', 'wip', './../', false, 'fr'],
+              hermes: ['https://skohscripts.github.io/hermes/spec/x/', 'hermes', '../../', false, 'en'],
+              user: ['https://skohscripts.github.io/Kairos/en/story/', 'Kairos', '../../', false, 'en'],
+              docs: ['https://skohscripts.github.io/Kairos/docs/spec/sync/', 'Kairos', '../../', true, 'en'],
+              local: ['http://localhost:8000/Kairos/docs/spec/sync/', 'Kairos', '../../', true, 'en'],
+            };
+            const served = {'/Kairos/search-index.json': user, '/Kairos/docs/search-index.json': specs,
+              '/wip/search-index.json': [], '/hermes/search-index.json': []};
+            const out = {};
+            for (const [name, [url, site, root, inSub, lang]] of Object.entries(pages)) {
+              const asked = [];
+              const fetchIndex = async (rel) => {
+                const path = new URL(rel, url).pathname; asked.push(path);
+                if (fail && fail === path || !served[path]) return {ok: false, json: async () => { throw 1; }};
+                return {ok: true, json: async () => served[path]};
+              };
+              const origin = new URL(url).origin;
+              const loaded = await Promise.all(w.sources(site, root, links, origin, inSub).map((s) => w.load(s, fetchIndex, lang)));
+              out[name] = {asked, groups: w.searchAll(loaded, 'search').map((g) => ({label: g.label, total: g.total,
+                shown: g.hits.length, first: new URL(g.base + g.hits[0].e.u, url).pathname}))};
+            }
+            console.log(JSON.stringify(out));
+            """, links=LINKS, user=user, specs=specs, fail=None)
+        k, ks = "Kairos", "Kairos · specifications"
+        for name in ("portal", "hermes", "user"):
+            self.assertEqual(["/Kairos/search-index.json", "/Kairos/docs/search-index.json"],
+                             [a for a in got[name]["asked"] if "Kairos" in a], name)
+        expected = {
+            "portal": [(k, 10, 8, "/Kairos/fr/p0/"), (ks, 12, 8, "/Kairos/docs/spec/s0/")],  # page in French: its entries
+            "hermes": [(k, 10, 8, "/Kairos/en/p0/"), (ks, 12, 8, "/Kairos/docs/spec/s0/")],
+            "user": [(k, 10, 8, "/Kairos/en/p0/"), (ks, 12, 8, "/Kairos/docs/spec/s0/")],
+            "docs": [(ks, 12, 8, "/Kairos/docs/spec/s0/"), (k, 10, 8, "/Kairos/en/p0/")],  # R15: the sub-site first
+            "local": [(ks, 12, 8, "/Kairos/docs/spec/s0/"), (k, 10, 8, "/Kairos/en/p0/")],  # R8: off the origin too
+        }
+        for name, groups in expected.items():
+            self.assertEqual(groups, [(g["label"], g["total"], g["shown"], g["first"]) for g in got[name]["groups"]], name)
+        self.assertEqual(["/Kairos/docs/search-index.json", "/Kairos/search-index.json"], got["local"]["asked"])
+        # R11: one index failing leaves the other group, on a page of each kind.
+        for fail, left in (("/Kairos/docs/search-index.json", k), ("/Kairos/search-index.json", ks)):
+            again = node("""
+                const served = {'/Kairos/search-index.json': user, '/Kairos/docs/search-index.json': specs};
+                const fetchIndex = async (rel) => { const path = new URL(rel, 'https://skohscripts.github.io/Kairos/docs/spec/a/').pathname;
+                  if (path === fail || !served[path]) throw new TypeError('network');
+                  return {ok: true, json: async () => served[path]}; };
+                const loaded = await Promise.all(w.sources('Kairos', '../../', links, 'https://skohscripts.github.io', true)
+                  .map((s) => w.load(s, fetchIndex, 'en')));
+                console.log(JSON.stringify(w.searchAll(loaded, 'search').map((g) => g.label)));
+                """, links=LINKS, user=user, specs=specs, fail=fail)
+            self.assertEqual([left], again, fail)
 
     @needs_node
     def test_theme_choice(self):

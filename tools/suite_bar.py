@@ -17,12 +17,30 @@ ORIGIN = "https://skohscripts.github.io"
 # repository's case: /Kairos/, never /kairos/.
 SITES = (("wip", "[wip]", f"{ORIGIN}/wip/"), ("hermes", "HERMES", f"{ORIGIN}/hermes/"),
          ("Kairos", "Kairos", f"{ORIGIN}/Kairos/"))
+# suite-bar R14: a site's sub-site, the folder the documentation-site generator builds under its address, and the word
+# that names its group ("Kairos · specifications") in each of the bar's languages.
+SUBSITES = {"Kairos": ("docs/", {"en": "specifications", "fr": "spécifications", "de": "Spezifikationen",
+                                 "es": "especificaciones", "it": "specifiche", "ru": "спецификации"})}
 TEXT = {
     "en": {"suite": "[wip] suite", "search": "Search the suite", "results": "Search results", "one": "1 result",
            "many": "{n} results", "none": 'No result for "{q}"', "dark": "Dark theme"},
     "fr": {"suite": "Suite [wip]", "search": "Rechercher dans la suite", "results": "Résultats de la recherche",
            "one": "1 résultat", "many": "{n} résultats", "none": "Aucun résultat pour « {q} »",
            "dark": "Thème sombre"},
+    # Words of the Kairos app and site for the same notions (theme_dark, filter_search), reviewed in #45. Russian has
+    # three plural forms: its "several" puts the number after a colon, right for every n.
+    "de": {"suite": "[wip]-Suite", "search": "In der Suite suchen", "results": "Suchergebnisse",
+           "one": "1 Ergebnis", "many": "{n} Ergebnisse", "none": "Kein Ergebnis für „{q}“",
+           "dark": "Dunkles Design"},
+    "es": {"suite": "Suite [wip]", "search": "Buscar en la suite", "results": "Resultados de la búsqueda",
+           "one": "1 resultado", "many": "{n} resultados", "none": "Ningún resultado para «{q}»",
+           "dark": "Tema oscuro"},
+    "it": {"suite": "Suite [wip]", "search": "Cerca nella suite", "results": "Risultati della ricerca",
+           "one": "1 risultato", "many": "{n} risultati", "none": "Nessun risultato per «{q}»",
+           "dark": "Tema scuro"},
+    "ru": {"suite": "Набор [wip]", "search": "Искать в наборе", "results": "Результаты поиска",
+           "one": "1 результат", "many": "Результатов: {n}", "none": "Нет результатов для «{q}»",
+           "dark": "Темная тема"},
 }
 # suite-bar R13: applies a kept choice before the first paint; a refused storage leaves the system's theme.
 THEME_LINE = ('<script>try{var t=localStorage.getItem("wip-theme");'
@@ -44,18 +62,25 @@ def head(root):
             f'<script src="{root}suite/suite.js" defer></script>')
 
 
-def bar(site, language, root):
+def bar(site, language, root, sub=False):
     """suite-bar R1, R2, R4, R5: the bar of a page of `site` ("wip", "hermes" or "Kairos") in `language` (its
-    <html lang>); the field and the theme control stay hidden until the script runs."""
+    <html lang>); the field and the theme control stay hidden until the script runs. A language with no texts reads
+    English and says so with lang="en" (R5). `sub`: the page is in the site's sub-site (R15)."""
+    if sub and site not in SUBSITES:
+        raise ValueError(f"{site} has no sub-site")
     text = TEXT.get(language, TEXT["en"])
+    fallback = ' lang="en"' if language not in TEXT else ""
     e = html.escape
     links = []
     for key, name, url in SITES:
         if key == "wip" and language == "fr":
             url += "fr/"
         current = ' aria-current="true"' if key == site else ""
+        if key in SUBSITES:  # R14: the folder and the group's name, for the pages of every site
+            folder, words = SUBSITES[key]
+            current += f' data-sub="{folder}" data-sub-label="{e(name)} · {e(words.get(language, words["en"]))}"'
         links.append(f'<a href="{url}" data-site="{key}"{current}>{e(name)}</a>')
-    return f"""<div class="suite-bar" data-site="{e(site)}" data-root="{e(root)}" data-one="{e(text['one'])}" \
+    return f"""<div class="suite-bar"{fallback} data-site="{e(site)}" data-root="{e(root)}"{" data-in-sub" if sub else ""} data-one="{e(text['one'])}" \
 data-many="{e(text['many'])}" data-none="{e(text['none'])}">
 <nav aria-label="{e(text['suite'])}">{"".join(links)}</nav>
 <button class="suite-theme" type="button" aria-pressed="false" hidden>{MOON}<span class="suite-hidden">\

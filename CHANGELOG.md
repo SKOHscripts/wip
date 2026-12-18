@@ -4,6 +4,28 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
+## 1.2.0 (2026-12-18)
+
+Moving a pin from 1.1.0: a tool that builds its site with the generator adds `"site"` to its `docs-site.json`
+(`"hermes"` or `"Kairos"`), since the pages' own search field is replaced by the suite bar's; without the key the pages
+still build, with no bar and no search field. Nothing else changes in what the tools take from wip.
+
+### Added
+
+- Documentation-site generator: the pages show the suite bar, with the search across the sites and the shared light or
+  dark choice, when `docs-site.json` sets `site` (#42).
+- Documentation-site generator: a spec with no `Status:` line of the suite format has no badge and is in no count, and
+  the home page says how many there are; a README link to one of its own headings below the introduction goes to the
+  repository (#44).
+
+### Changed
+
+- Documentation-site generator: the search field of the pages is the suite bar's; the results are grouped by site, no
+  longer by section (#42).
+- Documentation-site generator: an image from another origin fails the build, except in the home description taken
+  from the README, where it is left out, as is indented HTML (#44).
+- Decision 0005: the release gate of Kairos starts with 4.8.0 (#34).
+
 ## 1.1.0 (2026-12-17)
 
 Nothing changes in what the tools already take from wip: moving a pin from 1.0.0 needs no change in HERMES or Kairos.

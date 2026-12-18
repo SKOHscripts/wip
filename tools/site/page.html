@@ -1,43 +1,36 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="@@LANG@@" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@TITLE@@ · @@NAME@@</title>
 <meta name="description" content="@@DESCRIPTION@@">
 @@ICON@@
+@@SUITEHEAD@@
 <link rel="stylesheet" href="@@ROOT@@style.css">
 <script>document.documentElement.className = "js";</script>
-<script src="@@ROOT@@suite/suite.js" defer></script>
-<script src="@@ROOT@@site.js" defer data-root="@@ROOT@@"></script>
+<script src="@@ROOT@@site.js" defer></script>
 </head>
 <body class="page-@@KIND@@">
-<a class="skip" href="#content">Skip to content</a>
-<header class="topbar">
+@@SUITEBAR@@<a class="skip"@@CHROME@@ href="#content">Skip to content</a>
+<header class="topbar"@@CHROME@@>
   <button class="menu" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Menu">
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
   </button>
   <a class="brand" href="@@ROOT@@">@@LOGO@@<span>@@NAME@@</span></a>
-  <div class="search" role="search">
-    <label class="visually-hidden" for="search">Search the documentation</label>
-    <input id="search" type="search" placeholder="Search  /" autocomplete="off" spellcheck="false"
-      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
-    <div id="search-results" class="results" role="listbox" aria-label="Search results" hidden></div>
-    <p id="search-status" class="visually-hidden" role="status" aria-live="polite"></p>
-  </div>
   <a class="repo" href="@@REPO@@">Repository</a>
 </header>
 <div class="layout">
-  <nav id="sidebar" class="sidebar" aria-label="Documentation">@@NAV@@</nav>
+  <nav id="sidebar" class="sidebar" aria-label="Documentation"@@CHROME@@>@@NAV@@</nav>
   <main id="content" class="content" tabindex="-1">
     <article>
-      <header class="page-head">@@HEADER@@</header>
+      <header class="page-head"@@HEADLANG@@>@@HEADER@@</header>
       @@TOC@@
       <div class="doc">
 @@BODY@@
       </div>
     </article>
-    <footer class="foot"><span>@@EDIT@@</span><span>@@STAMP@@</span></footer>
+    <footer class="foot"@@CHROME@@><span>@@EDIT@@</span><span>@@STAMP@@</span></footer>
   </main>
 </div>
 </body>

@@ -9,15 +9,17 @@ import pathlib
 import re
 import tempfile
 import unittest
+import unittest.mock
 
 import make_site as ms
+import suite_bar
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STAMP = "0123456789abcdef0123456789abcdef01234567"
 # The configuration of a tool with every section (the HERMES one); the fixture below is invented.
 CONFIG = {"name": "HERMES", "logo": "assets/logo.svg", "sections": ms.SECTIONS,
           "about": [["index", "What HERMES does"], ["story", "Story"], ["roadmap", "Roadmap"], ["use", "Using HERMES"]],
-          "decision_issue": True}
+          "decision_issue": True, "site": "hermes"}
 DATE = "2026-12-04"
 
 SYNC_SPEC = """# Sync
@@ -185,7 +187,7 @@ class SiteTest(unittest.TestCase):
         page = files["spec/sync/index.html"]
         self.assertIn('<a class="skip" href="#content">Skip to content</a>', page)
         self.assertIn('<a class="brand" href="../../">', page)
-        self.assertIn('id="search"', page)
+        self.assertNotIn('id="search"', page)  # the bar's field is the only one (R12)
         self.assertIn('<a class="repo" href="https://github.com/SKOHscripts/hermes">', page)
         self.assertIn('<details open><summary>Specifications</summary>', page)
         self.assertIn('<a href="../../spec/sync/" aria-current="page">Sync</a>', page)
@@ -288,17 +290,100 @@ class SiteTest(unittest.TestCase):
         self.assertIn("sync.py", by_url["spec/sync/#design"]["i"])
         self.assertIn("Items drift.", by_url["spec/sync/#problem-and-goal"]["x"])
         self.assertEqual("Specifications", by_url["spec/sync/#r1"]["s"])
-        self.assertIn('fetch(root + "search-index.json")', files["site.js"])
-        # The engine is the suite's (suite-bar spec), served by the site and loaded before site.js.
+        # The engine and the search are the suite's (suite-bar spec), served by the site and loaded before site.js.
+        self.assertNotIn("search-index", files["site.js"])
         self.assertIn("exports.wipSuite", files["suite/suite.js"])
-        self.assertIn('<script src="../../suite/suite.js" defer></script>\n<script src="../../site.js"',
-                      files["spec/sync/index.html"])
+        page = files["spec/sync/index.html"]
+        self.assertEqual(1, page.count("suite/suite.js"))
+        self.assertLess(page.index("suite/suite.js"), page.index("site.js"))
         # On the real repository: the index and every page stay under budget.
         real, _ = ms.build(ROOT, STAMP, DATE)
         self.assertLess(len(real["search-index.json"]), 1_500_000)
         for name, content in real.items():
             if name.endswith(".html"):
                 self.assertLess(len(content), 200_000, name)
+
+    def test_suite_bar_on_every_page(self):
+        """docs-site R19: with a `site`, every page starts with that site's bar, written by the helper, above the top
+        bar; the bar's head lines come before the stylesheet; the site serves the bar's files; one search field."""
+        files, _ = self.build()
+        pages = [name for name in files if name.endswith(".html")]
+        self.assertIn("code/index.html", pages)
+        for name in pages:
+            page = files[name]
+            root = "./" if name == "index.html" else "../" * name.count("/")
+            body = page[page.index("<body"):]
+            self.assertEqual(1, page.count('class="suite-bar"'), name)
+            self.assertIn(suite_bar.bar("hermes", "en", root) + "\n", body, name)
+            self.assertIn(suite_bar.head(root), page, name)
+            self.assertLess(page.index("suite/suite.css"), page.index("style.css"), name)
+            self.assertLess(body.index("suite-bar"), body.index('class="skip"'), name)
+            self.assertLess(body.index('class="skip"'), body.index('class="topbar"'), name)
+            self.assertEqual(1, page.count('role="search"'), name)
+            self.assertEqual(1, page.count('role="combobox"'), name)
+            self.assertEqual(1, page.count('aria-current="true"'), name)
+            self.assertIn('data-site="hermes" aria-current="true"', page, name)
+        for path, text in suite_bar.files().items():
+            self.assertEqual(text, files[path], path)
+        for key in ("wip", "Kairos"):
+            self.write("docs-site.json", json.dumps({**CONFIG, "site": key}))
+            self.assertIn(f'data-site="{key}" aria-current="true"', self.build()[0]["index.html"])
+
+    def test_subsite_pages_tell_their_bar(self):
+        """docs-site R19: with a `site` that has a sub-site (Kairos), every page's bar says the page is in the
+        sub-site; with a `site` that has none (hermes, wip), none does."""
+        self.write("docs-site.json", json.dumps({**CONFIG, "site": "Kairos"}))
+        files, _ = self.build()
+        pages = [name for name in files if name.endswith(".html")]
+        for name in pages:
+            root = "./" if name == "index.html" else "../" * name.count("/")
+            self.assertIn(suite_bar.bar("Kairos", "en", root, True) + "\n", files[name], name)
+            self.assertEqual(1, files[name].count("data-in-sub"), name)
+        for key in ("hermes", "wip"):
+            self.write("docs-site.json", json.dumps({**CONFIG, "site": key}))
+            self.assertNotIn("data-in-sub", "".join(f for n, f in self.build()[0].items() if n.endswith(".html")))
+
+    def test_no_bar_without_site(self):
+        """docs-site R19: without a `site`, the pages show no bar, no search field and no theme control, and still
+        load the engine's script for the filters; the index is still written; wip's own documents are such a site."""
+        config = {k: v for k, v in CONFIG.items() if k != "site"}
+        self.write("docs-site.json", json.dumps(config))
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        for name, page in files.items():
+            if name.endswith(".html"):
+                for gone in ("class=\"suite-bar\"", "suite-search", "suite-theme", "suite/suite.css", "wip-theme", 'id="search"'):
+                    self.assertNotIn(gone, page, name)
+                self.assertEqual(1, page.count("suite/suite.js"), name)
+        self.assertIn("search-index.json", files)
+        real, _ = ms.build(ROOT, STAMP, DATE)
+        self.assertNotIn(b"class=\"suite-bar\"", real["index.html"])
+
+    def test_stylesheet_follows_choice(self):
+        """docs-site R19: the dark colours apply under the kept choice and, with no choice, under the system's dark
+        setting, the same values both ways; the light colours are the defaults."""
+        css = (ROOT / "tools" / "site" / "style.css").read_text(encoding="utf-8")
+        chosen = re.search(r':root\[data-theme="dark"\] \{(.*?)\n\}', css, re.S).group(1)
+        system = re.search(r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{(.*?)\n  \}\n\}',
+                           css, re.S).group(1)
+        values = lambda block: re.findall(r"(--[\w-]+): ([^;]+);", block)
+        self.assertEqual(values(chosen), values(system))
+        self.assertGreater(len(values(chosen)), 20)
+        self.assertIn("--bg: #11161d", chosen)
+        self.assertIn("color-scheme: light dark", css)
+        self.assertNotRegex(css, r"@media \(prefers-color-scheme: dark\) \{\s*:root \{")
+
+    def test_room_under_the_bar(self):
+        """docs-site R19: the sidebar, the table of contents and the phone-width sidebar leave out the part of the suite
+        bar still on screen, which site.js measures (`--bar`) on load, scroll and resize."""
+        css = (ROOT / "tools" / "site" / "style.css").read_text(encoding="utf-8")
+        for selector in (r"\n\.sidebar \{", r"\n\.toc \{", r"\.js \.sidebar \{"):
+            rule = re.search(selector + r"[^}]*\}", css).group(0)
+            self.assertIn("var(--bar, 0px)", rule, selector)
+        js = (ROOT / "tools" / "site" / "site.js").read_text(encoding="utf-8")
+        self.assertIn('setProperty("--bar"', js)
+        for event in ('"scroll"', '"resize"'):
+            self.assertIn(event, js)
 
     def test_output_is_deterministic(self):
         """docs-site R15: same content and stamp, same bytes."""
@@ -357,6 +442,64 @@ class SiteTest(unittest.TestCase):
         self.assertIn("woff2", files["style.css"])
         self.assertIn("fonts/IBMPlexSans-Regular-Latin1.woff2", files)
 
+    def test_spec_without_status_line_has_no_badge_and_no_count(self):
+        """docs-site R20, R4, R10: a spec with no `Status:` line has no badge, is in no count and has no gap
+        "not implemented yet", and its code citations stay checked (R16); a status line of the suite format still gives
+        its badge."""
+        self.write("docs/spec/old.md", "# Old\n\n_Role: an older spec._\n\n"
+                   "Statut : implémenté.\n\n## 1. Business need\n\n- **R1.** It works.\n")
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        self.assertNotIn("badge", re.search(r"<h1>Old.*?</h1>", files["spec/old/index.html"]).group(0))
+        self.assertIn('<h1>Sync<span class="badge ok">implemented</span></h1>', files["spec/sync/index.html"])
+        self.assertIn("<strong>1</strong> specified, not implemented yet. <strong>1</strong> with no status line",
+                      files["index.html"])
+        row = re.search(r"<tr><td class=\"num\"><a [^>]*>old R1</a>.*?</tr>", files["traceability/index.html"]).group(0)
+        self.assertNotIn("not implemented yet", row)
+        self.assertIn("no test", row)
+        self.write("docs/spec/old.md", "# Old\n\n_Role: an older spec. Files: `app/ghost.py`._\n")
+        self.assertIn("docs/spec/old.md:3: `app/ghost.py` matches no file", self.build()[1].errors)
+
+    def test_home_leaves_out_indented_html_and_foreign_images(self):
+        """docs-site R21: the home description drops indented HTML lines and images from another origin (with the link
+        that wraps only one, and the paragraph left empty); an image of the repository stays."""
+        self.write("README.md", "# HERMES\n\n  <p align=\"center\">\n      <img src=\"x.svg\">\n  </p>\n\n"
+                   "[![CI](https://img.example.org/ci.svg)](https://ci.example.org) "
+                   "![Chat](//img.example.org/chat.svg)\n\nHERMES steers IT products.\n"
+                   "![Logo](assets/logo.svg)\n\n## Follow the work\n")
+        files, site = self.build()
+        home = files["index.html"]
+        self.assertEqual([], site.errors)
+        self.assertNotIn("img.example.org", home)
+        self.assertNotIn("ci.example.org", home)
+        self.assertNotIn("&lt;", home)
+        self.assertNotIn("<p></p>", home)
+        self.assertIn("HERMES steers IT products.", home)
+        self.assertIn('<img src="assets/logo.svg" alt="Logo" />', home)
+
+    def test_readme_link_to_heading_below_the_description(self):
+        """docs-site R22: a README link to one of its headings below the description goes to the README on the
+        repository; a link to a heading it does not have is still an error."""
+        self.write("README.md", "# HERMES\n\nSee [development](#development) and [the intro](#hermes).\n\n"
+                   "## Follow the work\n\n## Development\n")
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        self.assertIn(f'href="https://github.com/SKOHscripts/hermes/blob/{STAMP}/README.md#development"',
+                      files["index.html"])
+        self.assertIn('href="#hermes"', files["index.html"])
+        self.write("README.md", "# HERMES\n\nSee [nothing](#nothing).\n\n## Development\n")
+        self.assertEqual(["README.md:3: link to #nothing, which is not an anchor of this page"],
+                         self.build()[1].errors)
+
+    def test_image_from_another_origin_is_an_error(self):
+        """docs-site R16: an image whose address is on another origin, in a spec, fails the build with its line;
+        an image of the repository does not."""
+        self.write("docs/spec/next.md", (self.root / "docs/spec/next.md").read_text(encoding="utf-8") + "\n![badge](https://img.example.org/b.svg)\n"
+                   "![local](../../assets/logo.svg)\n")
+        errors = self.build()[1].errors
+        self.assertEqual(1, len(errors), errors)
+        self.assertRegex(errors[0], r"^docs/spec/next\.md:\d+: image from another origin: https://img\.example\.org/b\.svg$")
+
     def test_configuration(self):
         """docs-site R18: name, logo, sections, About pages and decision issue come from docs-site.json, the repository
         URL from code-map.json; a missing or invalid configuration stops the build with exit 2."""
@@ -391,6 +534,10 @@ class SiteTest(unittest.TestCase):
         self.assertIn("docs/decisions/0002-no-issue.md:3: the first line under the title must be `Status: <proposed |"
                       " accepted | rejected | superseded by NNNN> on YYYY-MM-DD. Issue: #<n>.`", site.errors)
         self.assertIn("docs-site.json:1: logo assets/gone.svg does not exist", site.errors)
+        # `site` is one of the suite's, case included.
+        self.write("docs-site.json", json.dumps({**CONFIG, "site": "kairos"}))
+        with self.assertRaisesRegex(ms.ConfigError, 'unknown site "kairos"'):
+            ms.build(self.root, STAMP, DATE)
         # Invalid configurations.
         for text, message in [
             ('{"name": "X", "sections": ["Blog"]}', 'unknown section "Blog"'),
@@ -419,6 +566,104 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn("lychee", workflow)
         _, site = ms.build(ROOT, STAMP, DATE)
         self.assertEqual([], site.errors)
+
+
+    def test_page_language(self):
+        """docs-site R23: `lang` is the language of the documents; the generator's words stay English and carry their own
+        `lang`; the bar follows the page when it has texts in its language; with `en`, nothing is added."""
+        base, _ = self.build()
+        self.assertTrue(all('<html lang="en"' in v for k, v in base.items() if k.endswith(".html")))
+        self.assertNotIn('lang="fr"', "".join(v for k, v in base.items() if k.endswith(".html")))
+        self.write("docs-site.json", json.dumps({**CONFIG, "lang": "fr"}))
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        spec = files["spec/sync/index.html"]
+        self.assertIn('<html lang="fr"', spec)
+        for part in ('<a class="skip" lang="en"', '<header class="topbar" lang="en"', 'aria-label="Documentation" lang="en"',
+                     '<details class="toc" open lang="en">', '<ul lang="fr">', '<footer class="foot" lang="en">',
+                     '<a class="anchor" lang="en"', '<a class="map" lang="en"'):
+            self.assertIn(part, spec)
+        self.assertIn('<a href="../../spec/sync/" aria-current="page" lang="fr">', spec)
+        self.assertIn('<a href="../../spec/">Index and template</a>', spec)  # the generator's label: English, no mark
+        self.assertIn('class="badge ok" lang="en"', spec)
+        self.assertIn('data-site="hermes"', spec)
+        self.assertNotIn('<div lang="en"><div class="suite-bar"', spec)
+        self.assertIn("Aucun résultat", spec)  # the bar's French texts
+        # The home page: its description is in `lang`, what the generator adds is English.
+        home = files["index.html"]
+        self.assertIn('<html lang="fr"', home)
+        self.assertIn('<header class="page-head" lang="en"><h1>HERMES documentation', home)
+        self.assertIn('<h2 id="specifications" lang="en">', home)
+        self.assertIn('<ul class="cards" lang="en">', home)
+        self.assertIn('<strong lang="en">About HERMES:</strong>', home)
+        self.assertIn('<h2 id="phases" lang="en">', home)
+        # Generated pages and the shared skills are English pages.
+        for page in ("traceability/", "decisions/", "code/", "guide/spec/"):
+            self.assertIn('<html lang="en"', files[page + "index.html"])
+        self.assertIn('<html lang="fr"', files["decisions/0001-no-delete/index.html"])
+        # A language the bar has no texts in: English bar, in its own element.
+        self.write("docs-site.json", json.dumps({**CONFIG, "lang": "pt-BR"}))
+        files, _ = self.build()
+        self.assertIn('<html lang="pt-BR"', files["spec/sync/index.html"])
+        self.assertRegex(files["spec/sync/index.html"], r'<div lang="en"><div class="suite-bar"')
+        # The entries carry no language, and a bad tag stops the build.
+        self.assertFalse(any("l" in e for e in json.loads(files["search-index.json"])))
+        self.write("docs-site.json", json.dumps({**CONFIG, "lang": "français"}))
+        with self.assertRaisesRegex(ms.ConfigError, '"lang" is not a language tag'):
+            ms.build(self.root, STAMP, DATE)
+
+    def test_index_is_cut_to_the_budget(self):
+        """docs-site R24: over the budget, every text is cut to the same, largest length that fits, with a warning;
+        titles, headings and IDs stay; within the budget, the index is written whole."""
+        files, site = self.build()
+        whole = files["search-index.json"]
+        self.assertEqual([], [w for w in site.warnings if "search-index" in w])
+        self.write("docs/spec/sync.md", SYNC_SPEC + "\n## Long\n\n" + "word " * 400 + "\n")
+        full, _ = self.build()
+        size = len(full["search-index.json"].encode())
+        budget = size - 700
+        with unittest.mock.patch.object(ms, "INDEX_BUDGET", budget):
+            files, site = self.build()
+        cut = json.loads(files["search-index.json"])
+        raw = files["search-index.json"].encode()
+        self.assertLessEqual(len(raw), budget)
+        warning = next(w for w in site.warnings if "search-index.json" in w)
+        length = int(re.search(r"cut to (\d+) characters", warning).group(1))
+        self.assertIn(f"{size} bytes, over the {budget} budget", warning)
+        original = {e["u"]: e for e in json.loads(full["search-index.json"])}
+        self.assertEqual(set(original), {e["u"] for e in cut})
+        for e in cut:
+            for key in "phsi":
+                self.assertEqual(original[e["u"]][key], e[key])
+            self.assertEqual(original[e["u"]]["x"][:length].rstrip(), e["x"])
+        # The largest length: one character more does not fit.
+        for e in cut:
+            e["x"] = original[e["u"]]["x"][:length + 1].rstrip()
+        self.assertGreater(len(json.dumps(cut, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()), budget)
+        # No room even without any text: an error.
+        with unittest.mock.patch.object(ms, "INDEX_BUDGET", 100):
+            _, site = self.build()
+        self.assertTrue(any("without any text" in e for e in site.errors))
+        # HERMES-like index within the budget: the same bytes as without the rule.
+        self.write("docs/spec/sync.md", SYNC_SPEC)
+        again, _ = self.build()
+        self.assertEqual(whole, again["search-index.json"])
+
+    def test_code_map_links_need_the_section(self):
+        """docs-site R25: the "map" link of a citation exists only with the "Code map" section; the link to the file
+        stays, and no page links to `code/` without it."""
+        files, _ = self.build()
+        self.assertIn('class="map"', files["spec/sync/index.html"])
+        sections = [s for s in ms.SECTIONS if s != "Code map"]
+        self.write("docs-site.json", json.dumps({**CONFIG, "sections": sections}))
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        self.assertNotIn("code/index.html", files)
+        pages = "".join(v for k, v in files.items() if k.endswith(".html"))
+        self.assertNotIn('class="map"', pages)
+        self.assertNotIn('href="../../code/', pages)
+        self.assertNotIn('href="code/', pages)
+        self.assertIn('class="cite" href="https://github.com/SKOHscripts/hermes/blob/', files["spec/sync/index.html"])
 
 
 if __name__ == "__main__":
