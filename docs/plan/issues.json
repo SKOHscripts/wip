@@ -121,17 +121,6 @@
       "blocked_by": []
     },
     {
-      "repo": "wip",
-      "number": 34,
-      "title": "Decision: coherent versions of wip, HERMES and Kairos",
-      "labels": [
-        "decision",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -153,28 +142,6 @@
     },
     {
       "repo": "hermes",
-      "number": 9,
-      "title": "Inventory: data safety guards (GRD)",
-      "labels": [
-        "domain: guards",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 10,
-      "title": "Inventory: connectors, cache, sync orchestration and history (PRV)",
-      "labels": [
-        "domain: providers",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 11,
       "title": "Inventory: request ↔ work item links (LNK)",
       "labels": [
@@ -186,54 +153,10 @@
     },
     {
       "repo": "hermes",
-      "number": 12,
-      "title": "Inventory: dependency engine (DEP)",
-      "labels": [
-        "domain: dependencies",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 13,
-      "title": "Inventory: backlog steering (BKL)",
-      "labels": [
-        "domain: backlog",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 14,
       "title": "Inventory: categorisation page (TRI)",
       "labels": [
         "domain: triage",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 15,
-      "title": "Inventory: CI robot WALL-E (BOT)",
-      "labels": [
-        "domain: ci robot",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 16,
-      "title": "Inventory: work queues and planner, the \"To do\" page (QUE)",
-      "labels": [
-        "domain: work queues",
         "inventory"
       ],
       "milestone": "Phase 1 - Inventory",
@@ -419,6 +342,97 @@
       "blocked_by": []
     },
     {
+      "repo": "hermes",
+      "number": 64,
+      "title": "CI: a Gradle job sometimes fails to resolve the Kotlin plugin, and passes when rerun",
+      "labels": [
+        "bug",
+        "infrastructure"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 66,
+      "title": "Slice: delivery-tracker connector, reads and guarded writes",
+      "labels": [
+        "domain: providers",
+        "enhancement"
+      ],
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 73,
+      "title": "Slice: the dependency run and native WALL-E",
+      "labels": [
+        "domain: ci robot",
+        "enhancement"
+      ],
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 84,
+      "title": "The application image prints a C++ runtime message when it is stopped by a signal",
+      "labels": [
+        "bug",
+        "domain: desktop"
+      ],
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 113,
+      "title": "Progress page and remaining time of \"Synchronise everything\" (PRV-08, PRV-09)",
+      "labels": [
+        "deferred",
+        "domain: providers",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 114,
+      "title": "Backlog: the dependencies panel, the blockages panel and the version inversion alert (DEP-15, DEP-16, DEP-17)",
+      "labels": [
+        "domain: dependencies",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 117,
+      "title": "Sync report: the view by work item after a sync (LNK-09)",
+      "labels": [
+        "deferred",
+        "domain: request links",
+        "enhancement",
+        "needs-decision"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 120,
+      "title": "Slice: the author reminders of WALL-E",
+      "labels": [
+        "domain: ci robot",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
       "repo": "Kairos",
       "number": 119,
       "title": "Team space: Jira and GitLab integrations (file import and export)",
@@ -568,6 +582,17 @@
       ],
       "milestone": "4.9.0",
       "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 357,
+      "title": "The packaged self-test prints \"pure virtual method called\" on a machine with a display",
+      "labels": [
+        "bug",
+        "distribution"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
     }
   ],
   "progress": {
@@ -576,7 +601,7 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 18,
+        "done": 19,
         "total": 20
       },
       {
@@ -597,8 +622,8 @@
         "step": 4,
         "name": "theme",
         "number": 5,
-        "done": 0,
-        "total": 3
+        "done": 1,
+        "total": 4
       },
       {
         "step": 5,
@@ -620,7 +645,7 @@
         "repo": "hermes",
         "number": 2,
         "title": "Phase 1 - Inventory",
-        "done": 0,
+        "done": 6,
         "total": 16
       },
       {
@@ -648,8 +673,8 @@
         "repo": "hermes",
         "number": 6,
         "title": "Phase 5 - Vertical slices",
-        "done": 0,
-        "total": 1
+        "done": 8,
+        "total": 12
       },
       {
         "repo": "hermes",
@@ -683,8 +708,8 @@
         "repo": "Kairos",
         "number": 18,
         "title": "4.8.0",
-        "done": 7,
-        "total": 7
+        "done": 10,
+        "total": 10
       },
       {
         "repo": "Kairos",
