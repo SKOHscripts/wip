@@ -5,7 +5,9 @@ _Role: the [wip] site, where users read what the suite is, how far it has come a
 `.github/workflows/portal.yml`, `README.md`. Tests: `tools/test_make_portal.py`._
 
 Status: implemented on 2026-12-06; R7 to R11 implemented on 2026-12-17; on the suite theme on 2026-12-18 (R2, R4 and
-R10 amended, R12 and R13 added, [#1](https://github.com/SKOHscripts/wip/issues/1)). Tickets:
+R10 amended, R12 and R13 added, [#1](https://github.com/SKOHscripts/wip/issues/1)); rendered by the suite's
+documentation-site generator on 2026-12-19 (R5 amended, R14 added,
+[#57](https://github.com/SKOHscripts/wip/issues/57)). Tickets:
 [#19](https://github.com/SKOHscripts/wip/issues/19) (this spec), [#20](https://github.com/SKOHscripts/wip/issues/20)
 (build and publish), [#36](https://github.com/SKOHscripts/wip/issues/36) (compatibility page),
 [#21](https://github.com/SKOHscripts/wip/issues/21) (suite bar and search index). Decisions:
@@ -54,7 +56,8 @@ suite theme ([theme spec](theme.md)).
   open work." It needs no script.
 - **R5.** `python3 tools/make_portal.py --out DIR` writes the site into DIR; with `--check`, it builds in memory and
   exits with status 1, listing each error with its file, when a page source is missing in one language, a relative
-  link points to nothing, or a placeholder is unknown. CI runs `--check` on every push.
+  link points to a file that does not exist or to an anchor its page does not have (the error gives the line), a
+  placeholder is unknown, or a decision has no status line. CI runs `--check` on every push.
 - **R6.** The README of wip keeps its title, its two-sentence pitch with a link to the portal, its "Progress" heading
   with one sentence and a link to `/progress/`, and its licence. The table of planned content leaves for the plan page.
 - **R7.** The Compatibility page shows, for HERMES then Kairos, a table of the tool's final releases, newest first:
@@ -86,12 +89,19 @@ suite theme ([theme spec](theme.md)).
   compatibility snapshot (R7), in the monospace, or "No release yet" ("Aucune version publiée") when it has none; with
   no snapshot, no chip. In a card, the first paragraph is the description, the next ones are smaller and grey, and the
   last one, a link alone, is the card's one action.
+- **R14.** The portal's pages are rendered by the suite's documentation-site generator
+  ([docs-site spec](docs-site.md)), as the pages of the tools' documentation sites are: its Markdown (CommonMark and
+  tables), its heading anchors (docs-site R8), its rewriting of links and its issue links (docs-site R11), and its
+  errors on links (docs-site R16). The portal's own are its list of pages in two languages (R2, R3), its header (R10),
+  its generated blocks (R2, R4, R7, R12, R13) and its search index (R11). `--fetch` (R8) runs without the generator
+  and its dependencies.
 
 ### Business rules and data
 
 - Page sources: `portal/en/<page>.md` and `portal/fr/<page>.md` for Home (`index`), Progress (`progress`),
   Compatibility (`compatibility`) and Story (`story`). A source may contain `{{summary}}`, `{{progress}}` (the legend
   and the blocks of R2, the Gantt charts inside them), `{{steps}}` and `{{compatibility}}`, replaced at build time.
+  Only these sources take placeholders: in the plan or in a decision, `{{…}}` is text.
 - Progress and Gantt come from `docs/plan/issues.json` through `tools/make_gantt.py` (`schedule`, `group_of`, `bar`):
   the portal shows what the daily refresh committed. A percentage is rounded down, 100 % only when all is done; a
   part with no issue shows "—" and "0 / 0". In a block, a section's name drops the repository's ("Step 1
@@ -104,8 +114,13 @@ suite theme ([theme spec](theme.md)).
 - Links in the sources are relative paths to repository files, so they also work on GitHub. At build time, a link to
   a published source becomes a link to its page (a page source, the plan, a decision, `docs/decisions/` for the
   register, and `docs/plan/gantt.md` for the Progress page, which shows the chart); a link to any other file of the
-  repository becomes its GitHub address; an external link or an anchor is kept. Links between pages are relative, so
-  the portal works under any address.
+  repository becomes its GitHub address; an external link is kept. A link to an anchor names a heading of the page's
+  Markdown source, in the page or in another one: an anchor that source does not have is an error (R5), the headings
+  of a generated block included, which are not link targets. Links between pages are relative, so the portal works
+  under any address.
+- An issue number written `#n` in the text of a page, outside a link and outside code, links to issue `n` of wip
+  (docs-site R11). The generator's other references (requirements, code citations, spec file names, feature IDs) are
+  not linked: the portal publishes no spec, no inventory and no code map.
 - The Compatibility page source holds `{{compatibility}}`: for each tool, a heading with its name, then its table
   (R7). Columns: "<tool> version", "wip version", "Compatible <other tool> versions" ("Version de <tool>",
   "Version de wip", "Versions compatibles de <other tool>").
@@ -150,8 +165,9 @@ suite theme ([theme spec](theme.md)).
 
 ### Non-functional requirements
 
-- Standard library only: the portal does not need the pinned dependencies of the documentation site (`--fetch` calls
-  the `gh` and `git` command lines).
+- The build and the check need the pinned dependencies of the documentation-site generator
+  (`tools/requirements-site.txt`, [docs-site spec](docs-site.md)). `--fetch` runs on the standard library alone, with
+  the `gh` and `git` command lines: the daily refresh installs nothing.
 - No third party at run time: no script, font or stylesheet from another origin; the theme's fonts are served by the
   portal under `suite/fonts/`. No JavaScript but the suite bar's (R10): its head line and `suite/suite.js`, served by
   the portal; every page reads, every link works and every block opens and folds without it. No page carries a
@@ -161,14 +177,14 @@ suite theme ([theme spec](theme.md)).
 
 ### Success criteria
 
-- R1: the workflow builds on push and after "Suite Gantt refresh" (`tools/test_make_portal.py::PortalTest.test_workflow_triggers`).
+- R1: the workflow builds on push and after "Suite Gantt refresh", with the generator's pinned dependencies (`tools/test_make_portal.py::PortalTest.test_workflow_triggers`).
 - R2, R3: the built site holds every page in its languages, with the menu and the language link (`tools/test_make_portal.py::PortalTest.test_pages_and_menu`).
-- R2: the Markdown subset renders without loss (`tools/test_make_portal.py::PortalTest.test_markdown_subset`); links to the sites of the suite keep the repository's case (`tools/test_make_portal.py::PortalTest.test_site_links_keep_the_repository_case`).
+- R2: links to the sites of the suite keep the repository's case (`tools/test_make_portal.py::PortalTest.test_site_links_keep_the_repository_case`).
 - R4: the chart of a repository puts each of its issues in its wave, links it, marks a decision with its chip, says
   when there is no open work, and runs to the last wave of the suite (`tools/test_make_portal.py::PortalTest.test_gantt_html`).
 - R2, R4: the legend, then one open block per repository with its total, its text bars and its chart, in both
   languages (`tools/test_make_portal.py::PortalTest.test_progress_blocks`).
-- R5: a missing French source, a broken link, an unknown placeholder and a bad status line are reported (`tools/test_make_portal.py::PortalTest.test_check_reports_errors`); `--out` writes the site (`tools/test_make_portal.py::PortalTest.test_out_writes_the_site`); the repository's portal builds (`tools/test_make_portal.py::PortalTest.test_repository_portal_builds`).
+- R5: a missing French source, a broken link and a missing anchor with their line, an unknown placeholder and a bad status line are reported (`tools/test_make_portal.py::PortalTest.test_check_reports_errors`); `--out` writes the site (`tools/test_make_portal.py::PortalTest.test_out_writes_the_site`); the repository's portal builds (`tools/test_make_portal.py::PortalTest.test_repository_portal_builds`).
 - R6: the README holds the portal links and no planned-content table (`tools/test_make_portal.py::PortalTest.test_readme_points_to_portal`).
 - R7: the table groups the releases before versions, links each version, and shows a pin that is no release, a
   missing, a `*` and an invalid `suite.json`, a tool without release and a missing snapshot, in both languages (`tools/test_make_portal.py::PortalTest.test_compatibility_html`); the page is built in both languages and in the menu (`tools/test_make_portal.py::PortalTest.test_pages_and_menu`).
@@ -185,13 +201,18 @@ suite theme ([theme spec](theme.md)).
   awaited, "None" for empty lines, in both languages (`tools/test_make_portal.py::PortalTest.test_summary_html`).
 - R13: Home's title in the monospace, its level-3 sections as cards in one grid, a release chip, "No release yet", no
   chip without a snapshot or for a title that is no tool, other pages without cards (`tools/test_make_portal.py::PortalTest.test_home_cards`).
+- R14: a page renders CommonMark as the documentation sites do (bold around a link, nested lists, a table in the
+  theme's card, code, a quote), links an issue number, keeps a placeholder written as code, and carries no heading
+  link of the documentation site (`tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`);
+  `make_portal.py` loads without the generator's dependencies, as `--fetch` needs
+  (`tools/test_make_portal.py::PortalTest.test_fetch_needs_no_site_dependency`).
 
 ### Out of scope / deferred
 
 - **Custom domain**: [#22](https://github.com/SKOHscripts/wip/issues/22).
-- **Rebuilding the portal on the shared documentation generator** ([docs-site spec](docs-site.md)), as decision 0002
-  plans: the generator is in wip since [#18](https://github.com/SKOHscripts/wip/issues/18), and the portal keeps
-  `make_portal.py` until that is done.
+- **The documentation sites' page layout** (sidebar, table of contents, heading links, status badges): the portal
+  keeps its own header and pages (R10), the approved look; and `make_site.py --out` does not build the portal, which
+  is no configuration of the documentation site; see § Decisions.
 - **Compatibility**: the released versions inside a range are not listed, the range is shown as written; the versions
   of wip have no table of their own (`CHANGELOG.md` and its releases list them); a tool's release does not refresh the
   page at once, since a tool cannot start a wip workflow without a personal token (as for the Gantt, [gantt spec](gantt.md)).
@@ -200,25 +221,32 @@ suite theme ([theme spec](theme.md)).
 
 ### Design
 
-`tools/make_portal.py` reads the sources, renders Markdown with a small renderer for the subset the pages use
-(`markdown`: headings with anchors, paragraphs, nested lists, tables in a `table-card`, block quotes, fenced code,
-bold, italic, inline code, links, images), inserts the generated blocks, wraps each page in one HTML template (`wrap`:
-the suite bar of `suite_bar.head` and `suite_bar.bar`, `suite/theme.css`, then `style.css`; the header's menu and
-language link, footer), and writes `index.html` files, one folder per page, with `style.css` (the text of
-`tools/portal/style.css`, `STYLESHEET`), the bar's and the theme's files (`suite_bar.files`, `suite_bar.fonts`, the
-fonts written as bytes) and `search-index.json`. It imports `make_gantt` for the schedule (`schedule`, `group_of`)
-and the progress bars (`bar`):
+`tools/make_portal.py` lists the portal's pages and has the documentation-site generator, `tools/make_site.py`,
+render them (R14; [docs-site spec](docs-site.md) § Interfaces). `build` makes a `Site` with one `Doc` per page: the
+page sources of each language, the plan, each decision, and the register, written in Markdown from each decision's
+title and status line (the generator's `DECISION_STATUS_RE`). A `Doc` without text stands for `docs/plan/gantt.md` at
+the Progress page's address, so that a link to the chart leads there. The generator's `parse` gives each page its
+tokens and anchors, `Renderer.rewrite` its links, their checks and the issue links, and the generator's Markdown
+renderer (`markdown`) its HTML, with tables in the theme's `table-card`. The generator leaves a page's title to the
+template: `build` writes it, in the monospace on Home (R13). It then inserts the generated blocks, wraps each page in
+the portal's one HTML template (`wrap`: the suite bar of `suite_bar.head` and `suite_bar.bar`, `suite/theme.css`,
+then `style.css`; the header's menu and language link, footer; links from the generator's `rel`), and writes
+`index.html` files, one folder per page, with `style.css` (the text of `tools/portal/style.css`, `STYLESHEET`), the
+bar's and the theme's files (`suite_bar.files`, `suite_bar.fonts`, the fonts written as bytes) and
+`search-index.json`. It imports `make_gantt` for the schedule (`schedule`, `group_of`) and the progress bars (`bar`),
+and `make_site` inside `build` only, so that `--fetch` loads without the generator's dependencies:
 
-- `build(root, snapshot)` returns every file of the site, or raises `BuildError` with all the errors at once;
-- `make_href` rewrites the links of a page (business rules), and `page_of_source` says which page a file becomes;
+- `build(root, snapshot)` returns every file of the site, or raises `BuildError` with all the errors at once: the
+  portal's (a missing source, an unknown placeholder, a status line) and the generator's (links, with their line);
 - `summary_html`, `progress_html` and `steps_markdown` produce `{{summary}}`, `{{progress}}` and `{{steps}}`
-  (`compatibility_html` produces `{{compatibility}}`, below); a placeholder stands alone in its paragraph;
+  (`compatibility_html` produces `{{compatibility}}`, below); a placeholder stands alone in its paragraph.
+  `{{steps}}` is Markdown, put in the source before it is rendered, so the lines after it are counted from there in
+  an error; the others are HTML, put in place of their paragraph once the page is rendered;
   `parts` gives each repository's steps, phases or versions, `progress_html` calls `gantt_html` per repository, and
   `issue_link` writes an issue's link in the monospace;
 - `cards` turns Home's level-3 sections into cards (`CARD`), with the release chip from `portal/compatibility.json`,
   after the home's title gets the class `brand` (R13);
-- the decision register reads each decision's title and status line (`STATUS`);
-- `search_entries` cuts each rendered page at the headings `markdown` wrote (`HEADING`), so the index's anchors are
+- `search_entries` cuts each rendered page at the headings the generator wrote (`HEADING`), so the index's anchors are
   the page's own, and `plain` turns each part into text (`BLOCK_TAG`); `section_of` gives the menu entry of a page,
   for the menu and for `s` (R11);
 - the colours, light and dark, are the theme's tokens: `tools/portal/style.css` holds the portal's layout only (the
@@ -242,6 +270,7 @@ token, which starts no `push` workflow: `workflow_run` is what republishes the p
 ### Interfaces
 
 ```bash
+pip install --require-hashes -r tools/requirements-site.txt   # once, in a virtual environment: for --out and --check
 python3 tools/make_portal.py --out _site   # build
 python3 tools/make_portal.py --check       # CI
 python3 tools/make_portal.py --fetch       # refresh portal/compatibility.json from GitHub (gh, git)
@@ -258,7 +287,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | Req. | Code | Tests |
 |------|------|-------|
 | R1 | `.github/workflows/portal.yml` | `tools/test_make_portal.py::PortalTest.test_workflow_triggers` |
-| R2, R3 | `tools/make_portal.py::build`, `wrap`, `markdown`, `make_href`, `progress_html`, `parts`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::PortalTest.test_pages_and_menu`, `test_markdown_subset`, `test_site_links_keep_the_repository_case`, `test_progress_blocks` |
+| R2, R3 | `tools/make_portal.py::build`, `wrap`, `progress_html`, `parts`, `steps_markdown`, `portal/en/*.md`, `portal/fr/*.md` | `tools/test_make_portal.py::PortalTest.test_pages_and_menu`, `test_site_links_keep_the_repository_case`, `test_progress_blocks` |
 | R4 | `tools/make_portal.py::gantt_html`, `tools/make_portal.py::issue_link` | `tools/test_make_portal.py::PortalTest.test_gantt_html`, `test_progress_blocks` |
 | R5 | `tools/make_portal.py::main`, `build`, `.github/workflows/checks.yml` | `tools/test_make_portal.py::PortalTest.test_check_reports_errors`, `test_out_writes_the_site`, `test_repository_portal_builds` |
 | R6 | `README.md` | `tools/test_make_portal.py::PortalTest.test_readme_points_to_portal` |
@@ -269,15 +298,36 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | R11 | `tools/make_portal.py::search_entries`, `tools/make_portal.py::plain`, `tools/make_portal.py::section_of`, `tools/make_portal.py::build` | `tools/test_make_portal.py::PortalTest.test_search_index` |
 | R12 | `tools/make_portal.py::summary_html`, `tools/make_portal.py::parts` | `tools/test_make_portal.py::PortalTest.test_summary_html` |
 | R13 | `tools/make_portal.py::cards`, `tools/make_portal.py::CARD`, `tools/make_portal.py::build`, `portal/en/index.md`, `portal/fr/index.md` | `tools/test_make_portal.py::PortalTest.test_home_cards` |
+| R14 | `tools/make_portal.py::build`, `tools/make_site.py::markdown`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.rewrite`, `.github/workflows/portal.yml` | `tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`, `tools/test_make_portal.py::PortalTest.test_fetch_needs_no_site_dependency` |
 
 ### Decisions and pitfalls
 
 - **A minimal generator now** (owner, 2026-12-06): the portal comes before the shared generator of #18. Rejected:
-  waiting for #18, which leaves users without a site for a whole step.
-- **Standard library, a Markdown subset** (2026-12-06): `tools/` stays dependency-free; the pages are ours, so their
-  Markdown can stay simple. Rejected: `markdown-it-py`, which #18 may bring with the shared generator.
-  Pitfall: bold around a link, `**[name](url)**`, is not rendered and shows its asterisks; write the bold inside the
-  label, `[**name**](url)` (#41, 2026-12-17).
+  waiting for #18, which leaves users without a site for a whole step. **Done on 2026-12-19** (#57): the shared
+  generator renders the portal's pages, see "The generator's passes" below.
+- **Standard library, a Markdown subset** (2026-12-06; **superseded on 2026-12-19**, #57): `tools/` stayed
+  dependency-free and the portal had a renderer of its own for the Markdown its pages used. It is gone: the pages are
+  rendered by `markdown-it-py`, through the generator, and so is its pitfall (bold around a link, `**[name](url)**`,
+  showed its asterisks, #41).
+- **The generator's passes, the portal's own pages and layout** (2026-12-19, #57). What the two generators held twice
+  was the engine: a Markdown renderer, the rewriting and the checks of links, the anchors. The portal takes them
+  from `make_site.py`, so a rule of Markdown or of links is written once for the three sites. What `make_portal.py`
+  keeps is the portal's own: its pages in two languages, its header and menu, its blocks generated from data, its
+  search index over them, `--fetch`. Rejected: building the portal with `make_site.py --out` from a configuration:
+  the generator would gain a second page layout, pages in two languages side by side, pages outside its sections
+  and a hook for blocks generated from data, all for one consumer, and HERMES and Kairos would carry them at every
+  pin (the docs-site spec rejects configurable sections on the same ground); giving the portal the documentation
+  layout (sidebar, table of contents), a new look the owner did not ask for: the portal's look is the approved base
+  (2026-12-18, [theme spec](theme.md)).
+- **No heading link, no status badge** (2026-12-19, #57): `build` runs the generator's `Renderer.rewrite`, not
+  `Renderer.render`, which adds a link icon to every heading (docs-site R8) that the documentation site's stylesheet
+  draws; and a decision is a page like the others, so its status line stays a line of text under its title, where the
+  generator would turn it into a badge. The pages read as before. Rejected: taking both, a change of look.
+- **The build needs the generator's dependencies, the fetch does not** (2026-12-19, #57): `portal.yml` installs
+  `tools/requirements-site.txt` on Python 3.11, as `checks.yml` does. `make_portal.py` imports `make_site` inside
+  `build`, so the daily refresh keeps running `--fetch` on the runner's Python. Rejected: installing the
+  dependencies in the daily refresh, where a failed download would stop the Gantt refresh for a step that does not
+  use them.
 - **Gantt in HTML and CSS** (2026-12-06): the portal serves no third-party script, and Mermaid would have to be bundled
   (several MB). Rejected: Mermaid in the page; an SVG rendered in CI with Node. It is a table: one column per wave,
   the bar a cell with its wave written for screen readers; a decision is named by its chip (2026-12-18, below). The Kairos version markers of
@@ -296,6 +346,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   refresh just pushed, not the one that started the refresh.
 - **The same renderer in Kairos** (2026-12-06): Kairos needs a standard-library Markdown renderer for its own pages
   (Kairos spec `site-utilisateur.md`) and holds a copy, in its own conventions, until the shared generator of #18.
+  The portal's is gone since #57; Kairos's copy is Kairos's to keep or replace.
 - **GitHub Pages paths are case-sensitive** (2026-12-06): a project site lives under its repository's name as written,
   `skohscripts.github.io/Kairos/`; `/kairos/` is a 404. The first portal linked the lowercase form;
   `test_site_links_keep_the_repository_case` checks every `skohscripts.github.io/<name>` link of the portal sources, the
@@ -355,10 +406,11 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   the lines by hand in the sources (stale within a day).
 - **Cards from level-3 sections** (2026-12-18, #1): the tools' texts stay in the Markdown sources, where the owner
   writes them in both languages, and the build only frames them; the chip comes from data. Rejected: the tools' texts
-  in Python; a card syntax in the Markdown subset.
+  in Python; a card syntax of the portal's own in the Markdown.
 - **The index cut from the rendered page** (2026-12-17, #21): the renderer already wrote each heading with its anchor;
   cutting its HTML there gives the same anchors as the page, with no second Markdown parser. Rejected: parsing the
-  sources again, which could disagree with the page on an anchor. Generated blocks are indexed: the compatibility
+  sources again, which could disagree with the page on an anchor. Still the portal's own after #57: the generator
+  indexes Markdown tokens, and the generated blocks are HTML. Generated blocks are indexed: the compatibility
   headings and the Gantt's issue titles are what a reader searches for; the Gantt's hidden "Wave n" labels come with
   them.
 - **Both languages in one index** (2026-12-17, #21): one file at the root, as for HERMES; `l` lets the bar show each
@@ -374,6 +426,10 @@ None. Q1 (README: progress table or link only) was answered on 2026-12-06: link 
   all" has the bar's script as its one exception, and the out-of-scope entry about #21 is gone.
 - R2, R4, R10, R12, R13 (2026-12-18, #1) come from the [theme spec](theme.md): the out-of-scope entry "Design" is
   gone.
+- R14 (2026-12-19, #57): the [docs-site spec](docs-site.md) names the Python interface the portal uses and
+  `Renderer.rewrite`, and its out-of-scope entry about the portal says what the portal keeps; the
+  [theme spec](theme.md) drops its out-of-scope entry about #57; `CLAUDE.md` says that the portal's build needs the
+  generator's dependencies.
 
 - `gantt.md`: R11 (README section) withdrawn; R12 republishes the portal through `workflow_run`.
 - `docs/plan/README.md` and `CLAUDE.md`: the portal is where users read the plan and the progress.
