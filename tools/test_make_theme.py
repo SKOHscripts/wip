@@ -62,6 +62,19 @@ class ThemeTest(unittest.TestCase):
         self.assertEqual(["JetBrainsMono-Bold.woff2", "JetBrainsMono-Regular.woff2", "OFL.txt"],
                          sorted(p.name for p in (ROOT / make_theme.FONTS).iterdir()))
 
+    def test_print_font(self):
+        """theme R10: the font of the printed documents is four TrueType faces of Noto Sans with their licence, and the
+        sites serve none of them."""
+        folder = ROOT / "theme" / "print"
+        faces = ["NotoSans-Bold.ttf", "NotoSans-BoldItalic.ttf", "NotoSans-Italic.ttf", "NotoSans-Regular.ttf"]
+        self.assertEqual(faces + ["OFL.txt"], sorted(p.name for p in folder.iterdir()))
+        for face in faces:
+            self.assertEqual(b"\x00\x01\x00\x00", (folder / face).read_bytes()[:4], face)
+        licence = (folder / "OFL.txt").read_text(encoding="utf-8")
+        self.assertIn("The Noto Project Authors", licence)
+        self.assertIn("SIL OPEN FONT LICENSE Version 1.1", licence)
+        self.assertEqual([], [path for path in suite_bar.fonts() if path.endswith(".ttf")])
+
     def test_problems(self):
         """theme R4: a malformed tokens file is refused with one sentence per problem."""
         self.assertEqual(['must be an object with "color" (object), "value" (object) and "font-face" (list)'],
