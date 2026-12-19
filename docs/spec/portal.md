@@ -438,7 +438,7 @@ None. Q1 (README: progress table or link only) was answered on 2026-12-06: link 
   gone.
 - R14 (2026-12-19, #57): the [docs-site spec](docs-site.md) names the Python interface the portal uses and
   `Renderer.rewrite`, and its out-of-scope entry about the portal says what the portal keeps; the
-  [theme spec](theme.md) drops its out-of-scope entry about #57; `CLAUDE.md` says that the portal's build needs the
+  [theme spec](theme.md) rewrites its out-of-scope entry about #57; `CLAUDE.md` says that the portal's build needs the
   generator's dependencies.
 
 - `gantt.md`: R11 (README section) withdrawn; R12 republishes the portal through `workflow_run`.
