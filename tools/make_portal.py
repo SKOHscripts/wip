@@ -13,8 +13,8 @@ portal/compatibility.json, so the portal shows what the daily refresh committed.
 Every page carries the suite bar (docs/spec/suite-bar.md) and the suite theme (docs/spec/theme.md), and the build
 writes the portal's search-index.json in the suite's format.
 
-Standard library only. The Markdown renderer covers the subset these pages use; the shared documentation generator
-(issue #18) replaces it later.
+The pages are rendered by the suite's documentation-site generator, tools/make_site.py (portal R14), so --out and
+--check need its pinned dependencies (tools/requirements-site.txt); --fetch runs on the standard library alone.
 """
 
 import argparse
@@ -22,7 +22,6 @@ import base64
 import html
 import itertools
 import json
-import posixpath
 import re
 import subprocess
 import sys
@@ -37,8 +36,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OWNER = "SKOHscripts"
 GITHUB = f"https://github.com/{OWNER}/wip"
 LANGUAGES = ("en", "fr")
-# Pages written in both languages: portal/<language>/<source>.md, served at <prefix><page>/.
-BILINGUAL = (("index", ""), ("progress", "progress"), ("compatibility", "compatibility"), ("story", "story"))
+# Pages written in both languages: portal/<language>/<source>.md, served at <prefix><page>.
+BILINGUAL = (("index", ""), ("progress", "progress/"), ("compatibility", "compatibility/"), ("story", "story/"))
 PREFIX = {"en": "", "fr": "fr/"}
 PLAN = "docs/plan/README.md"
 CHART = "docs/plan/gantt.md"
@@ -48,12 +47,11 @@ TOOLS = {"hermes": "HERMES", "kairos": "Kairos"}
 PLACEHOLDERS = ("summary", "progress", "steps", "compatibility")
 # portal R2: the portal's own layout, on the suite theme's tokens and components (theme R7).
 STYLESHEET = Path(__file__).resolve().parent / "portal" / "style.css"
-STATUS = re.compile(r"Status: (proposed|accepted|rejected|superseded by \d{4}) on (\d{4}-\d{2}-\d{2})\.")
 
 TEXT = {
     "en": {
-        "menu": [("", "Home"), ("progress", "Progress and roadmap"), ("compatibility", "Compatibility"),
-                 ("story", "Story"), ("plan", "Plan"), ("decisions", "Decisions")],
+        "menu": [("", "Home"), ("progress/", "Progress and roadmap"), ("compatibility/", "Compatibility"),
+                 ("story/", "Story"), ("plan/", "Plan"), ("decisions/", "Decisions")],
         "menu_label": "Portal", "other": "Français", "other_lang": "fr",
         "progress": "Progress", "closed": "Closed issues", "step": "Step",
         "kinds": {"wip": "Suite steps", "hermes": "Phases", "Kairos": "Versions"},
@@ -75,9 +73,9 @@ TEXT = {
         "footer": "[wip] is free software under the GNU AGPL v3.0 or later.", "source": "Source code",
     },
     "fr": {
-        "menu": [("fr/", "Accueil"), ("fr/progress", "Avancement et feuille de route"),
-                 ("fr/compatibility", "Compatibilité"), ("fr/story", "Histoire"), ("plan", "Plan (en anglais)"),
-                 ("decisions", "Décisions (en anglais)")],
+        "menu": [("fr/", "Accueil"), ("fr/progress/", "Avancement et feuille de route"),
+                 ("fr/compatibility/", "Compatibilité"), ("fr/story/", "Histoire"), ("plan/", "Plan (en anglais)"),
+                 ("decisions/", "Décisions (en anglais)")],
         "menu_label": "Portail", "other": "English", "other_lang": "en",
         "progress": "Avancement", "closed": "Issues fermées", "step": "Étape",
         "kinds": {"wip": "Étapes de la suite", "hermes": "Phases", "Kairos": "Versions"},
@@ -110,239 +108,40 @@ class BuildError(Exception):
         self.errors = errors
 
 
-# --- Markdown subset ---------------------------------------------------------------------------------------------
-
-LIST_ITEM = re.compile(r"( *)([-*]|\d+\.) +(.*)")
-INLINE = re.compile(r"`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)\)|\[((?:[^\[\]]|\[[^\]]*\])+)\]\(([^)\s]+)\)|<(https?://[^>\s]+)>")
-
-
-def slug(text):
-    """GitHub-style heading anchor: lower case, punctuation removed, spaces as hyphens."""
-    text = re.sub(r"<[^>]+>", "", text).lower()
-    return re.sub(r"[^\w\- ]", "", text, flags=re.UNICODE).strip().replace(" ", "-")
-
-
-def emphasis(text):
-    """Bold and italic on already escaped text."""
-    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
-    return re.sub(r"(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)", r"<em>\1</em>", text)
-
-
-def inline(text, href):
-    """Render inline Markdown; `href(url)` rewrites each link target."""
-    out, last = [], 0
-    for m in INLINE.finditer(text):
-        out.append(emphasis(html.escape(text[last:m.start()], quote=False)))
-        code, alt, src, label, url, auto = m.groups()
-        if code is not None:
-            out.append(f"<code>{html.escape(code, quote=False)}</code>")
-        elif src is not None:
-            out.append(f'<img src="{html.escape(href(src))}" alt="{html.escape(alt)}">')
-        elif url is not None:
-            out.append(f'<a href="{html.escape(href(url))}">{inline(label, href)}</a>')
-        else:
-            out.append(f'<a href="{html.escape(auto)}">{html.escape(auto)}</a>')
-        last = m.end()
-    out.append(emphasis(html.escape(text[last:], quote=False)))
-    return "".join(out)
-
-
-def cells(line):
-    line = line.strip()
-    if line.startswith("|"):
-        line = line[1:]
-    if line.endswith("|") and not line.endswith("\\|"):
-        line = line[:-1]
-    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line)]
-
-
-def starts_block(line):
-    return bool(re.match(r"(#{1,6} |```|> ?|\|)", line)) or bool(LIST_ITEM.fullmatch(line)) or line.strip() == "---"
-
-
-def render_list(lines, href):
-    """A list whose first line is an item; items continue on lines indented past the marker."""
-    indent = len(LIST_ITEM.fullmatch(lines[0]).group(1))
-    ordered = LIST_ITEM.fullmatch(lines[0]).group(2)[0].isdigit()
-    items, i = [], 0
-    while i < len(lines):
-        m = LIST_ITEM.fullmatch(lines[i])
-        content = len(m.group(0)) - len(m.group(3))  # column where the item's text starts
-        body = [m.group(3)]
-        i += 1
-        while i < len(lines):
-            line = lines[i]
-            item = LIST_ITEM.fullmatch(line)
-            if item and len(item.group(1)) <= indent:
-                break
-            spaces = len(line) - len(line.lstrip(" "))
-            body.append(line[min(spaces, content):])
-            i += 1
-        while body and not body[-1].strip():
-            body.pop()
-        inner = render_blocks(body, href)
-        # A tight item (a single paragraph, maybe followed by a nested list) loses its <p>.
-        if inner.startswith("<p>") and inner.count("<p>") == 1:
-            inner = inner.replace("<p>", "", 1).replace("</p>", "", 1)
-        items.append(f"<li>{inner}</li>")
-    tag = "ol" if ordered else "ul"
-    return f"<{tag}>\n" + "\n".join(items) + f"\n</{tag}>"
-
-
-def render_blocks(lines, href):
-    """Render Markdown lines into HTML blocks."""
-    out, i = [], 0
-    while i < len(lines):
-        line = lines[i]
-        if not line.strip() or re.fullmatch(r"\s*<!--.*-->\s*", line):
-            i += 1
-        elif line.startswith("```"):
-            j = i + 1
-            while j < len(lines) and not lines[j].startswith("```"):
-                j += 1
-            language = line[3:].strip()
-            attr = f' class="language-{html.escape(language)}"' if language else ""
-            out.append(f"<pre><code{attr}>" + html.escape("\n".join(lines[i + 1:j]), quote=False) + "</code></pre>")
-            i = j + 1
-        elif re.match(r"#{1,6} ", line):
-            level = len(line.split(" ")[0])
-            text = inline(line[level + 1:].strip(), href)
-            out.append(f'<h{level} id="{slug(text)}">{text}</h{level}>')
-            i += 1
-        elif line.strip() == "---":
-            out.append("<hr>")
-            i += 1
-        elif line.startswith(">"):
-            j = i
-            while j < len(lines) and lines[j].startswith(">"):
-                j += 1
-            quoted = [re.sub(r"^> ?", "", l) for l in lines[i:j]]
-            out.append("<blockquote>\n" + render_blocks(quoted, href) + "\n</blockquote>")
-            i = j
-        elif line.startswith("|") and i + 1 < len(lines) and re.fullmatch(r"\|?[\s:|-]+\|?", lines[i + 1].strip()):
-            head = cells(line)
-            j = i + 2
-            rows = []
-            while j < len(lines) and lines[j].startswith("|"):
-                rows.append(cells(lines[j]))
-                j += 1
-            table = ['<div class="table-card"><table class="data">', "<thead><tr>" + "".join(f"<th>{inline(c, href)}</th>" for c in head) + "</tr></thead>",
-                     "<tbody>"]
-            table += ["<tr>" + "".join(f"<td>{inline(c, href)}</td>" for c in row) + "</tr>" for row in rows]
-            out.append("\n".join(table + ["</tbody>", "</table></div>"]))
-            i = j
-        elif LIST_ITEM.fullmatch(line):
-            j = i + 1
-            indent = len(LIST_ITEM.fullmatch(line).group(1))
-            while j < len(lines):
-                nxt = lines[j]
-                if not nxt.strip():
-                    # A blank line continues the list only when an indented line or another item follows.
-                    k = j + 1
-                    if k < len(lines) and (lines[k].startswith(" " * (indent + 2)) or LIST_ITEM.fullmatch(lines[k])):
-                        j += 1
-                        continue
-                    break
-                item = LIST_ITEM.fullmatch(nxt)
-                if not (item or nxt.startswith(" ") or not starts_block(nxt)):
-                    break
-                if item and (len(item.group(1)) < indent or len(item.group(1)) == indent
-                             and item.group(2)[0].isdigit() != LIST_ITEM.fullmatch(line).group(2)[0].isdigit()):
-                    break  # a shallower item, or a list of the other kind, starts a new block
-                j += 1
-            out.append(render_list(lines[i:j], href))
-            i = j
-        else:
-            j = i + 1
-            while j < len(lines) and lines[j].strip() and not starts_block(lines[j]):
-                j += 1
-            out.append("<p>" + inline(" ".join(l.strip() for l in lines[i:j]), href) + "</p>")
-            i = j
-    return "\n".join(out)
-
-
-def markdown(text, href=lambda url: url):
-    return render_blocks(text.splitlines(), href)
-
-
-# --- Pages and links ---------------------------------------------------------------------------------------------
-
-def page_of_source(path):
-    """The page (a folder of the site, "" for the home page) that a repository file is published as, or None."""
-    for language in LANGUAGES:
-        for source, page in BILINGUAL:
-            if path == f"portal/{language}/{source}.md":
-                return PREFIX[language] + page
-    if path == PLAN:
-        return "plan"
-    if path == CHART:
-        return "progress"
-    if path in (DECISIONS, DECISIONS + "/"):
-        return "decisions"
-    if path.startswith(DECISIONS + "/") and path.endswith(".md"):
-        return "decisions/" + Path(path).stem
-    return None
-
-
-def relative(from_page, to_page):
-    """Relative URL between two pages, each served as <page>/index.html."""
-    to_dir = to_page.strip("/")
-    rel = posixpath.relpath(to_dir or ".", from_page.strip("/") or ".")
-    return "./" if rel == "." else rel.rstrip("/") + "/"
-
-
-def make_href(root, source, page, errors):
-    """Link rewriter for a page built from `source`: repository paths become portal pages or GitHub links."""
-
-    def href(url):
-        if re.match(r"[a-z][a-z0-9+.-]*:", url) or url.startswith("#"):
-            return url
-        target, _, anchor = url.partition("#")
-        path = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
-        if path.startswith("..") or not (root / path).exists():
-            errors.append(f"{source}: broken link {url}")
-            return url
-        fragment = f"#{anchor}" if anchor else ""
-        published = page_of_source(path)
-        if published is not None:
-            return relative(page, published) + fragment
-        kind = "tree" if (root / path).is_dir() else "blob"
-        return f"{GITHUB}/{kind}/main/{path}{fragment}"
-
-    return href
-
+# --- Pages --------------------------------------------------------------------------------------------------------
 
 def section_of(page):
-    """The menu entry a page belongs to: its own folder, or "decisions" for a decision."""
-    return "decisions" if page.startswith("decisions") else page.strip("/")
+    """The menu entry a page belongs to: its own address, or the register's for a decision."""
+    return "decisions/" if page.startswith("decisions/") else page
 
 
-def wrap(page, language, title, body, other_page):
-    """The HTML page: suite bar, menu, link to the other language, footer, on the suite theme (portal R10)."""
+def wrap(page, language, title, body, other_page, rel):
+    """The HTML page: suite bar, menu, link to the other language, footer, on the suite theme (portal R10). `rel` is
+    the generator's relative link between two pages."""
     text = TEXT[language]
     section = section_of(page)
+    root = rel(page, "")
     items = []
     for target, label in text["menu"]:
-        current = ' aria-current="page"' if target.strip("/") == section else ""
-        items.append(f'<li><a href="{relative(page, target)}"{current}>{html.escape(label)}</a></li>')
+        current = ' aria-current="page"' if target == section else ""
+        items.append(f'<li><a href="{rel(page, target)}"{current}>{html.escape(label)}</a></li>')
     return f"""<!DOCTYPE html>
 <html lang="{language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · [wip]</title>
-{suite_bar.head(relative(page, ''))}
-<link rel="stylesheet" href="{relative(page, '')}suite/theme.css">
-<link rel="stylesheet" href="{relative(page, '')}style.css">
+{suite_bar.head(root)}
+<link rel="stylesheet" href="{root}suite/theme.css">
+<link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
-{suite_bar.bar("wip", language, relative(page, ''))}
+{suite_bar.bar("wip", language, root)}
 <header class="site-header frame">
 <nav aria-label="{text['menu_label']}"><ul>
 {chr(10).join(items)}
 </ul></nav>
-<a class="lang" href="{relative(page, other_page)}" hreflang="{text['other_lang']}" lang="{text['other_lang']}">{text['other']}</a>
+<a class="lang" href="{rel(page, other_page)}" hreflang="{text['other_lang']}" lang="{text['other_lang']}">{text['other']}</a>
 </header>
 <main class="frame">
 {body}
@@ -367,20 +166,14 @@ def plain(fragment):
 def search_entries(page, language, title, body):
     """portal R11: one entry per heading section of a rendered page, in the suite's format (suite-bar R6). The page's
     own headings give the anchors, so the index and the page cannot disagree."""
-    label = next(label for target, label in TEXT[language]["menu"] if target.strip("/") == section_of(page))
+    label = next(label for target, label in TEXT[language]["menu"] if target == section_of(page))
     sections, anchor, heading, start = [], "", title, 0
     for m in HEADING.finditer(body):
         sections.append((anchor, heading, body[start:m.start()]))
         anchor, heading, start = ("" if m.group(1) == "1" else m.group(2)), plain(m.group(3)), m.end()
     sections.append((anchor, heading, body[start:]))
-    url = page + "/" if page else ""
-    return [{"u": url + (f"#{anchor}" if anchor else ""), "p": title, "s": label, "h": heading, "x": plain(text),
+    return [{"u": page + (f"#{anchor}" if anchor else ""), "p": title, "s": label, "h": heading, "x": plain(text),
              "i": [], "l": language} for anchor, heading, text in sections if anchor or plain(text)]
-
-
-def title_of(body_html, fallback):
-    m = re.search(r"<h1[^>]*>(.*?)</h1>", body_html, flags=re.S)
-    return html.unescape(re.sub(r"<[^>]+>", "", m.group(1))) if m else fallback
 
 
 # --- Generated blocks --------------------------------------------------------------------------------------------
@@ -612,36 +405,38 @@ def decision_files(root):
 
 def build(root=ROOT, snapshot=None):
     """Every page of the portal as {relative file path: content}; raises BuildError listing every error."""
+    # Here, not at the top: --fetch runs in the daily refresh without the generator's dependencies (portal R14).
+    import make_site as ms
+
     errors = []
     files = {"style.css": STYLESHEET.read_text(encoding="utf-8"), **suite_bar.files(), **suite_bar.fonts()}
-    entries = []  # the search index (portal R11)
     if snapshot is None:
         snapshot = json.loads((root / make_gantt.SNAPSHOT.relative_to(make_gantt.ROOT)).read_text(encoding="utf-8"))
     compatibility_path = root / COMPATIBILITY
     compatibility = (json.loads(compatibility_path.read_text(encoding="utf-8")) if compatibility_path.exists()
                      else None)
 
-    def add(page, language, source, text, other_page, blocks=None):
-        page = page.strip("/")
-        href = make_href(root, source, page, errors)
+    # portal R14: the generator's passes over the portal's own pages. No source file is listed, so a code citation
+    # stays plain code; the tables take the theme's card.
+    site = ms.Site(root=root, ref="main", config={"repo": GITHUB, "sections": []})
+    md = ms.markdown()
+    md.add_render_rule("table_open", lambda *_: '<div class="table-card"><table class="data">\n')
+    pages = []  # (doc, language, the page of the other language, whether it takes placeholders)
 
-        def fill(m):
+    def add(source, page, language, other_page, text, placeholders=False):
+        doc = ms.Doc(source, page, section_of(page), ms.first_title(text, "[wip]"), "page", text=text)
+        site.docs.append(doc)
+        pages.append((doc, language, other_page, placeholders))
+
+    def fill(source):
+        def replace(m):
             name = m.group(1)
             if name not in PLACEHOLDERS:
                 errors.append(f"{source}: unknown placeholder {{{{{name}}}}}")
                 return ""
-            # Generated blocks are HTML: a marker paragraph is swapped after rendering.
-            return f"\n\n@@{name}@@\n\n"
-
-        body = markdown(re.sub(r"\{\{\s*([\w-]+)\s*\}\}", fill, text), href)
-        for name in PLACEHOLDERS:
-            if f"<p>@@{name}@@</p>" in body:
-                body = body.replace(f"<p>@@{name}@@</p>", blocks[name](href) if blocks else "")
-        if blocks and page in ("", "fr"):  # portal R13: Home, its title in the monospace and its tools as cards
-            body = cards(body.replace("<h1 ", '<h1 class="brand" ', 1), compatibility, language)
-        title = title_of(body, "[wip]")
-        files[(page + "/" if page else "") + "index.html"] = wrap(page, language, title, body, other_page)
-        entries.extend(search_entries(page, language, title, body))
+            # The steps are Markdown, rendered with the page; the other blocks are HTML, swapped in afterwards.
+            return f"\n\n{steps_markdown(root)}\n\n" if name == "steps" else f"\n\n{{{{{name}}}}}\n\n"
+        return replace
 
     for language in LANGUAGES:
         other = TEXT[language]["other_lang"]
@@ -650,44 +445,56 @@ def build(root=ROOT, snapshot=None):
             if not (root / path).exists():
                 errors.append(f"{path}: missing (each page exists in English and French)")
                 continue
-            blocks = {
-                "summary": lambda href, lang=language: summary_html(snapshot, lang),
-                "progress": lambda href, lang=language: progress_html(snapshot, lang),
-                "steps": lambda href: markdown(steps_markdown(root), href),
-                "compatibility": lambda href, lang=language: compatibility_html(compatibility, lang),
-            }
-            add(PREFIX[language] + page, language, path, (root / path).read_text(encoding="utf-8"),
-                PREFIX[other] + page, blocks)
+            text = re.sub(r"\{\{\s*([\w-]+)\s*\}\}", fill(path), (root / path).read_text(encoding="utf-8"))
+            add(path, PREFIX[language] + page, language, PREFIX[other] + page, text, placeholders=True)
 
-    add("plan", "en", PLAN, (root / PLAN).read_text(encoding="utf-8"), "fr/")
+    add(PLAN, "plan/", "en", "fr/", (root / PLAN).read_text(encoding="utf-8"))
+    # A link to the chart leads to the Progress page, which shows it: a document without text is not a page.
+    site.docs.append(ms.Doc(CHART, "progress/", "", "", "alias"))
 
     register = []
     for path in decision_files(root):
         source = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8")
         lines = [l for l in text.splitlines() if l.strip()]
-        status = STATUS.match(lines[1]) if len(lines) > 1 and lines[0].startswith("# ") else None
+        status = ms.DECISION_STATUS_RE.match(lines[1]) if len(lines) > 1 and lines[0].startswith("# ") else None
         if not status:
             errors.append(f"{source}: the first line under the title must be "
                           "'Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.'")
             continue
-        page = "decisions/" + path.stem
-        add(page, "en", source, text, "fr/")
-        register.append((path.stem[:4], lines[0][2:].strip(), status.group(1), status.group(2), path.stem))
-    rows = "\n".join(f"| {n} | [{title.replace('|', chr(92) + '|')}]({stem}.md) | {status} | {date} |"
+        add(source, f"decisions/{path.stem}/", "en", "fr/", text)
+        register.append((path.stem[:4], lines[0][2:].strip(), status.group(1), status.group(3), path.stem))
+    rows = "\n".join(f"| {n} | [{title.replace('|', chr(92) + '|')}](decisions/{stem}.md) | {status} | {date} |"
                      for n, title, status, date, stem in register)
     index = (f"# Decisions\n\nThe decisions of the [wip] suite, one page each. Each tool records its own as well: "
              f"[HERMES](https://skohscripts.github.io/hermes/decisions/), Kairos in its specifications.\n\n"
              f"| {' | '.join(TEXT['en']['register'])} |\n|---|---|---|---|\n{rows}\n")
-    # The register is built as if it were docs/decisions/README.md, so its links resolve next to the decision files.
-    href = make_href(root, DECISIONS + "/README.md", "decisions", errors)
-    body = markdown(index, href)
-    files["decisions/index.html"] = wrap("decisions", "en", "Decisions", body, "fr/")
-    entries.extend(search_entries("decisions", "en", "Decisions", body))
+    # The register's source is the folder, as in the generator: a link to docs/decisions/ leads to it.
+    add(DECISIONS, "decisions/", "en", "fr/", index)
+
+    ms.parse(site, md)
+    renderer = ms.Renderer(site, md)
+    blocks = {"summary": summary_html, "progress": progress_html,
+              "compatibility": lambda _, language: compatibility_html(compatibility, language)}
+    entries = []  # the search index (portal R11)
+    for doc, language, other_page, placeholders in pages:
+        renderer.rewrite(doc)
+        home = placeholders and doc.url in PREFIX.values()
+        # The generator leaves the title to the page template. portal R13: Home's is in the monospace.
+        heading, brand = md.renderInline(doc.title), ' class="brand"' if home else ""
+        body = (f'<h1{brand} id="{ms.slug(doc.title)}">{heading}</h1>\n'
+                + md.renderer.render(doc.tokens, md.options, {}))
+        for name, block in blocks.items() if placeholders else ():
+            if f"<p>{{{{{name}}}}}</p>" in body:
+                body = body.replace(f"<p>{{{{{name}}}}}</p>", block(snapshot, language))
+        if home:  # portal R13: its tools as cards
+            body = cards(body, compatibility, language)
+        files[doc.url + "index.html"] = wrap(doc.url, language, plain(heading), body, other_page, ms.rel)
+        entries.extend(search_entries(doc.url, language, plain(heading), body))
     files["search-index.json"] = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
-    if errors:
-        raise BuildError(errors)
+    if errors or site.errors:
+        raise BuildError(errors + site.errors)
     return files
 
 

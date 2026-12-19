@@ -202,8 +202,9 @@ suite theme ([theme spec](theme.md)).
 - R13: Home's title in the monospace, its level-3 sections as cards in one grid, a release chip, "No release yet", no
   chip without a snapshot or for a title that is no tool, other pages without cards (`tools/test_make_portal.py::PortalTest.test_home_cards`).
 - R14: a page renders CommonMark as the documentation sites do (bold around a link, nested lists, a table in the
-  theme's card, code, a quote), links an issue number, keeps a placeholder written as code, and carries no heading
-  link of the documentation site (`tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`);
+  theme's card, code, a quote), with the generator's anchors, links and issue links; a decision keeps its status line
+  and a `{{…}}` as text; no page carries a heading link, a badge or the sidebar of the documentation site
+  (`tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`);
   `make_portal.py` loads without the generator's dependencies, as `--fetch` needs
   (`tools/test_make_portal.py::PortalTest.test_fetch_needs_no_site_dependency`).
 
@@ -323,6 +324,15 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
   `Renderer.render`, which adds a link icon to every heading (docs-site R8) that the documentation site's stylesheet
   draws; and a decision is a page like the others, so its status line stays a line of text under its title, where the
   generator would turn it into a badge. The pages read as before. Rejected: taking both, a change of look.
+- **What changed for a reader** (2026-12-19, #57), found by building the portal before and after and comparing the 16
+  pages one by one: the addresses, the titles, the menu, the generated blocks and the texts are the same, and so are
+  the screenshots of 7 pages other than a decision, light and dark, pixel for pixel. Three things differ. An issue
+  number written `#n` is a link: 18 on the decisions 0002 to 0006. Bold around code is rendered: one entry of decision
+  0006 showed its asterisks. The anchor of a heading follows the generator's rule (docs-site R8), which writes one
+  hyphen where the former renderer, like GitHub, wrote one per space: two headings of the French Story page, written
+  "Kairos : …" and "HERMES : …", moved from `#kairos--une-…` to `#kairos-une-…`; no page linked to them, and the
+  search index follows. In the HTML, links between pages are written from the portal's root (`../../fr/story/` where
+  `../story/` was) and lead to the same pages.
 - **The build needs the generator's dependencies, the fetch does not** (2026-12-19, #57): `portal.yml` installs
   `tools/requirements-site.txt` on Python 3.11, as `checks.yml` does. `make_portal.py` imports `make_site` inside
   `build`, so the daily refresh keeps running `--fetch` on the runner's Python. Rejected: installing the

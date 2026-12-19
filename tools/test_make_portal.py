@@ -5,6 +5,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -139,7 +140,9 @@ class PortalTest(unittest.TestCase):
         self.assertRegex(text, r"push:\n    branches: \[main\]")
         self.assertIn('workflow_run:\n    workflows: ["Suite Gantt refresh"]', text)
         self.assertIn("workflow_dispatch:", text)
-        self.assertIn("python3 tools/make_portal.py --out _site", text)
+        # portal R14: the build runs the documentation-site generator, with its pinned dependencies.
+        self.assertLess(text.index("pip install --require-hashes -r tools/requirements-site.txt"),
+                        text.index("python3 tools/make_portal.py --out _site"))
         self.assertIn("actions/deploy-pages@", text)
         gantt = (make_portal.ROOT / ".github" / "workflows" / "gantt.yml").read_text(encoding="utf-8")
         self.assertIn("name: Suite Gantt refresh", gantt)
@@ -158,9 +161,9 @@ class PortalTest(unittest.TestCase):
             ("./", "Home"), ("progress/", "Progress and roadmap"), ("compatibility/", "Compatibility"),
             ("story/", "Story"), ("plan/", "Plan"), ("decisions/", "Decisions")])
         self.assertEqual(menu(files["fr/progress/index.html"]), [
-            ("../", "Accueil"), ("./", "Avancement et feuille de route"), ("../compatibility/", "Compatibilité"),
-            ("../story/", "Histoire"), ("../../plan/", "Plan (en anglais)"),
-            ("../../decisions/", "Décisions (en anglais)")])
+            ("../../fr/", "Accueil"), ("../../fr/progress/", "Avancement et feuille de route"),
+            ("../../fr/compatibility/", "Compatibilité"), ("../../fr/story/", "Histoire"),
+            ("../../plan/", "Plan (en anglais)"), ("../../decisions/", "Décisions (en anglais)")])
         # portal R7: the compatibility page in both languages, built from the snapshot.
         self.assertIn('<a class="lang" href="../../compatibility/" hreflang="en" lang="en">English</a>',
                       files["fr/compatibility/index.html"])
@@ -169,7 +172,8 @@ class PortalTest(unittest.TestCase):
         # The link to the other language, and the current page marked.
         self.assertIn('<a class="lang" href="../../progress/" hreflang="en" lang="en">English</a>', files["fr/progress/index.html"])
         self.assertIn('<a class="lang" href="../fr/" hreflang="fr" lang="fr">Français</a>', files["plan/index.html"])
-        self.assertIn('<a href="../" aria-current="page">Decisions</a>', files["decisions/0001-first/index.html"])
+        self.assertIn('<a href="../../decisions/" aria-current="page">Decisions</a>',
+                      files["decisions/0001-first/index.html"])
         self.assertIn('<html lang="fr">', files["fr/index.html"])
         self.assertIn("<title>Histoire · [wip]</title>", files["fr/story/index.html"])
         # Repository links become portal pages, or GitHub links for files the portal does not publish.
@@ -179,8 +183,8 @@ class PortalTest(unittest.TestCase):
         self.assertIn('<a href="../progress/">suite Gantt</a>', files["plan/index.html"])
         self.assertIn('href="https://github.com/SKOHscripts/wip/blob/main/README.md#licence"', files["fr/story/index.html"])
         # The register: number, title, status and date of each decision.
-        self.assertIn('<td>0001</td><td><a href="0001-first/">First decision</a></td><td>accepted</td>'
-                      '<td>2026-12-04</td>', files["decisions/index.html"])
+        self.assertIn('<td>0001</td>\n<td><a href="../decisions/0001-first/">First decision</a></td>\n'
+                      '<td>accepted</td>\n<td>2026-12-04</td>', files["decisions/index.html"])
         # The steps of the plan and the progress blocks on the Progress page.
         self.assertIn("<td>Work the same way</td>", files["progress/index.html"])
         self.assertIn('<details class="card tool-block" open><summary><h3>wip</h3>', files["fr/progress/index.html"])
@@ -197,7 +201,7 @@ class PortalTest(unittest.TestCase):
         pages = {name: text for name, text in files.items() if name.endswith(".html")}
         self.assertEqual(11, len(pages))
         for name, text in pages.items():
-            root = make_portal.relative(name.rsplit("index.html", 1)[0], "")
+            root = "../" * name.count("/") or "./"
             language = re.search(r'<html lang="(\w+)">', text).group(1)
             # theme R7: the tokens and the bar's stylesheet, then the shared components, then the portal's layout.
             self.assertIn(suite_bar.head(root) + f'\n<link rel="stylesheet" href="{root}suite/theme.css">\n'
@@ -250,22 +254,50 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
                          files["search-index.json"])
 
-    def test_markdown_subset(self):
-        """portal R2: headings, paragraphs, nested lists, tables, emphasis, code and links render without loss."""
-        text = ("# Title\n\nA *word*, a **strong** one, `code <x>` and a [link](https://example.org).\n"
-                "A second line.\n\n- one\n  continued\n  - nested\n- two\n\n1. first\n2. second\n\n"
+    def test_pages_are_rendered_by_the_shared_generator(self):
+        """portal R14: a page is rendered by the documentation-site generator: CommonMark and tables, its anchors, its
+        links and its issue links; without the documentation site's heading links, and a decision's status in text."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture(tmp)
+            (root / "portal" / "en" / "story.md").write_text(
+                "# Story of `wip`\n\nA *word*, **[a bold link](progress.md)**, `code <x>` and #12.\nA second line.\n\n"
+                "## Two  tools\n\n- one\n  continued\n  - nested\n- two\n\n1. first\n2. second\n\n"
                 "| A | B |\n|---|---|\n| `x \\| y` | [[wip]](https://example.org/wip) |\n\n```bash\na < b\n```\n\n"
-                "> quoted\n")
-        out = make_portal.markdown(text)
-        self.assertIn('<h1 id="title">Title</h1>', out)
-        self.assertIn("<p>A <em>word</em>, a <strong>strong</strong> one, <code>code &lt;x&gt;</code> and a "
-                      '<a href="https://example.org">link</a>. A second line.</p>', out)
-        self.assertIn("<ul>\n<li>one continued<ul>\n<li>nested</li>\n</ul></li>\n<li>two</li>\n</ul>",
-                      out.replace("continued\n<ul>", "continued<ul>"))
-        self.assertIn("<ol>\n<li>first</li>\n<li>second</li>\n</ol>", out)
-        self.assertIn('<td><code>x | y</code></td><td><a href="https://example.org/wip">[wip]</a></td>', out)
-        self.assertIn('<pre><code class="language-bash">a &lt; b</code></pre>', out)
-        self.assertIn("<blockquote>\n<p>quoted</p>\n</blockquote>", out)
+                "> quoted\n\nSee [the tools](#two-tools) and the [Gantt](../../docs/plan/gantt.md).\n", encoding="utf-8")
+            (root / "docs" / "decisions" / "0001-first.md").write_text(
+                DECISION.replace("Status: accepted on 2026-12-04.", "Status: accepted on 2026-12-04. Issue: #7.")
+                + "\nA page source may hold `{{summary}}`.\n", encoding="utf-8")
+            files = make_portal.build(root, SNAPSHOT)
+        story = files["story/index.html"]
+        self.assertIn('<h1 id="story-of-wip">Story of <code>wip</code></h1>', story)
+        self.assertIn("<title>Story of wip · [wip]</title>", story)
+        self.assertIn('<p>A <em>word</em>, <strong><a href="../progress/">a bold link</a></strong>, '
+                      '<code>code &lt;x&gt;</code> and <a href="https://github.com/SKOHscripts/wip/issues/12">#12</a>.\n'
+                      "A second line.</p>", story)
+        self.assertIn('<h2 id="two-tools">Two  tools</h2>', story)  # the generator's anchor, and no link in the heading
+        self.assertIn("<ul>\n<li>one\ncontinued\n<ul>\n<li>nested</li>\n</ul>\n</li>\n<li>two</li>\n</ul>", story)
+        self.assertIn("<ol>\n<li>first</li>\n<li>second</li>\n</ol>", story)
+        self.assertIn('<div class="table-card"><table class="data">\n<thead>', story)  # the theme's card
+        self.assertIn('<td><code>x | y</code></td>\n<td><a href="https://example.org/wip">[wip]</a></td>', story)
+        self.assertIn('<pre><code class="language-bash">a &lt; b\n</code></pre>', story)
+        self.assertIn("<blockquote>\n<p>quoted</p>\n</blockquote>", story)
+        self.assertIn('<a href="#two-tools">the tools</a> and the <a href="../progress/">Gantt</a>', story)
+        decision = files["decisions/0001-first/index.html"]
+        self.assertIn('<h1 id="first-decision">First decision</h1>\n<p>Status: accepted on 2026-12-04. Issue: '
+                      '<a href="https://github.com/SKOHscripts/wip/issues/7">#7</a>.</p>', decision)
+        self.assertIn("<code>{{summary}}</code>", decision)  # only the page sources take placeholders
+        for name, text in files.items():
+            if name.endswith(".html"):  # nothing of the documentation site's layout
+                self.assertNotRegex(text, r'class="(anchor|badge|sidebar|toc|topbar)\b', name)
+
+    def test_fetch_needs_no_site_dependency(self):
+        """portal R14: make_portal.py loads without the generator and its dependencies, as --fetch runs in the daily
+        refresh; only the build imports them."""
+        code = ("import sys; sys.modules['markdown_it'] = None; import make_portal; "
+                "assert 'make_site' not in sys.modules; make_portal.fetch_compatibility")
+        done = subprocess.run([sys.executable, "-c", code], cwd=Path(make_portal.__file__).parent,
+                              capture_output=True, text=True)
+        self.assertEqual(0, done.returncode, done.stderr)
 
     def test_gantt_html(self):
         """portal R4: one repository's open work, each issue in its wave, grouped by section, decisions marked by a
@@ -458,19 +490,24 @@ class PortalTest(unittest.TestCase):
         self.assertIn("contents: write", text)
 
     def test_check_reports_errors(self):
-        """portal R5: a missing French page, a broken link, an unknown placeholder and a bad status are reported."""
+        """portal R5: a missing French page, a broken link and a missing anchor with their line, an unknown placeholder
+        and a bad status are reported."""
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture(tmp)
             self.assertEqual(make_portal.main(["--check"], root=root, snapshot=SNAPSHOT), 0)
             (root / "portal" / "fr" / "story.md").unlink()
-            (root / "portal" / "en" / "story.md").write_text("# Story\n\n[gone](nowhere.md) {{chart}}\n",
-                                                            encoding="utf-8")
+            (root / "portal" / "en" / "story.md").write_text(
+                "# Story\n\n[gone](nowhere.md) {{chart}}\n\n[no heading](progress.md#nowhere) [nor here](#gone)\n",
+                encoding="utf-8")
             (root / "docs" / "decisions" / "0002-bad.md").write_text("# Bad\n\nAccepted.\n", encoding="utf-8")
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 self.assertEqual(make_portal.main(["--check"], root=root, snapshot=SNAPSHOT), 1)
             self.assertIn("portal/fr/story.md: missing", err.getvalue())
-            self.assertIn("portal/en/story.md: broken link nowhere.md", err.getvalue())
+            self.assertIn("portal/en/story.md:3: link to nowhere.md: portal/en/nowhere.md does not exist", err.getvalue())
+            self.assertIn("portal/en/story.md:5: link to progress.md#nowhere: no anchor #nowhere in "
+                          "portal/en/progress.md", err.getvalue())
+            self.assertIn("portal/en/story.md:5: link to #gone, which is not an anchor of this page", err.getvalue())
             self.assertIn("portal/en/story.md: unknown placeholder {{chart}}", err.getvalue())
             self.assertIn("docs/decisions/0002-bad.md: the first line under the title", err.getvalue())
 
