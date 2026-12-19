@@ -27,6 +27,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
+      # The pages are rendered by the documentation-site generator (docs/spec/portal.md R14): its dependencies, pinned
+      # with their hashes, on a Python of their own, since pip refuses the runner's system Python (PEP 668).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencies of the documentation-site generator
+        run: pip install --require-hashes -r tools/requirements-site.txt
       - name: Build the portal
         run: python3 tools/make_portal.py --out _site
       - uses: actions/upload-pages-artifact@v4

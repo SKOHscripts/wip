@@ -167,7 +167,8 @@ portal and the documentation site switched to it, and a check that keeps every v
   scheme behind the tokens is caught (§ Interfaces); the generator is Kairos's.
 - **HERMES's application CSS**: SKOHscripts/hermes#37. Its documentation site takes the theme from the generator as soon
   as it moves its pin.
-- **Rebuilding the portal on the documentation-site generator**: [#57](https://github.com/SKOHscripts/wip/issues/57).
+- **One page layout for the portal and the documentation sites**: each keeps its own on the theme
+  ([portal spec](portal.md) § Decisions, [#57](https://github.com/SKOHscripts/wip/issues/57)).
 - **French design copy**: the direction and this spec are in English; the portal's French pages take the theme as the
   English ones do.
 - **A logo** for [wip]: the mark is the name, in the monospace.

@@ -30,8 +30,9 @@ build of the shared Kotlin modules and the public holidays and working days modu
   suite, copied into HERMES and Kairos by `tools/sync_claude.py` like the shared Claude Code files
   ([spec](docs/spec/templates.md)).
 - `portal/`: the portal's pages in English (`en/`) and French (`fr/`), built with the plan and the decisions by
-  `tools/make_portal.py` ([spec](docs/spec/portal.md)), and `portal/compatibility.json`, the compatibility table of
-  the releases of HERMES and Kairos, refreshed every day with the Gantt (`python3 tools/make_portal.py --fetch`).
+  `tools/make_portal.py`, which renders them with the documentation-site generator ([spec](docs/spec/portal.md)),
+  and `portal/compatibility.json`, the compatibility table of the releases of HERMES and Kairos, refreshed every day
+  with the Gantt (`python3 tools/make_portal.py --fetch`).
 - `tools/suite/` and `tools/suite_bar.py`: the suite bar shown on the three sites, its search across their
   `search-index.json` files, in one format, and the light or dark choice they share; the portal and the
   documentation-site generator show it (the generator's `site` key in `docs-site.json`), and HERMES and Kairos take it
@@ -46,7 +47,8 @@ build of the shared Kotlin modules and the public holidays and working days modu
   ([spec](docs/spec/shared-skills.md)).
 - `tools/`: Python scripts used by CI, each with its tests (`tools/test_*.py`), on the standard library alone except
   the documentation-site generator `tools/make_site.py`, whose dependencies are pinned with their hashes in
-  `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)), and the holiday table generator
+  `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)), the portal's build, which runs that generator
+  (`tools/make_portal.py --fetch` does not), and the holiday table generator
   `tools/make_holidays.py`, which imports python-holidays only to write or check the table; its tests run without it
   ([spec](docs/spec/holidays.md)). HERMES and Kairos run it, and the code map generator,
   from their `wip` submodule; wip runs its check on its own documents (`docs-site.json`).
@@ -105,7 +107,7 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 ## Checks
 
 ```bash
-pip install --require-hashes -r tools/requirements-site.txt   # once, in a virtual environment: the site generator
+pip install --require-hashes -r tools/requirements-site.txt   # once, in a virtual environment: the site generator, the portal
 python3 -m unittest discover -s tools -p 'test_*.py'   # the suite bar's script runs in Node, skipped without it
 python3 tools/check_labels.py
 python3 tools/make_code_map.py --check   # the specs cite only files, functions and tests that exist

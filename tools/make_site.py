@@ -566,12 +566,16 @@ class Renderer:
                     inline.children[:0] = [html_token(f'<strong class="callout-title">{m.group(1).title()}</strong>'),
                                            Token("softbreak", "br", 0)]
 
-    def render(self, doc: Doc) -> None:
-        tokens = doc.tokens
-        self.alerts(tokens)
-        for t in tokens:
+    def rewrite(self, doc: Doc) -> None:
+        """The passes over a parsed document (R11); the portal runs them alone (portal R14)."""
+        self.alerts(doc.tokens)
+        for t in doc.tokens:
             if t.type == "inline":
                 self.inline(doc, t)
+
+    def render(self, doc: Doc) -> None:
+        self.rewrite(doc)
+        tokens = doc.tokens
         for i, t in enumerate(tokens):
             if t.type == "heading_open" and t.tag in ("h2", "h3"):
                 doc.toc.append((int(t.tag[1]), t.attrGet("id"), plain(tokens[i + 1])))

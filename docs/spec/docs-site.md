@@ -12,7 +12,9 @@ Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42
 (R4, R10 and R16 amended, R20 to R22 added), by [#50](https://github.com/SKOHscripts/wip/issues/50)
 (R18 and R19 amended, R23 to R25 added) and by [#49](https://github.com/SKOHscripts/wip/issues/49) (R19
 amended: a `site` with a sub-site); amended on 2026-12-18 by [#1](https://github.com/SKOHscripts/wip/issues/1) (R19
-amended, the suite theme). Ticket: [#18](https://github.com/SKOHscripts/wip/issues/18).
+amended, the suite theme); amended on 2026-12-19 by [#57](https://github.com/SKOHscripts/wip/issues/57) (the portal
+renders its pages with the generator's passes: § Interfaces, no requirement changed). Ticket:
+[#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
 
@@ -337,8 +339,10 @@ The site is public and read-only. Nobody needs a permission.
 
 - **Publishing wip's site**: not asked by #18; the portal already publishes wip's plan and decisions. wip runs the
   check only.
-- **Rebuilding the portal on this generator**, as [decision 0002](../decisions/0002-sites-first.md) plans: the
-  portal keeps its own generator ([portal spec](portal.md)) until that is done.
+- **Building the portal with `make_site.py --out`**: since #57 the portal renders its pages with this generator's
+  passes (§ Interfaces), which is what [decision 0002](../decisions/0002-sites-first.md) planned, and keeps its own
+  list of pages, page template and generated blocks ([portal spec](portal.md) R14). The portal is not a
+  configuration of this site: see the portal spec's § Decisions.
 - **Each tool's adoption**: HERMES drops its copy and runs this one from its `wip` submodule
   (SKOHscripts/hermes#35); Kairos builds its site with it (SKOHscripts/Kairos#314).
 - **Each tool's adoption of the bar**: HERMES sets `"site": "hermes"` when it takes this version of wip
@@ -372,9 +376,10 @@ The site is public and read-only. Nobody needs a permission.
   2. `parse` turns Markdown into tokens with `markdown-it-py` (CommonMark, tables, and the front matter and task list
      plugins of `mdit-py-plugins`; raw HTML is escaped), drops the title (shown by the template) and sets the anchors
      of headings, requirements, features and "Decisions and pitfalls" entries (R8).
-  3. `Renderer.render` rewrites the token stream (R11): `Renderer.relative` for links, `Renderer.citation` for code
+  3. `Renderer.rewrite` rewrites the token stream (R11): `Renderer.relative` for links, `Renderer.citation` for code
      spans, `Renderer.references` for requirement, feature and issue references in text. Code blocks are separate
-     tokens, so they are never touched. `search_entries` then builds the page's part of the search index.
+     tokens, so they are never touched. `Renderer.render` runs it, then adds the table of contents and the link of
+     each heading (R6, R8) and renders the page; `search_entries` then builds the page's part of the search index.
   4. `home`, `register` (with `pitfalls`), `traceability` (with `criteria`, `test_state`, `test_doc`) and `code_page`
      build the generated pages of the listed sections; `page` puts each one in the template with `sidebar` and `toc`.
 - It imports the code map generator, its sibling `tools/make_code_map.py`, for the model (modules, declarations,
@@ -417,6 +422,11 @@ python3 wip/tools/make_site.py --check                             # in a tool; 
 python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   # local preview
 ```
 
+Python interface for the portal ([portal spec](portal.md) R14), which renders its own pages with the passes above:
+`markdown`, `Site`, `Doc`, `parse`, `Renderer.rewrite`, `rel`, `slug`, `first_title`, `DECISION_STATUS_RE`. A `Site`
+made by hand needs `repo` and `sections` in its configuration; with no source files (`Site.files` empty), a code
+citation stays plain code.
+
 ### Traceability
 
 | Req. | Code | Tests |
@@ -430,7 +440,7 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 | R8 | `tools/make_site.py::parse`, `tools/make_site.py::Renderer.render` | `tools/test_make_site.py::SiteTest.test_anchors_for_headings_requirements_and_features` |
 | R9 | `tools/make_site.py::register`, `tools/make_site.py::pitfalls` | `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order` |
 | R10 | `tools/make_site.py::traceability`, `tools/make_site.py::criteria`, `tools/make_site.py::test_state`, `tools/make_site.py::test_doc` | `tools/test_make_site.py::SiteTest.test_traceability_gaps` |
-| R11 | `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
+| R11 | `tools/make_site.py::Renderer.rewrite`, `tools/make_site.py::Renderer.inline`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.references` | `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues` |
 | R12, R13 | `tools/make_site.py::search_entries`, `tools/make_site.py::build`, `tools/suite/suite.js` | `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`, `tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page` |
 | R15 | `tools/make_site.py::build` (sorted output, compact JSON) | `tools/test_make_site.py::SiteTest.test_output_is_deterministic` |
 | R16 | `tools/make_site.py::collect`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.relative`, `tools/make_site.py::Renderer.citation`, `tools/make_site.py::Renderer.inline`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_build_errors_with_file_and_line`, `tools/test_make_site.py::SiteTest.test_about_broken_link`, `tools/test_make_site.py::SiteTest.test_image_from_another_origin_is_an_error` |
@@ -598,6 +608,11 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
   anchors are package ids (`core:core.alerts`) and its files have none, while the links are `#<module name>`; they
   would lead to the top of that page. Reconsider the key if that page gains the anchors, or the links learn the
   package mode.
+- **`Renderer.rewrite` apart from `Renderer.render`** (2026-12-19, #57). The portal needs the links, their checks
+  and the references of a page without the table of contents, the heading links and the search entries of a
+  documentation page. `render` calls `rewrite` first, so a documentation page is what it was, byte for byte.
+  Rejected: an option of `render` that turns the rest off (a flag read in three places); the portal looping over the
+  tokens itself (a second copy of the order of the passes).
 - **Python set up in CI** (2026-12-17): `pip install` into the runner's system Python is refused (PEP 668), so the
   checks use `actions/setup-python` with 3.11, the version the suite's tools target, as HERMES does.
 
@@ -616,6 +631,8 @@ python3 wip/tools/make_site.py --out _site && python3 -m http.server -d _site   
 - [Suite-bar spec](suite-bar.md) (2026-12-17, #21): the format of the search index moved there, unchanged, and the
   search engine of `tools/site/site.js` moved to `tools/suite/suite.js`, served as `suite/suite.js`.
 
+- [Portal spec](portal.md) (2026-12-19, #57): its pages are rendered by this generator (its R14); its own Markdown
+  renderer and link rewriting are gone, and its build needs this generator's dependencies.
 - [Portal spec](portal.md): "Standard library only, like every script of `tools/`" becomes standard library only for
   the portal; the "Links written as repository paths" decision names the portal's own check instead of the link check;
   the out-of-scope entry about #18 says the generator is in wip and the portal does not use it yet.
