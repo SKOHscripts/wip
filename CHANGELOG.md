@@ -4,6 +4,16 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
+## 1.5.0 (2026-12-19)
+
+Nothing changes in what the tools already take from wip: moving a pin from 1.4.0 needs no change in HERMES or Kairos.
+
+### Added
+
+- Suite theme: the font of the printed documents, Noto Sans 2.015 in regular, bold, italic and bold italic, as
+  TrueType files with their licence in `theme/print/`. A tool embeds them in the PDF files it writes; the sites do
+  not serve them (`docs/spec/theme.md` R10, #61).
+
 ## 1.4.0 (2026-12-18)
 
 Nothing changes in what the tools already take from wip: moving a pin from 1.3.0 needs no change in HERMES or Kairos.
