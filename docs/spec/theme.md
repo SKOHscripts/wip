@@ -2,8 +2,9 @@
 
 _Role: the look shared by the sites of the [wip] suite: one file of tokens (every colour, light and dark, and every
 font, type size, radius, spacing and size), the generator that writes them as CSS custom properties, the shared
-components, the fonts, and the check that the sites read only tokens. Files covered: `theme/tokens.json`,
-`tools/make_theme.py`, `tools/suite/tokens.css`, `tools/suite/theme.css`, `tools/suite/fonts/`, `docs/theme/preview/`.
+components, the fonts, the font of the printed documents, and the check that the sites read only tokens. Files
+covered: `theme/tokens.json`, `theme/print/`, `tools/make_theme.py`, `tools/suite/tokens.css`,
+`tools/suite/theme.css`, `tools/suite/fonts/`, `docs/theme/preview/`.
 Tests: `tools/test_make_theme.py`._
 
 Status: implemented on 2026-12-18. Ticket: [#1](https://github.com/SKOHscripts/wip/issues/1). Adoption by the tools:
@@ -135,6 +136,9 @@ portal and the documentation site switched to it, and a check that keeps every v
   fonts 187 kB, loaded only by pages that show the monospace.
 - **Accessibility**: R6; focus visible on every control (2 px accent ring); the reader's light or dark choice from the
   first paint (suite-bar R13).
+- **R10.** The suite keeps the font of its printed documents with the theme: Noto Sans, regular, bold, italic and
+  bold italic, as TrueType files with their licence (SIL OFL 1.1), in `theme/print/`. A tool embeds them in the PDF
+  files it writes; the sites serve none of them.
 - **Compatibility**: any browser with CSS custom properties; no `light-dark()` (suite-bar, Decisions).
 - **No third party**: R8.
 
@@ -160,8 +164,16 @@ portal and the documentation site switched to it, and a check that keeps every v
   the pages looked at in Firefox at 1280 and 360 px, light and dark (manual check, listed in the pull request).
 - R9: the preview's pages load the real stylesheets and the preview holds no stylesheet of its own
   (`tools/test_make_theme.py::ThemeTest.test_preview_reads_the_tokens`).
+- R10: the four faces are TrueType files, their licence is beside them, and the sites serve none of them
+  (`tools/test_make_theme.py::ThemeTest.test_print_font`).
 
 ### Out of scope / deferred
+
+- **Arrows and symbols in a printed document**: Noto Sans covers Latin, Greek, Cyrillic, punctuation and currency
+  signs, not the arrows ("→") nor the other symbol blocks; a tool's PDF shows its replacement character for them. A
+  second font for symbols when a document needs them.
+- **A monospace for printed documents**: JetBrains Mono is kept as WOFF2, for the pages; a PDF keeps the monospace
+  built into the format for its code.
 
 - **Kairos's Kotlin scheme generated from the tokens**: SKOHscripts/Kairos#316. This spec gives the format and how a
   scheme behind the tokens is caught (§ Interfaces); the generator is Kairos's.
@@ -198,6 +210,9 @@ portal and the documentation site switched to it, and a check that keeps every v
 - `tools/suite/fonts/`: `JetBrainsMono-Regular.woff2` and `JetBrainsMono-Bold.woff2` (JetBrains Mono 2.304, as
   published in its official release) and `OFL.txt`. `suite_bar.fonts()` returns them as `{served path: bytes}`, under
   `suite/fonts/`, where the `url("fonts/…")` of `tokens.css` finds them (R8).
+- `theme/print/`: `NotoSans-Regular.ttf`, `NotoSans-Bold.ttf`, `NotoSans-Italic.ttf` and `NotoSans-BoldItalic.ttf`
+  (Noto Sans 2.015, the unhinted TrueType files of its official release, unchanged) and `OFL.txt` (R10). No function
+  of wip reads them: a tool takes them from its pin when it builds.
 - The portal ([portal spec](portal.md)): every page loads `suite/tokens.css` and the bar's stylesheet (through
   `suite_bar.head`), `suite/theme.css`, then `style.css`, which `tools/portal/style.css` holds.
 - The documentation site ([docs-site spec](docs-site.md) R19): `tools/site/page.html` loads `suite/theme.css`, then
@@ -251,6 +266,7 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
 | R7 | `tools/suite_bar.py::head`, `tools/suite_bar.py::files`, `tools/suite/theme.css`, `tools/make_portal.py::wrap`, `tools/site/page.html`, `tools/make_site.py::page` | `tools/test_make_theme.py::ThemeTest.test_served_with_the_bar`, `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice` |
 | R8 | `tools/suite_bar.py::fonts`, `tools/suite/fonts/`, `tools/make_portal.py::build`, `tools/make_site.py::build` | `tools/test_make_theme.py::ThemeTest.test_served_with_the_bar`, `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 | R9 | `docs/theme/preview/README.md`, `docs/theme/preview/hermes.html`, `docs/theme/preview/kairos.html` | `tools/test_make_theme.py::ThemeTest.test_preview_reads_the_tokens` |
+| R10 | `theme/print/` | `tools/test_make_theme.py::ThemeTest.test_print_font` |
 
 ### Decisions and pitfalls
 
@@ -259,6 +275,13 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
   named by a chip). `[wip]` is the name and the title of the portal's home page, in the monospace; "work in progress",
   its reading, is told on the Story page. The tone is professional, for an IT project manager: no decoration for its
   own sake. Kairos's Cadran theme is the source of the values and does not change.
+- **Noto Sans for printed documents** (2026-12-19, the owner's choice, [#61](https://github.com/SKOHscripts/wip/issues/61)):
+  a page reads the system's font, and a PDF has none: it embeds a font or keeps to the fonts built into the format,
+  which lack "œ" and every script but Western Latin. The files are TrueType because that is what PDF engines embed;
+  unhinted, because hinting serves screens and a third of each file; four faces, because an engine does not slant a
+  missing italic: emphasis would print upright. They stay out of `tools/suite/fonts/`, which the sites serve whole.
+  Rejected: JetBrains Mono for the whole document (it reads as a listing), a font of the machine found at run time
+  (a document that changes with the machine).
 - **One JSON file as the source** (2026-12-18): both the CSS here and Kairos's Kotlin scheme are generated from it;
   Python reads it with its standard library and a Gradle task with any JSON parser. Rejected: `tokens.css` as the
   source (Kotlin would parse CSS); the W3C design-token format (types, aliases and groups for 116 flat values); YAML
