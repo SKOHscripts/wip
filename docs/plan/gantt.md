@@ -12,20 +12,20 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [Suite step 1 · foundations](https://github.com/SKOHscripts/wip/issues/2) | █████████░ 95 % | 19 / 20 |
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ██████████ 100 % | 5 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ████████░░ 83 % | 5 / 6 |
-| [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ██░░░░░░░░ 25 % | 1 / 4 |
-| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ██░░░░░░░░ 28 % | 2 / 7 |
+| [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | █████░░░░░ 50 % | 2 / 4 |
+| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ████░░░░░░ 42 % | 3 / 7 |
 | [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | ████████░░ 85 % | 6 / 7 |
-| [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ███░░░░░░░ 37 % | 6 / 16 |
+| [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ██████████ 100 % | 16 / 16 |
 | [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 3 - Specifications](https://github.com/SKOHscripts/hermes/milestone/4) | ██████████ 100 % | 8 / 8 |
-| [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | ░░░░░░░░░░ 0 % | 0 / 2 |
-| [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████░░░░ 66 % | 8 / 12 |
+| [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | █████░░░░░ 50 % | 1 / 2 |
+| [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ███████░░░ 75 % | 9 / 12 |
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ░░░░░░░░░░ 0 % | 0 / 2 |
 | [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██████████ 100 % | 4 / 4 |
 | [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ██████████ 100 % | 10 / 10 |
-| [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ░░░░░░░░░░ 0 % | 0 / 2 |
+| [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ░░░░░░░░░░ 0 % | 0 / 4 |
 | [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ░░░░░░░░░░ 0 % | 0 / 1 |
 
@@ -38,57 +38,53 @@ gantt
     section wip · step 4 theme
     wip№1 Suite theme - a visual identity for [wip], shared by the por… :wip_1, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 5 shared code
-    wip№25 Exchange contract module - packs and reports :wip_25, 2000-01-01 00:00:09, 2000-01-01 00:00:10
+    wip№25 Exchange contract module - packs and reports :wip_25, 2000-01-01 00:00:08, 2000-01-01 00:00:09
+    section wip · outside the steps
+    wip№60 The search index of the HERMES site passes its size budget :wip_60, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 0 - Framing
     hermes№8 Usage scenarios that define parity :crit, hermes_8, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    section HERMES · Phase 1 - Inventory
-    hermes№11 Inventory - request ↔ work item links (LNK) :hermes_11, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№14 Inventory - categorisation page (TRI) :hermes_14, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№17 Inventory - themes and theme report (SUB) :hermes_17, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№18 Inventory - forecasting, release readiness and roadmap (FCS) :hermes_18, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№19 Inventory - weekly report (RPT) :hermes_19, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№20 Inventory - release notes (REL) :hermes_20, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№21 Inventory - collaborative prioritisation (PRI) :hermes_21, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№22 Inventory - exports and read-only sharing (EXP) :hermes_22, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№23 Inventory - settings, secrets, roles and home page (CFG) :hermes_23, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№24 Inventory - desktop application and running modes (DSK) :hermes_24, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     section HERMES · Phase 2 - Parity oracle
-    hermes№25 Parity oracle - export golden fixtures from the reference im… :hermes_25, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№25 Parity oracle - export golden fixtures from the reference im… :hermes_25, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     section HERMES · Phase 4 - Walking skeleton
-    hermes№27 Walking skeleton - Gradle KMP project, CI and packaging :hermes_27, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№37 Adopt the [wip] theme - documentation site and application c… :hermes_37, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    hermes№27 Walking skeleton - Gradle KMP project, CI and packaging :hermes_27, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     section HERMES · Phase 5 - Vertical slices
-    hermes№38 Working days and public holidays from the shared module :hermes_38, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    hermes№66 Slice - delivery-tracker connector, reads and guarded writes :hermes_66, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    hermes№73 Slice - the dependency run and native WALL-E :hermes_73, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    hermes№84 The application image prints a C++ runtime message when it… :hermes_84, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№66 Slice - delivery-tracker connector, reads and guarded writes :hermes_66, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    hermes№73 Slice - the dependency run and native WALL-E :hermes_73, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    hermes№84 The application image prints a C++ runtime message when it… :hermes_84, 2000-01-01 00:00:04, 2000-01-01 00:00:05
     section HERMES · Phase 6 - Cutover
-    hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:06, 2000-01-01 00:00:07
+    hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:05, 2000-01-01 00:00:06
     section HERMES · Phase 7 - Second provider
-    hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:06, 2000-01-01 00:00:07
     section HERMES · Phase 8 - Kairos integration and ML forecasting
-    hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:08, 2000-01-01 00:00:09
-    hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:08, 2000-01-01 00:00:09
+    hermes№29 Strategy - HERMES and Kairos working together, each usable a… :crit, hermes_29, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№30 Proposal - machine-learning forecasts for large ticket bases :crit, hermes_30, 2000-01-01 00:00:07, 2000-01-01 00:00:08
     section HERMES · no milestone
     hermes№64 CI - a Gradle job sometimes fails to resolve the Kotlin plug… :hermes_64, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№114 Backlog - the dependencies panel, the blockages panel and th… :hermes_114, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    hermes№120 Slice - the author reminders of WALL-E :hermes_120, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№166 The launcher of the image prints "pure virtual method calle… :hermes_166, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№175 Backlog - the type of an item, tracked request or development :hermes_175, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№176 Backlog - the hierarchy of the work items and their last com… :hermes_176, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№178 Work queues - the capacity panel and the view by milestone :hermes_178, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№179 Proxy and certificates of a company network :hermes_179, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№180 Exclusive scoped labels as a capability of the tracker :hermes_180, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section Kairos · 4.9.0
     Kairos№317 Use the shared public-holiday module :Kairos_317, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№341 Docker support :Kairos_341, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos 4.9.0 :milestone, release_4_9_0, 2000-01-01 00:00:02, 0s
+    Kairos№359 The web version downloads its fallback fonts from Google :Kairos_359, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№360 Container image of the web version (Docker, Docker Compose) :Kairos_360, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    Kairos 4.9.0 :milestone, release_4_9_0, 2000-01-01 00:00:03, 0s
     section Kairos · 4.10.0
-    Kairos№316 Adopt the [wip] theme - Material 3 scheme, icons and site :Kairos_316, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos 4.10.0 :milestone, release_4_10_0, 2000-01-01 00:00:03, 0s
+    Kairos№316 Adopt the [wip] theme - Material 3 scheme, icons and site :Kairos_316, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    Kairos 4.10.0 :milestone, release_4_10_0, 2000-01-01 00:00:04, 0s
     section Kairos · 4.11.0
-    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos 4.11.0 :milestone, release_4_11_0, 2000-01-01 00:00:04, 0s
+    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    Kairos 4.11.0 :milestone, release_4_11_0, 2000-01-01 00:00:05, 0s
     section Kairos · Backlog
     Kairos№119 Team space - Jira and GitLab integrations (file import and e… :Kairos_119, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№357 The packaged self-test prints "pure virtual method called"… :Kairos_357, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:10, 2000-01-01 00:00:11
+    Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:09, 2000-01-01 00:00:10
 ```
 
 ## Wave 1
@@ -96,82 +92,73 @@ gantt
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [wip#1](https://github.com/SKOHscripts/wip/issues/1) | Suite theme: a visual identity for [wip], shared by the portal and both tools | wip · step 4 theme | — |
+| [wip#60](https://github.com/SKOHscripts/wip/issues/60) | The search index of the HERMES site passes its size budget | wip · outside the steps | — |
 | [hermes#8](https://github.com/SKOHscripts/hermes/issues/8) | Usage scenarios that define parity | HERMES · Phase 0 - Framing | — |
 | [hermes#64](https://github.com/SKOHscripts/hermes/issues/64) | CI: a Gradle job sometimes fails to resolve the Kotlin plugin, and passes when rerun | HERMES · no milestone | — |
 | [hermes#114](https://github.com/SKOHscripts/hermes/issues/114) | Backlog: the dependencies panel, the blockages panel and the version inversion alert (DEP-15, DEP-16, DEP-17) | HERMES · no milestone | — |
-| [hermes#120](https://github.com/SKOHscripts/hermes/issues/120) | Slice: the author reminders of WALL-E | HERMES · no milestone | — |
+| [hermes#166](https://github.com/SKOHscripts/hermes/issues/166) | The launcher of the image prints "pure virtual method called" with libstdc++ 16 | HERMES · no milestone | — |
+| [hermes#175](https://github.com/SKOHscripts/hermes/issues/175) | Backlog: the type of an item, tracked request or development | HERMES · no milestone | — |
+| [hermes#176](https://github.com/SKOHscripts/hermes/issues/176) | Backlog: the hierarchy of the work items and their last comment | HERMES · no milestone | — |
+| [hermes#178](https://github.com/SKOHscripts/hermes/issues/178) | Work queues: the capacity panel and the view by milestone | HERMES · no milestone | — |
+| [hermes#179](https://github.com/SKOHscripts/hermes/issues/179) | Proxy and certificates of a company network | HERMES · no milestone | — |
+| [hermes#180](https://github.com/SKOHscripts/hermes/issues/180) | Exclusive scoped labels as a capability of the tracker | HERMES · no milestone | — |
 | [Kairos#119](https://github.com/SKOHscripts/Kairos/issues/119) | Team space: Jira and GitLab integrations (file import and export) | Kairos · Backlog | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · Backlog | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
 | [Kairos#317](https://github.com/SKOHscripts/Kairos/issues/317) | Use the shared public-holiday module | Kairos · 4.9.0 | — |
 | [Kairos#341](https://github.com/SKOHscripts/Kairos/issues/341) | Docker support | Kairos · 4.9.0 | — |
 | [Kairos#357](https://github.com/SKOHscripts/Kairos/issues/357) | The packaged self-test prints "pure virtual method called" on a machine with a display | Kairos · Backlog | — |
+| [Kairos#359](https://github.com/SKOHscripts/Kairos/issues/359) | The web version downloads its fallback fonts from Google | Kairos · 4.9.0 | — |
 
 ## Wave 2
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#11](https://github.com/SKOHscripts/hermes/issues/11) | Inventory: request ↔ work item links (LNK) | HERMES · Phase 1 - Inventory | — |
-| [hermes#14](https://github.com/SKOHscripts/hermes/issues/14) | Inventory: categorisation page (TRI) | HERMES · Phase 1 - Inventory | — |
-| [hermes#17](https://github.com/SKOHscripts/hermes/issues/17) | Inventory: themes and theme report (SUB) | HERMES · Phase 1 - Inventory | — |
-| [hermes#18](https://github.com/SKOHscripts/hermes/issues/18) | Inventory: forecasting, release readiness and roadmap (FCS) | HERMES · Phase 1 - Inventory | — |
-| [hermes#19](https://github.com/SKOHscripts/hermes/issues/19) | Inventory: weekly report (RPT) | HERMES · Phase 1 - Inventory | — |
-| [hermes#20](https://github.com/SKOHscripts/hermes/issues/20) | Inventory: release notes (REL) | HERMES · Phase 1 - Inventory | — |
-| [hermes#21](https://github.com/SKOHscripts/hermes/issues/21) | Inventory: collaborative prioritisation (PRI) | HERMES · Phase 1 - Inventory | — |
-| [hermes#22](https://github.com/SKOHscripts/hermes/issues/22) | Inventory: exports and read-only sharing (EXP) | HERMES · Phase 1 - Inventory | — |
-| [hermes#23](https://github.com/SKOHscripts/hermes/issues/23) | Inventory: settings, secrets, roles and home page (CFG) | HERMES · Phase 1 - Inventory | — |
-| [hermes#24](https://github.com/SKOHscripts/hermes/issues/24) | Inventory: desktop application and running modes (DSK) | HERMES · Phase 1 - Inventory | — |
-| [Kairos#316](https://github.com/SKOHscripts/Kairos/issues/316) | Adopt the [wip] theme: Material 3 scheme, icons and site | Kairos · 4.10.0 | wip#1 |
+| [hermes#25](https://github.com/SKOHscripts/hermes/issues/25) | Parity oracle: export golden fixtures from the reference implementation | HERMES · Phase 2 - Parity oracle | — |
+| [Kairos#360](https://github.com/SKOHscripts/Kairos/issues/360) | Container image of the web version (Docker, Docker Compose) | Kairos · 4.9.0 | Kairos#359 |
 
 ## Wave 3
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#25](https://github.com/SKOHscripts/hermes/issues/25) | Parity oracle: export golden fixtures from the reference implementation | HERMES · Phase 2 - Parity oracle | — |
-| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · 4.11.0 | — |
+| [hermes#27](https://github.com/SKOHscripts/hermes/issues/27) | Walking skeleton: Gradle KMP project, CI and packaging | HERMES · Phase 4 - Walking skeleton | — |
+| [Kairos#316](https://github.com/SKOHscripts/Kairos/issues/316) | Adopt the [wip] theme: Material 3 scheme, icons and site | Kairos · 4.10.0 | wip#1 |
 
 ## Wave 4
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#27](https://github.com/SKOHscripts/hermes/issues/27) | Walking skeleton: Gradle KMP project, CI and packaging | HERMES · Phase 4 - Walking skeleton | — |
-| [hermes#37](https://github.com/SKOHscripts/hermes/issues/37) | Adopt the [wip] theme: documentation site and application charter | HERMES · Phase 4 - Walking skeleton | wip#1 |
+| [hermes#66](https://github.com/SKOHscripts/hermes/issues/66) | Slice: delivery-tracker connector, reads and guarded writes | HERMES · Phase 5 - Vertical slices | — |
+| [hermes#73](https://github.com/SKOHscripts/hermes/issues/73) | Slice: the dependency run and native WALL-E | HERMES · Phase 5 - Vertical slices | — |
+| [hermes#84](https://github.com/SKOHscripts/hermes/issues/84) | The application image prints a C++ runtime message when it is stopped by a signal | HERMES · Phase 5 - Vertical slices | — |
+| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · 4.11.0 | — |
 
 ## Wave 5
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#38](https://github.com/SKOHscripts/hermes/issues/38) | Working days and public holidays from the shared module | HERMES · Phase 5 - Vertical slices | hermes#27 |
-| [hermes#66](https://github.com/SKOHscripts/hermes/issues/66) | Slice: delivery-tracker connector, reads and guarded writes | HERMES · Phase 5 - Vertical slices | — |
-| [hermes#73](https://github.com/SKOHscripts/hermes/issues/73) | Slice: the dependency run and native WALL-E | HERMES · Phase 5 - Vertical slices | — |
-| [hermes#84](https://github.com/SKOHscripts/hermes/issues/84) | The application image prints a C++ runtime message when it is stopped by a signal | HERMES · Phase 5 - Vertical slices | — |
+| [hermes#28](https://github.com/SKOHscripts/hermes/issues/28) | Cutover: import the reference data and retire the Python version | HERMES · Phase 6 - Cutover | — |
 
 ## Wave 6
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#28](https://github.com/SKOHscripts/hermes/issues/28) | Cutover: import the reference data and retire the Python version | HERMES · Phase 6 - Cutover | — |
-
-## Wave 7
-
-| Issue | Title | Group | Blocked by |
-|---|---|---|---|
 | [hermes#46](https://github.com/SKOHscripts/hermes/issues/46) | Second provider: steer wip, HERMES and Kairos from HERMES (GitHub Issues profile) | HERMES · Phase 7 - Second provider | — |
 
-## Wave 8
+## Wave 7
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#29](https://github.com/SKOHscripts/hermes/issues/29) | Strategy: HERMES and Kairos working together, each usable alone | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 | [hermes#30](https://github.com/SKOHscripts/hermes/issues/30) | Proposal: machine-learning forecasts for large ticket bases | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 
-## Wave 9
+## Wave 8
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [wip#25](https://github.com/SKOHscripts/wip/issues/25) | Exchange contract module: packs and reports | wip · step 5 shared code | hermes#29 |
 
-## Wave 10
+## Wave 9
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
@@ -186,6 +173,9 @@ gantt
 | [wip#26](https://github.com/SKOHscripts/wip/issues/26) | Decision: which forecasting code HERMES and Kairos share | wip · step 5 shared code | deferred |
 | [hermes#113](https://github.com/SKOHscripts/hermes/issues/113) | Progress page and remaining time of "Synchronise everything" (PRV-08, PRV-09) | HERMES · no milestone | deferred |
 | [hermes#117](https://github.com/SKOHscripts/hermes/issues/117) | Sync report: the view by work item after a sync (LNK-09) | HERMES · no milestone | deferred |
+| [hermes#167](https://github.com/SKOHscripts/hermes/issues/167) | Build: the SQLDelight plugin calls Configuration.setVisible, removed in Gradle 11 | HERMES · no milestone | deferred |
+| [hermes#172](https://github.com/SKOHscripts/hermes/issues/172) | Exported documents and copied lists take the colours of the theme | HERMES · no milestone | deferred |
+| [hermes#177](https://github.com/SKOHscripts/hermes/issues/177) | Label migration: rename a family of labels and update the profile | HERMES · no milestone | deferred |
 | [Kairos#139](https://github.com/SKOHscripts/Kairos/issues/139) | Opt-in online calendar connections (ICS link, CalDAV, Microsoft 365, Google): tracking | Kairos · Backlog | deferred |
 | [Kairos#261](https://github.com/SKOHscripts/Kairos/issues/261) | Online calendars O3: Microsoft 365 and Outlook.com | Kairos · Backlog | deferred |
 | [Kairos#262](https://github.com/SKOHscripts/Kairos/issues/262) | Online calendars O4: Google Calendar | Kairos · Backlog | deferred |

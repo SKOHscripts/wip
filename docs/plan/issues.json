@@ -121,6 +121,16 @@
       "blocked_by": []
     },
     {
+      "repo": "wip",
+      "number": 60,
+      "title": "The search index of the HERMES site passes its size budget",
+      "labels": [
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -138,116 +148,6 @@
         "decision"
       ],
       "milestone": "Phase 0 - Framing",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 11,
-      "title": "Inventory: request ↔ work item links (LNK)",
-      "labels": [
-        "domain: request links",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 14,
-      "title": "Inventory: categorisation page (TRI)",
-      "labels": [
-        "domain: triage",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 17,
-      "title": "Inventory: themes and theme report (SUB)",
-      "labels": [
-        "domain: subjects",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 18,
-      "title": "Inventory: forecasting, release readiness and roadmap (FCS)",
-      "labels": [
-        "domain: forecasting",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 19,
-      "title": "Inventory: weekly report (RPT)",
-      "labels": [
-        "domain: weekly report",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 20,
-      "title": "Inventory: release notes (REL)",
-      "labels": [
-        "domain: release notes",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 21,
-      "title": "Inventory: collaborative prioritisation (PRI)",
-      "labels": [
-        "domain: collaborative priorities",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 22,
-      "title": "Inventory: exports and read-only sharing (EXP)",
-      "labels": [
-        "domain: exports and sharing",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 23,
-      "title": "Inventory: settings, secrets, roles and home page (CFG)",
-      "labels": [
-        "domain: settings and roles",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 24,
-      "title": "Inventory: desktop application and running modes (DSK)",
-      "labels": [
-        "domain: desktop",
-        "inventory"
-      ],
-      "milestone": "Phase 1 - Inventory",
       "blocked_by": []
     },
     {
@@ -302,32 +202,6 @@
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 37,
-      "title": "Adopt the [wip] theme: documentation site and application charter",
-      "labels": [
-        "enhancement",
-        "suite: 4 theme"
-      ],
-      "milestone": "Phase 4 - Walking skeleton",
-      "blocked_by": [
-        "wip#1"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 38,
-      "title": "Working days and public holidays from the shared module",
-      "labels": [
-        "enhancement",
-        "suite: 5 shared code"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": [
-        "hermes#27"
-      ]
     },
     {
       "repo": "hermes",
@@ -423,10 +297,100 @@
     },
     {
       "repo": "hermes",
-      "number": 120,
-      "title": "Slice: the author reminders of WALL-E",
+      "number": 166,
+      "title": "The launcher of the image prints \"pure virtual method called\" with libstdc++ 16",
       "labels": [
-        "domain: ci robot",
+        "bug",
+        "domain: desktop"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 167,
+      "title": "Build: the SQLDelight plugin calls Configuration.setVisible, removed in Gradle 11",
+      "labels": [
+        "deferred",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 172,
+      "title": "Exported documents and copied lists take the colours of the theme",
+      "labels": [
+        "deferred",
+        "enhancement",
+        "suite: 4 theme"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 175,
+      "title": "Backlog: the type of an item, tracked request or development",
+      "labels": [
+        "domain: backlog",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 176,
+      "title": "Backlog: the hierarchy of the work items and their last comment",
+      "labels": [
+        "domain: backlog",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 177,
+      "title": "Label migration: rename a family of labels and update the profile",
+      "labels": [
+        "deferred",
+        "domain: backlog",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 178,
+      "title": "Work queues: the capacity panel and the view by milestone",
+      "labels": [
+        "domain: work queues",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 179,
+      "title": "Proxy and certificates of a company network",
+      "labels": [
+        "domain: providers",
+        "enhancement"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 180,
+      "title": "Exclusive scoped labels as a capability of the tracker",
+      "labels": [
+        "domain: providers",
         "enhancement"
       ],
       "milestone": null,
@@ -593,6 +557,30 @@
       ],
       "milestone": "Backlog",
       "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 359,
+      "title": "The web version downloads its fallback fonts from Google",
+      "labels": [
+        "bug",
+        "interface"
+      ],
+      "milestone": "4.9.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 360,
+      "title": "Container image of the web version (Docker, Docker Compose)",
+      "labels": [
+        "distribution",
+        "enhancement"
+      ],
+      "milestone": "4.9.0",
+      "blocked_by": [
+        "Kairos#359"
+      ]
     }
   ],
   "progress": {
@@ -622,14 +610,14 @@
         "step": 4,
         "name": "theme",
         "number": 5,
-        "done": 1,
+        "done": 2,
         "total": 4
       },
       {
         "step": 5,
         "name": "shared code",
         "number": 6,
-        "done": 2,
+        "done": 3,
         "total": 7
       }
     ],
@@ -645,7 +633,7 @@
         "repo": "hermes",
         "number": 2,
         "title": "Phase 1 - Inventory",
-        "done": 6,
+        "done": 16,
         "total": 16
       },
       {
@@ -666,14 +654,14 @@
         "repo": "hermes",
         "number": 5,
         "title": "Phase 4 - Walking skeleton",
-        "done": 0,
+        "done": 1,
         "total": 2
       },
       {
         "repo": "hermes",
         "number": 6,
         "title": "Phase 5 - Vertical slices",
-        "done": 8,
+        "done": 9,
         "total": 12
       },
       {
@@ -716,7 +704,7 @@
         "number": 19,
         "title": "4.9.0",
         "done": 0,
-        "total": 2
+        "total": 4
       },
       {
         "repo": "Kairos",
