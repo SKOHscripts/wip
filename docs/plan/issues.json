@@ -122,10 +122,12 @@
     },
     {
       "repo": "wip",
-      "number": 60,
-      "title": "The search index of the HERMES site passes its size budget",
+      "number": 62,
+      "title": "Search index: Kairos is already cut under the 2,000-character threshold",
       "labels": [
-        "enhancement"
+        "decision",
+        "needs-decision",
+        "suite: 2 shared tooling"
       ],
       "milestone": null,
       "blocked_by": []
@@ -376,8 +378,8 @@
     },
     {
       "repo": "hermes",
-      "number": 179,
-      "title": "Proxy and certificates of a company network",
+      "number": 180,
+      "title": "Exclusive scoped labels as a capability of the tracker",
       "labels": [
         "domain: providers",
         "enhancement"
@@ -387,10 +389,21 @@
     },
     {
       "repo": "hermes",
-      "number": 180,
-      "title": "Exclusive scoped labels as a capability of the tracker",
+      "number": 188,
+      "title": "Dependency run notes are not translated",
       "labels": [
-        "domain: providers",
+        "bug",
+        "domain: dependencies"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 189,
+      "title": "Preview the whole synchronisation, not only the dependency run",
+      "labels": [
+        "domain: request links",
         "enhancement"
       ],
       "milestone": null,
@@ -486,18 +499,6 @@
     },
     {
       "repo": "Kairos",
-      "number": 317,
-      "title": "Use the shared public-holiday module",
-      "labels": [
-        "enhancement",
-        "planning",
-        "suite: 5 shared code"
-      ],
-      "milestone": "4.9.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
       "number": 318,
       "title": "Exchange contract with HERMES: Kairos side",
       "labels": [
@@ -575,7 +576,8 @@
       "title": "Container image of the web version (Docker, Docker Compose)",
       "labels": [
         "distribution",
-        "enhancement"
+        "enhancement",
+        "needs-spec"
       ],
       "milestone": "4.9.0",
       "blocked_by": [
@@ -617,7 +619,7 @@
         "step": 5,
         "name": "shared code",
         "number": 6,
-        "done": 3,
+        "done": 4,
         "total": 7
       }
     ],
@@ -703,7 +705,7 @@
         "repo": "Kairos",
         "number": 19,
         "title": "4.9.0",
-        "done": 0,
+        "done": 1,
         "total": 4
       },
       {

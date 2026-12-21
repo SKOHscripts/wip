@@ -13,7 +13,7 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ██████████ 100 % | 5 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ████████░░ 83 % | 5 / 6 |
 | [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | █████░░░░░ 50 % | 2 / 4 |
-| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ████░░░░░░ 42 % | 3 / 7 |
+| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | █████░░░░░ 57 % | 4 / 7 |
 | [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | ████████░░ 85 % | 6 / 7 |
 | [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ██████████ 100 % | 16 / 16 |
 | [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
@@ -25,7 +25,7 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ░░░░░░░░░░ 0 % | 0 / 2 |
 | [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██████████ 100 % | 4 / 4 |
 | [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ██████████ 100 % | 10 / 10 |
-| [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ░░░░░░░░░░ 0 % | 0 / 4 |
+| [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | ██░░░░░░░░ 25 % | 1 / 4 |
 | [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ░░░░░░░░░░ 0 % | 0 / 1 |
 
@@ -35,12 +35,12 @@ gantt
     dateFormat YYYY-MM-DD HH:mm:ss
     axisFormat %-S
     tickInterval 1second
+    section wip · step 2 shared tooling
+    wip№62 Search index - Kairos is already cut under the 2,000-charact… :crit, wip_62, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 4 theme
     wip№1 Suite theme - a visual identity for [wip], shared by the por… :wip_1, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section wip · step 5 shared code
     wip№25 Exchange contract module - packs and reports :wip_25, 2000-01-01 00:00:08, 2000-01-01 00:00:09
-    section wip · outside the steps
-    wip№60 The search index of the HERMES site passes its size budget :wip_60, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 0 - Framing
     hermes№8 Usage scenarios that define parity :crit, hermes_8, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 2 - Parity oracle
@@ -65,10 +65,10 @@ gantt
     hermes№175 Backlog - the type of an item, tracked request or development :hermes_175, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№176 Backlog - the hierarchy of the work items and their last com… :hermes_176, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№178 Work queues - the capacity panel and the view by milestone :hermes_178, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    hermes№179 Proxy and certificates of a company network :hermes_179, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№180 Exclusive scoped labels as a capability of the tracker :hermes_180, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№188 Dependency run notes are not translated :hermes_188, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№189 Preview the whole synchronisation, not only the dependency… :hermes_189, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section Kairos · 4.9.0
-    Kairos№317 Use the shared public-holiday module :Kairos_317, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№341 Docker support :Kairos_341, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№359 The web version downloads its fallback fonts from Google :Kairos_359, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№360 Container image of the web version (Docker, Docker Compose) :Kairos_360, 2000-01-01 00:00:02, 2000-01-01 00:00:03
@@ -92,7 +92,7 @@ gantt
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [wip#1](https://github.com/SKOHscripts/wip/issues/1) | Suite theme: a visual identity for [wip], shared by the portal and both tools | wip · step 4 theme | — |
-| [wip#60](https://github.com/SKOHscripts/wip/issues/60) | The search index of the HERMES site passes its size budget | wip · outside the steps | — |
+| [wip#62](https://github.com/SKOHscripts/wip/issues/62) | Search index: Kairos is already cut under the 2,000-character threshold | wip · step 2 shared tooling | — |
 | [hermes#8](https://github.com/SKOHscripts/hermes/issues/8) | Usage scenarios that define parity | HERMES · Phase 0 - Framing | — |
 | [hermes#64](https://github.com/SKOHscripts/hermes/issues/64) | CI: a Gradle job sometimes fails to resolve the Kotlin plugin, and passes when rerun | HERMES · no milestone | — |
 | [hermes#114](https://github.com/SKOHscripts/hermes/issues/114) | Backlog: the dependencies panel, the blockages panel and the version inversion alert (DEP-15, DEP-16, DEP-17) | HERMES · no milestone | — |
@@ -100,12 +100,12 @@ gantt
 | [hermes#175](https://github.com/SKOHscripts/hermes/issues/175) | Backlog: the type of an item, tracked request or development | HERMES · no milestone | — |
 | [hermes#176](https://github.com/SKOHscripts/hermes/issues/176) | Backlog: the hierarchy of the work items and their last comment | HERMES · no milestone | — |
 | [hermes#178](https://github.com/SKOHscripts/hermes/issues/178) | Work queues: the capacity panel and the view by milestone | HERMES · no milestone | — |
-| [hermes#179](https://github.com/SKOHscripts/hermes/issues/179) | Proxy and certificates of a company network | HERMES · no milestone | — |
 | [hermes#180](https://github.com/SKOHscripts/hermes/issues/180) | Exclusive scoped labels as a capability of the tracker | HERMES · no milestone | — |
+| [hermes#188](https://github.com/SKOHscripts/hermes/issues/188) | Dependency run notes are not translated | HERMES · no milestone | — |
+| [hermes#189](https://github.com/SKOHscripts/hermes/issues/189) | Preview the whole synchronisation, not only the dependency run | HERMES · no milestone | — |
 | [Kairos#119](https://github.com/SKOHscripts/Kairos/issues/119) | Team space: Jira and GitLab integrations (file import and export) | Kairos · Backlog | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · Backlog | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · Backlog | — |
-| [Kairos#317](https://github.com/SKOHscripts/Kairos/issues/317) | Use the shared public-holiday module | Kairos · 4.9.0 | — |
 | [Kairos#341](https://github.com/SKOHscripts/Kairos/issues/341) | Docker support | Kairos · 4.9.0 | — |
 | [Kairos#357](https://github.com/SKOHscripts/Kairos/issues/357) | The packaged self-test prints "pure virtual method called" on a machine with a display | Kairos · Backlog | — |
 | [Kairos#359](https://github.com/SKOHscripts/Kairos/issues/359) | The web version downloads its fallback fonts from Google | Kairos · 4.9.0 | — |
