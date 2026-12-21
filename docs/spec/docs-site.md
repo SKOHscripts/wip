@@ -600,6 +600,12 @@ citation stays plain code.
   proportional to each text (no simple statement of what is lost); compressing (the budget is uncompressed bytes). The
   length is in characters of the text, the budget in bytes: the cut is measured on the bytes written, so a script with
   accents or wide characters gets a shorter cut, never an index over the budget.
+- **The cut is the expected state of a site over the budget** (2026-12-21, #60). HERMES's site crossed the budget
+  one day after Kairos's, with about a tenth of its text over it. The choice of #50 stands for both: the warning of R24
+  is how such a site builds, not a defect to clear, and each tool's own spec of its site says so. Rejected again: a
+  larger budget (same reason); an index split by section and fetched on demand, which costs a second format and
+  script in the suite bar for the tail of the longest sections, when every title, heading and ID is still found.
+  Revisit when the cut falls under 2,000 characters: sections of ordinary length would then lose text.
 - **A citation without the code map section links to the file only** (2026-12-18, #50). The "map" link led to
   `<site>/code/`, a page that does not exist when "Code map" is not listed. The link to the file on the repository was
   already there, so the citation keeps it and drops the second link; there is nothing to configure. Rejected: plain
