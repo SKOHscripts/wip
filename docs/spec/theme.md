@@ -175,8 +175,9 @@ portal and the documentation site switched to it, and a check that keeps every v
 - **A monospace for printed documents**: JetBrains Mono is kept as WOFF2, for the pages; a PDF keeps the monospace
   built into the format for its code.
 
-- **Kairos's Kotlin scheme generated from the tokens**: SKOHscripts/Kairos#316. This spec gives the format and how a
-  scheme behind the tokens is caught (§ Interfaces); the generator is Kairos's.
+- **Kairos's Kotlin scheme**: SKOHscripts/Kairos#316. Kairos keeps its Cadran values in Kotlin, and a test compares
+  them with the tokens of its pin (its style-cadran.md spec, R14). This spec gives the format and how a scheme behind
+  the tokens is caught (§ Interfaces).
 - **HERMES's application CSS**: SKOHscripts/hermes#37. Its documentation site takes the theme from the generator as soon
   as it moves its pin.
 - **One page layout for the portal and the documentation sites**: each keeps its own on the theme
@@ -243,9 +244,10 @@ HERMES's application, SKOHscripts/hermes#37):
 | `value` | object | Name → CSS value, as written in the stylesheet: `px` (a `dp` or `sp` in Kotlin), `em`, `rem`, `ch`, `vh`, a font stack, a weight, a number, or a value reading other tokens (`shadow`). |
 | `font-face` | list | `{"family", "weight", "file"}`: a WOFF2 file of `tools/suite/fonts/`. |
 
-Names are lower-case words joined by "-", and become `--<name>` in CSS. A tool's generator reads the file of its `wip`
-pin (`wip/theme/tokens.json`), and its check regenerates its own file from it and fails when the two differ, as
-`make_holidays.py --check` does for the holiday table ([holidays spec](holidays.md)). Since a tool's release refuses a
+Names are lower-case words joined by "-", and become `--<name>` in CSS. A tool reads the file of its `wip` pin
+(`wip/theme/tokens.json`), and its check fails when its own values differ from it: by regenerating its file, as
+`make_holidays.py --check` does for the holiday table ([holidays spec](holidays.md)), or by a test that compares the
+two, as Kairos does for its Cadran scheme (R14 of its style-cadran.md spec). Since a tool's release refuses a
 pin that is not the latest wip release of its major ([versions spec](versions.md)), a scheme behind the latest tokens
 fails at the tool's release at the latest. A site that takes the bar holds no copy at all: it serves the files of its
 pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
