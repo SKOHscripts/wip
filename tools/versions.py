@@ -5,6 +5,8 @@ tool (decision 0005, spec docs/spec/versions.md).
     python3 tools/versions.py notes X.Y.Z                      # in wip: the CHANGELOG.md section of X.Y.Z (R4)
     python3 wip/tools/versions.py suite --tool kairos          # in a tool: is suite.json valid? (R5)
     python3 wip/tools/versions.py release --tool kairos        # in a tool: may it be released? (R5, R6)
+    python3 wip/tools/versions.py shared-build --gradle kmp    # in a tool: the versions of the shared Kotlin build
+                                                               # (docs/spec/shared-kotlin.md R7)
 
 Tags are read with `git ls-remote` over HTTPS: the repositories are public, so no token is needed. Standard library
 and git only.
@@ -14,6 +16,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 WIP_ROOT = Path(__file__).resolve().parent.parent
@@ -192,6 +195,27 @@ def release_problems(root: Path, tool: str, pin: str, run=subprocess.run) -> tup
     return problems, notices
 
 
+def shared_build_problems(gradle: Path, shared: Path = WIP_ROOT / "kotlin") -> list[str]:
+    """The versions of the shared catalog that the tool's catalog lacks or holds at another value, and a different
+    Gradle wrapper (shared-kotlin R7, decision 0006, point 2.5)."""
+    catalog, wrapper = Path("gradle") / "libs.versions.toml", Path("gradle") / "wrapper" / "gradle-wrapper.properties"
+    missing = [f"versions: {gradle / name}: missing" for name in (catalog, wrapper) if not (gradle / name).is_file()]
+    if missing:
+        return missing
+    theirs = tomllib.loads((gradle / catalog).read_text(encoding="utf-8")).get("versions", {})
+    ours = tomllib.loads((shared / catalog).read_text(encoding="utf-8"))["versions"]
+    problems = [f"versions: {gradle / catalog}: {key} is {theirs.get(key, 'missing')}, the shared build has {value}"
+                for key, value in ours.items() if theirs.get(key) != value]
+
+    def distribution(root: Path) -> str:
+        found = re.search(r"^distributionUrl=(.+)$", (root / wrapper).read_text(encoding="utf-8"), re.M)
+        return found.group(1) if found else "missing"
+    if distribution(gradle) != distribution(shared):
+        problems.append(f"versions: {gradle / wrapper}: Gradle is {distribution(gradle)}, the shared build has "
+                        f"{distribution(shared)}")
+    return problems
+
+
 def main(argv: list[str] | None = None, run=subprocess.run, changelog_path: Path = CHANGELOG) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -201,6 +225,7 @@ def main(argv: list[str] | None = None, run=subprocess.run, changelog_path: Path
         sub = commands.add_parser(name)
         sub.add_argument("--tool", required=True, choices=sorted(OTHER))
         sub.add_argument("--root", type=Path, default=Path("."))
+    commands.add_parser("shared-build").add_argument("--gradle", type=Path, default=Path("."))
     args = parser.parse_args(argv)
 
     notices = []
@@ -217,6 +242,8 @@ def main(argv: list[str] | None = None, run=subprocess.run, changelog_path: Path
                                             changelog_path.read_text(encoding="utf-8"))
         elif args.command == "suite":
             problems = suite_problems(args.root, args.tool)
+        elif args.command == "shared-build":
+            problems = shared_build_problems(args.gradle)
         else:
             pin = run(["git", "-C", str(WIP_ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
             problems, notices = release_problems(args.root, args.tool, pin.stdout.strip(), run)

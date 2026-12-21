@@ -4,9 +4,15 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
-## 1.5.1 (2026-12-21)
+## 1.6.0 (2026-12-21)
 
 Nothing to change in a tool: moving a pin from 1.5.0 needs no change in HERMES or Kairos.
+
+### Added
+
+- `python3 wip/tools/versions.py shared-build --gradle <directory>`: a tool that includes the shared Kotlin build
+  checks in its CI that its version catalog and its Gradle wrapper agree with the shared build's (decision 0006, point
+  2.5; `docs/spec/shared-kotlin.md` R7).
 
 ### Fixed
 

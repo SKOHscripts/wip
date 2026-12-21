@@ -1,9 +1,14 @@
 """Tests of the shared Kotlin build's configuration (docs/spec/shared-kotlin.md). The Kotlin code itself is tested by
 Gradle, in kotlin/."""
+import contextlib
+import io
 import re
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+
+import versions
 
 ROOT = Path(__file__).resolve().parent.parent
 KOTLIN = ROOT / "kotlin"
@@ -69,6 +74,38 @@ class SharedKotlinTest(unittest.TestCase):
                 for kt in sources:
                     self.assertIn(f"/kotlin/com/skohscripts/wip/{module}/", kt.as_posix())
                     self.assertIn(f"package com.skohscripts.wip.{module}\n", kt.read_text(encoding="utf-8"))
+
+    def test_a_tool_checks_its_versions_against_the_shared_build(self):
+        """shared-kotlin R7: a tool whose catalog and wrapper agree with the shared build passes; a missing key,
+        another value, another Gradle and a missing file are each named."""
+        with tempfile.TemporaryDirectory() as folder:
+            tool, shared = Path(folder) / "tool", Path(folder) / "shared"
+            for root, kotlin, gradle in ((shared, "2.4.20", "9.8.0"), (tool, "2.4.20", "9.8.0")):
+                (root / "gradle" / "wrapper").mkdir(parents=True)
+                (root / "gradle" / "libs.versions.toml").write_text(
+                    f'[versions]\nkotlin = "{kotlin}"\ndatetime = "0.8.0"\n', encoding="utf-8")
+                (root / "gradle" / "wrapper" / "gradle-wrapper.properties").write_text(
+                    f"distributionUrl=https\\://services.gradle.org/distributions/gradle-{gradle}-bin.zip\n",
+                    encoding="utf-8")
+            self.assertEqual(versions.shared_build_problems(tool, shared), [])
+            # A tool may hold more versions than the shared build uses.
+            (tool / "gradle" / "libs.versions.toml").write_text(
+                '[versions]\nkotlin = "2.5.0"\ncompose = "1.0.0"\n', encoding="utf-8")
+            (tool / "gradle" / "wrapper" / "gradle-wrapper.properties").write_text(
+                "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.0-bin.zip\n", encoding="utf-8")
+            problems = versions.shared_build_problems(tool, shared)
+            self.assertEqual(3, len(problems))
+            self.assertIn("kotlin is 2.5.0, the shared build has 2.4.20", problems[0])
+            self.assertIn("datetime is missing, the shared build has 0.8.0", problems[1])
+            self.assertIn("gradle-9.9.0-bin.zip, the shared build has", problems[2])
+            (tool / "gradle" / "libs.versions.toml").unlink()
+            self.assertEqual([f"versions: {tool / 'gradle' / 'libs.versions.toml'}: missing"],
+                             versions.shared_build_problems(tool, shared))
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(1, versions.main(["shared-build", "--gradle", str(tool)]))
+        # The shared build agrees with itself: the command, as a tool's CI runs it.
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, versions.main(["shared-build", "--gradle", str(KOTLIN)]))
 
 
 if __name__ == "__main__":
