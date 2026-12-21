@@ -92,6 +92,10 @@ CI.
   rebuilds stays identical to the published one.
 - The proof is Kairos's own F-Droid check (`fdroid-check.yml` there), once Kairos includes the build. wip's CI does not
   run F-Droid's build.
+- **Checked on 2026-12-21** (SKOHscripts/Kairos#317, with the `holidays` module): F-Droid's build checked the submodule
+  out at the pin, its scanner removed only the two Gradle wrapper jars (Kairos's and wip's) and let the fonts of the
+  documentation site through, and the APK it built was identical to the one of Kairos's own CI. The recipe of
+  F-Droid's data repository gets `submodules: true` with Kairos 4.9.0, the first version built this way.
 
 ### 5. What stays in each tool (proposal to confirm)
 
