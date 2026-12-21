@@ -87,7 +87,7 @@ does today.
 
 **The table**
 
-- Source: [python-holidays](https://github.com/vacanza/holidays), version 0.109 today, MIT License, Copyright (c)
+- Source: [python-holidays](https://github.com/vacanza/holidays), version 0.111 today, MIT License, Copyright (c)
   Vacanza Team and individual contributors, dr-prodigy (2017-2023) and ryanss (2014-2017). Public holidays are facts;
   the table holds dates only, no names. python-holidays is read when the table is generated, never by a tool at build
   or run time: no network, no dependency added to the tools.
@@ -140,7 +140,7 @@ does today.
 
 - R1: `PublicHolidaysTest.kt::theThirteenCountriesOfTheSixLanguages`, `PublicHolidaysTest.kt::onlyTheTableCodesAreSupported`.
 - R2: `PublicHolidaysTest.kt::everyCountryMatchesTheSource2026` (the 2026 dates of each country, read in
-  python-holidays 0.109), `PublicHolidaysTest.kt::franceMatchesTheFormerRule` (France 2000–2050 against the former
+  python-holidays 0.109 and unchanged in 0.111), `PublicHolidaysTest.kt::franceMatchesTheFormerRule` (France 2000–2050 against the former
   French rule of Kairos, Whit Monday 2005–2007 excepted).
 - R3: `PublicHolidaysTest.kt::outsideTheTableOrUnknownCountryGivesNothing`.
 - R4: `PublicHolidaysTest.kt::theDefaultFollowsASupportedRegion`.
@@ -333,7 +333,11 @@ Each tool does this in its own pull request; nothing here changes them.
   `DifferentialTest`.
 - **`api` for kotlinx-datetime** (2026-12-18): `LocalDate` is in every signature; a tool gets it without declaring it.
   Kairos declares it anyway, at the same version.
-- **The table stays at python-holidays 0.109** (2026-12-18): Kairos's version, so that wip gives Kairos's results.
+- **The table was refreshed to python-holidays 0.111 on 2026-12-21** (wip 1.5.1), before Kairos takes the module
+  (SKOHscripts/Kairos#317): Kairos refreshed its own table to 0.111 at its 4.8.0 release, so the shared table at
+  0.109 would have taken its two Irish dates back. The two tables are now the same lines.
+- **The table stayed at python-holidays 0.109 when it moved** (2026-12-18): Kairos's version then, so that wip gave
+  Kairos's results.
   python-holidays 0.111, the latest on that day, already changes Ireland (adds 2001-09-14, removes 2011-09-14): the
   first tool release that runs the check refreshes the table, as "Refresh" says. Rejected: refreshing in this change,
   which would mix a move with a change of data.

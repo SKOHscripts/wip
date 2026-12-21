@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Holidays per country (docs/spec/holidays.md), against python-holidays 0.109 and the former French rule. Ported from
+ * Holidays per country (docs/spec/holidays.md), against python-holidays and the former French rule. Ported from
  * Kairos's PublicHolidaysTest with the same expectations; [onlyTheTableCodesAreSupported] is new.
  */
 class PublicHolidaysTest {
@@ -32,7 +32,7 @@ class PublicHolidaysTest {
         assertFalse(PublicHolidays.isSupported(null))
     }
 
-    /** holidays R2: every country gives the 2026 dates of python-holidays 0.109. */
+    /** holidays R2: every country gives the 2026 dates of python-holidays (read in 0.109, the same in 0.111). */
     @Test
     fun everyCountryMatchesTheSource2026() {
         val expected = mapOf(

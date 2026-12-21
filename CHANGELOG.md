@@ -4,6 +4,16 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
+## 1.5.1 (2026-12-21)
+
+Nothing to change in a tool: moving a pin from 1.5.0 needs no change in HERMES or Kairos.
+
+### Fixed
+
+- Shared Kotlin module `holidays`: the table is regenerated from python-holidays 0.111, which moves one Irish public
+  holiday (2001-09-14 added, 2011-09-14 removed). It is the table Kairos 4.8.0 ships (`docs/spec/holidays.md`,
+  § Refresh).
+
 ## 1.5.0 (2026-12-19)
 
 Nothing changes in what the tools already take from wip: moving a pin from 1.4.0 needs no change in HERMES or Kairos.
