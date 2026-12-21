@@ -266,10 +266,12 @@ Each tool does this in its own pull request; nothing here changes them.
    the latest python-holidays; a stale table fails the tag with the refresh steps of this spec, and the step no longer
    opens a pull request.
 9. `NOTICE`: the table's path becomes wip/kotlin/holidays/src/commonMain/kotlin/com/skohscripts/wip/holidays/HolidayTable.kt.
-10. `docs/spec/jours-feries.md` is rewritten whole in the suite format (decision 0004), pointing to this spec for what
-    moved; `docs/spec/ordonnancement.md` § "Jours ouvrés et fériés" points to it too.
+10. `docs/spec/jours-feries.md` is updated in place, in French, pointing to this spec for what moved, and
+    `docs/spec/ordonnancement.md` § "Jours ouvrés et fériés" points to it too: references and tooling, nothing for
+    the user (decision 0004, point 6; corrected on 2026-12-21, this line first asked for a whole rewrite).
 11. The rest of decision 0006, point 5: `submodules: true` in every checkout that builds Kotlin and in the F-Droid
-    recipe, the F-Droid check with the submodule, and the check that Kairos's catalog and wip's agree.
+    recipe, the F-Droid check with the submodule, and the check that Kairos's catalog and wip's agree
+    (`python3 wip/tools/versions.py shared-build --gradle kmp`, [shared build](shared-kotlin.md) R7).
 
 **HERMES** (SKOHscripts/hermes#38), once its Kotlin build exists (SKOHscripts/hermes#27):
 
