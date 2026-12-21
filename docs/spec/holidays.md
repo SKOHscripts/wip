@@ -333,7 +333,7 @@ Each tool does this in its own pull request; nothing here changes them.
   `DifferentialTest`.
 - **`api` for kotlinx-datetime** (2026-12-18): `LocalDate` is in every signature; a tool gets it without declaring it.
   Kairos declares it anyway, at the same version.
-- **The table was refreshed to python-holidays 0.111 on 2026-12-21** (wip 1.5.1), before Kairos takes the module
+- **The table was refreshed to python-holidays 0.111 on 2026-12-21** (wip 1.6.0), before Kairos takes the module
   (SKOHscripts/Kairos#317): Kairos refreshed its own table to 0.111 at its 4.8.0 release, so the shared table at
   0.109 would have taken its two Irish dates back. The two tables are now the same lines.
 - **The table stayed at python-holidays 0.109 when it moved** (2026-12-18): Kairos's version then, so that wip gave

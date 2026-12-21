@@ -119,6 +119,8 @@ refuses a release that breaks these rules, so that the compatibility table of th
     with `kind_problem` for the "Breaking changes" rule it shares with R3; `wip_release_problems`, `suite_problems`
     and `release_problems` return the list of problems of R3, R5 and R6; `main` dispatches the subcommands and exits with
     1 when a list is not empty.
+  - `shared_build_problems` and the `shared-build` command compare a tool's Gradle versions with the shared Kotlin
+    build's: they belong to [the shared build's spec](shared-kotlin.md) (R7 there).
   - The pin is `git -C <wip root> rev-parse HEAD`, the wip root being the checkout that holds the script, as for
     `tools/apply_labels.py`.
 - `.github/workflows/release.yml` ("wip release"): `workflow_dispatch` with the input `version`, permission

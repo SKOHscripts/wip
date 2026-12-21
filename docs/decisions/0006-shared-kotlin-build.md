@@ -66,9 +66,9 @@ How an upgrade goes (proposal to confirm):
    gets a notice, not a failure (decision 0005, point 2), so Kairos is never blocked by wip moving first.
 4. A version Kairos moves that the shared build does not use changes nothing in wip.
 5. **Where equality is checked**: only where both catalogs are present, in each tool's CI, which has the `wip`
-   submodule. wip's CI cannot see the tools' catalogs and checks nothing about them. That check is not written yet: it
-   comes with the first tool that includes the build (the tools' side of #24). Until then, equality rests on this
-   procedure and on review.
+   submodule. wip's CI cannot see the tools' catalogs and checks nothing about them. The check is
+   `python3 wip/tools/versions.py shared-build` (wip 1.6.0, `docs/spec/shared-kotlin.md` R7), written with the first
+   tool that includes the build, Kairos.
 
 ### 3. Targets
 
