@@ -97,8 +97,9 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 
 - **Epics**: each step of the suite plan has an epic here whose sub-issues are the step's issues in all three
   repositories. The plan points to the epics and never lists their issues.
-- **Versions** are the milestones of each tool: Kairos versions (a suite issue stays in `Backlog` until a version takes
-  it), HERMES phases. This repository has no milestones.
+- **Versions** are the milestones: Kairos versions, HERMES phases, and the versions of this repository. Every open issue
+  has one, in the three repositories; what will not be done is closed, with its reason in the issue
+  ([plan](docs/plan/README.md)).
 - **Dates**: none, on purpose ([#15](https://github.com/SKOHscripts/wip/issues/15)); the Gantt counts waves.
 - **Gantt**: a workflow refreshes the suite Gantt and the progress every day (`.github/workflows/gantt.yml`,
   [spec](docs/spec/gantt.md)), and the portal republishes them. To see a planning change at once, run

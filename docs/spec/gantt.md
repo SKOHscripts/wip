@@ -44,7 +44,8 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
   otherwise one more than the highest wave among its blockers.
 - **R3.** An issue in an ordered milestone is also blocked by every scheduled issue of the nearest earlier milestone
   of the same repository that has one. A milestone named `Phase N - …` (HERMES phases) is ordered by N, one named
-  `X.Y.Z` (Kairos versions) by its version. `Backlog`, and any milestone that matches neither form, is not ordered.
+  `X.Y.Z` (Kairos and wip versions) by its version. A milestone that matches neither form, such as the former
+  `Backlog`, is not ordered.
 - **R4.** An issue labelled `epic` is not a row: its step is the section that holds its sub-issues.
 - **R5.** An issue labelled `deferred`, or blocked directly or through other issues by a deferred issue, gets no wave.
   It is listed in a "Deferred" table with what holds it.
@@ -183,6 +184,9 @@ marker is a zero-length `milestone` task at the end of its last wave.
 - **Axis in seconds of a minute** (2026-12-05): tried first, `dateFormat X` (seconds since the epoch) made Mermaid
   ignore every start date and draw each bar from 0; the seconds of a fixed minute parse, and keep the axis free of
   time zones. Its cost is the 59-wave limit, far above the 10 waves of the first chart.
+- **Milestones in wip too** (owner, 2026-12-22): every open issue of the suite has a milestone, so wip has its versions,
+  ordered by R3 like those of Kairos. The chart still groups the issues of wip by step (R6), and the progress table
+  does not count its versions (R10): a step says more than a version of wip.
 - **Kairos milestones** (2026-12-05): the owner approved versions 4.7.0 to 4.10.0 for the suite issues of Kairos;
   the owner created them the same day, and the chart shows them since the next fetch.
 - **Daily refresh, committed to `main`** (owner, 2026-12-05): a scheduled run needs only the built-in token, because
