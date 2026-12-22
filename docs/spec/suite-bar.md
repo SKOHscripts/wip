@@ -67,7 +67,8 @@ The sites are public and read-only. Nobody needs a permission.
 #### One search index format
 
 - **R6.** When a site of the suite has a search, it publishes its search index at its root as `search-index.json`, in
-  the format of § Business rules, at most 1.5 MB. A site that publishes none yet (Kairos on 2026-12-17) is searched as
+  the format of § Business rules, at most 1.5 MB, or more when the documentation-site generator reaches the floor of its
+  cut (`docs-site.md` R24). A site that publishes none yet (Kairos on 2026-12-17) is searched as
   soon as it does, with no change to the bar.
 
 #### Search across the sites

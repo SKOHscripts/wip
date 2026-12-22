@@ -205,12 +205,14 @@ The site is public and read-only. Nobody needs a permission.
   headings, counts and section cards, the line "About <name>:" and "Phases". The suite bar gets the page's language
   when it has texts in it (`en` or `fr`, suite-bar R5), otherwise English in an element with `lang="en"`. With `lang`
   `en` nothing is added, and a page is what it was. The search entries carry no `l` whatever `lang` is (§ Decisions).
-- **R24.** The search index stays within the budget of suite-bar R6, 1,500,000 bytes of JSON. When the index built from
-  the full texts is larger, the text `x` of every entry is cut to the largest number of characters, the same for all
-  entries, with which the index fits, and the spaces left at the end of a cut text are dropped. Nothing else is cut or
-  removed: every entry keeps its `u`, `p`, `s`, `h` and `i`, so a title, a heading, a requirement or feature ID and a
-  file name still find their entry. The build reports a warning with the size, the budget and the length. An index that
-  does not fit even without any text is an error. An index within the budget is written as before, byte for byte.
+- **R24.** The search index stays within the budget of suite-bar R6, 1,500,000 bytes of JSON. When the index built
+  from the full texts is larger, the text `x` of every entry is cut to the largest number of characters, the same for
+  all entries, with which the index fits, and the spaces left at the end of a cut text are dropped. Nothing else is
+  cut or removed: every entry keeps its `u`, `p`, `s`, `h` and `i`, so a title, a heading, a requirement or feature ID
+  and a file name still find their entry. No text is cut under 2,000 characters: an index that does not fit with that
+  length is written with it, over the budget. The build reports a warning with the size, the budget and the length,
+  and, at that floor, by how much the index is over. An index that does not fit even without any text is an error. An
+  index within the budget is written as before, byte for byte.
 - **R25.** A cited file is always linked to the file on the repository (R11). The "map" link that follows it, to the
   module in the code map, exists only when the "Code map" section is listed (R3, R7); otherwise the citation has the
   link to the file alone, and no page of the site links to `code/`. There is no setting to point those links at a
@@ -306,7 +308,8 @@ The site is public and read-only. Nobody needs a permission.
 - R9: `tools/test_make_site.py::SiteTest.test_decision_register_rows_and_order`.
 - R10: `tools/test_make_site.py::SiteTest.test_traceability_gaps`.
 - R11: `tools/test_make_site.py::SiteTest.test_links_documents_code_requirements_features_issues`.
-- R24: `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget`.
+- R24: `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget`,
+  `tools/test_make_site.py::SiteTest.test_index_cut_keeps_a_floor`.
 - R12, R13: `tools/test_make_site.py::SiteTest.test_search_index_content_and_size`; the page has no field of its own
   (`tools/test_make_site.py::SiteTest.test_suite_bar_on_every_page`); the search behaviour is checked in a browser on a
   published site at 360 px and on desktop, in light and dark themes (manual check, listed in the pull request of the
@@ -451,7 +454,7 @@ citation stays plain code.
 | R21 | `tools/make_site.py::home`, `tools/make_site.py::drop_foreign_images` | `tools/test_make_site.py::SiteTest.test_home_leaves_out_indented_html_and_foreign_images` |
 | R22 | `tools/make_site.py::home`, `tools/make_site.py::anchors_of`, `tools/make_site.py::Renderer.relative` | `tools/test_make_site.py::SiteTest.test_readme_link_to_heading_below_the_description` |
 | R23 | `tools/make_site.py::lang_attr`, `tools/make_site.py::doc_lang`, `tools/make_site.py::page`, `tools/make_site.py::sidebar`, `tools/make_site.py::toc`, `tools/make_site.py::badge`, `tools/make_site.py::home`, `tools/make_site.py::load_config`, `tools/site/page.html` | `tools/test_make_site.py::SiteTest.test_page_language` |
-| R24 | `tools/make_site.py::fit_index`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget` |
+| R24 | `tools/make_site.py::fit_index`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget`, `tools/test_make_site.py::SiteTest.test_index_cut_keeps_a_floor` |
 | R25 | `tools/make_site.py::Renderer.citation` | `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section` |
 | Third party | `tools/make_site.py::build` (fonts served by the site, `tools/suite_bar.py::fonts`) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
@@ -605,7 +608,13 @@ citation stays plain code.
   is how such a site builds, not a defect to clear, and each tool's own spec of its site says so. Rejected again: a
   larger budget (same reason); an index split by section and fetched on demand, which costs a second format and
   script in the suite bar for the tail of the longest sections, when every title, heading and ID is still found.
-  Revisit when the cut falls under 2,000 characters: sections of ordinary length would then lose text.
+  The cut stops at 2,000 characters (next point).
+- **A floor of 2,000 characters, over the budget if needed** (2026-12-22, #62). Under that length, sections of ordinary
+  size lose text, and Kairos's site was already cut to 1,583 when the point above was written. Measured on that day,
+  with the floor: wip 457 KB, whole; HERMES cut to 4,655, within the budget, unchanged; Kairos 1.71 MB, 14 % over
+  (about 510 KB compressed), with 274 of its 1,713 texts cut. Rejected: a lower threshold, which accepts that the end of
+  ordinary sections is not searchable; an index split by section, for the reasons above. To reconsider if a first
+  search becomes too slow. A tool whose own test holds this index under 1.5 MB relaxes it when it moves its pin.
 - **A citation without the code map section links to the file only** (2026-12-18, #50). The "map" link led to
   `<site>/code/`, a page that does not exist when "Code map" is not listed. The link to the file on the repository was
   already there, so the citation keeps it and drops the second link; there is nothing to configure. Rejected: plain

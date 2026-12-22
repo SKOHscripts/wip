@@ -16,8 +16,8 @@ Founding decision: [0001](../decisions/0001-suite-and-common-repository.md).
 - **Versions**: the milestones of each tool. Kairos versions its releases, and a suite issue stays in `Backlog` until a
   version takes it (Kairos `docs/ROADMAP.md`). HERMES milestones are the phases of its
   [plan](https://github.com/SKOHscripts/hermes/blob/main/docs/plan/README.md). This repository has none.
-- **Dates**: not set yet. The [suite Gantt](gantt.md) counts waves instead; the GitHub Project's roadmap view needs
-  dates ([#15](https://github.com/SKOHscripts/wip/issues/15), deferred).
+- **Dates**: none, by the owner's choice of 2026-12-22 ([#15](https://github.com/SKOHscripts/wip/issues/15), to reopen
+  if the GitHub Project's roadmap view is needed). The [suite Gantt](gantt.md) counts waves instead.
 - **Decisions to take**: the
   [open issues labelled `decision` in the three repositories](https://github.com/search?q=repo%3ASKOHscripts%2Fwip+repo%3ASKOHscripts%2Fhermes+repo%3ASKOHscripts%2FKairos+is%3Aissue+is%3Aopen+label%3Adecision&type=issues).
 - **Questions to the owner**: the private register named in [`.claude/suite.md`](../../.claude/suite.md#questions-to-the-owner).

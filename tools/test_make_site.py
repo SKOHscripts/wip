@@ -628,7 +628,7 @@ class SiteTest(unittest.TestCase):
         full, _ = self.build()
         size = len(full["search-index.json"].encode())
         budget = size - 700
-        with unittest.mock.patch.object(ms, "INDEX_BUDGET", budget):
+        with unittest.mock.patch.object(ms, "INDEX_BUDGET", budget), unittest.mock.patch.object(ms, "TEXT_FLOOR", 0):
             files, site = self.build()
         cut = json.loads(files["search-index.json"])
         raw = files["search-index.json"].encode()
@@ -654,6 +654,24 @@ class SiteTest(unittest.TestCase):
         self.write("docs/spec/sync.md", SYNC_SPEC)
         again, _ = self.build()
         self.assertEqual(whole, again["search-index.json"])
+
+    def test_index_cut_keeps_a_floor(self):
+        """docs-site R24: no text is cut under 2,000 characters; an index that does not fit then stays over the budget,
+        with a warning that says by how much."""
+        self.assertEqual(2_000, ms.TEXT_FLOOR)
+        self.write("docs/spec/sync.md", SYNC_SPEC + "\n## Long\n\n" + "word " * 1000 + "\n")
+        full, _ = self.build()
+        size = len(full["search-index.json"].encode())
+        with unittest.mock.patch.object(ms, "INDEX_BUDGET", size - 4_000):
+            files, site = self.build()
+        raw = files["search-index.json"].encode()
+        original = {e["u"]: e["x"] for e in json.loads(full["search-index.json"])}
+        self.assertEqual({u: x[:2_000].rstrip() for u, x in original.items()},
+                         {e["u"]: e["x"] for e in json.loads(raw)})
+        warning = next(w for w in site.warnings if "search-index.json" in w)
+        self.assertIn(f"cut to 2000 characters, the floor, and the index is still {len(raw) - size + 4_000} bytes over",
+                      warning)
+        self.assertEqual([], site.errors)
 
     def test_code_map_links_need_the_section(self):
         """docs-site R25: the "map" link of a citation exists only with the "Code map" section; the link to the file

@@ -45,6 +45,8 @@ build of the shared Kotlin modules and the public holidays and working days modu
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
+- `.claude/settings.json`: turns off the AI attribution that Claude Code adds to commits, as the `commit` skill asks. Each
+  repository has its own; `tools/sync_claude.py` does not copy it.
 - `tools/`: Python scripts used by CI, each with its tests (`tools/test_*.py`), on the standard library alone except
   the documentation-site generator `tools/make_site.py`, whose dependencies are pinned with their hashes in
   `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)), the portal's build, which runs that generator
@@ -97,7 +99,7 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
   repositories. The plan points to the epics and never lists their issues.
 - **Versions** are the milestones of each tool: Kairos versions (a suite issue stays in `Backlog` until a version takes
   it), HERMES phases. This repository has no milestones.
-- **Dates** are not set yet ([#15](https://github.com/SKOHscripts/wip/issues/15)).
+- **Dates**: none, on purpose ([#15](https://github.com/SKOHscripts/wip/issues/15)); the Gantt counts waves.
 - **Gantt**: a workflow refreshes the suite Gantt and the progress every day (`.github/workflows/gantt.yml`,
   [spec](docs/spec/gantt.md)), and the portal republishes them. To see a planning change at once, run
   `python3 tools/make_gantt.py --fetch` and commit `docs/plan/issues.json` and `docs/plan/gantt.md`, or start the
