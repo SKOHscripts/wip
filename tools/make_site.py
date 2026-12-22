@@ -41,6 +41,7 @@ CONFIG = "docs-site.json"
 DEFAULTS = {"logo": "", "about": [], "decision_issue": False, "site": "", "lang": "en"}
 LANG_RE = re.compile(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")  # a BCP 47 tag, as written in `lang`
 INDEX_BUDGET = 1_500_000  # bytes, uncompressed: suite-bar R6
+TEXT_FLOOR = 2_000  # characters every text keeps, even over the budget: R24
 # The sections a repository may list, after "Overview" (the home page), which is always first.
 SECTIONS = ["About", "Plan", "Inventory", "Specifications", "Decisions", "Traceability", "Code map",
             "Contributor guide"]
@@ -1038,7 +1039,8 @@ def page(site: Site, doc: Doc, template: str, date: str) -> str:
 # ---- Build -----------------------------------------------------------------------------------------------------------
 
 def fit_index(index: list[dict], site: Site) -> bytes:
-    """R24: the index as compact JSON; over the budget, every entry's text `x` is cut to the largest length that fits."""
+    """R24: the index as compact JSON; over the budget, every entry's text `x` is cut to the largest length that fits,
+    never under `TEXT_FLOOR`: the index then stays over the budget."""
     dump = lambda: json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     full = dump()
     if len(full) <= INDEX_BUDGET:
@@ -1052,6 +1054,11 @@ def fit_index(index: list[dict], site: Site) -> bytes:
     if len(cut(0)) > INDEX_BUDGET:
         site.errors.append(f"search-index.json: {len(cut(0))} bytes without any text, over the {INDEX_BUDGET} budget")
         return full
+    if len(floor := cut(TEXT_FLOOR)) > INDEX_BUDGET:
+        site.warnings.append(f"search-index.json: {len(full)} bytes, over the {INDEX_BUDGET} budget: the text of each "
+                             f"entry is cut to {TEXT_FLOOR} characters, the floor, and the index is still "
+                             f"{len(floor) - INDEX_BUDGET} bytes over")
+        return floor
     while high - low > 1:
         mid = (low + high) // 2
         low, high = (mid, high) if len(cut(mid)) <= INDEX_BUDGET else (low, mid)
