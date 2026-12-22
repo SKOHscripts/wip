@@ -45,6 +45,8 @@ build of the shared Kotlin modules and the public holidays and working days modu
 - `.claude/skills/` and `.claude/suite.md`: the Claude Code skills and the suite rules shared by the three
   repositories, written here only; HERMES and Kairos hold copies checked against them by `tools/sync_claude.py`
   ([spec](docs/spec/shared-skills.md)).
+- `.claude/settings.json`: turns off the AI attribution that Claude Code adds to commits, as the `commit` skill asks. Each
+  repository has its own; `tools/sync_claude.py` does not copy it.
 - `tools/`: Python scripts used by CI, each with its tests (`tools/test_*.py`), on the standard library alone except
   the documentation-site generator `tools/make_site.py`, whose dependencies are pinned with their hashes in
   `tools/requirements-site.txt` ([spec](docs/spec/docs-site.md)), the portal's build, which runs that generator
