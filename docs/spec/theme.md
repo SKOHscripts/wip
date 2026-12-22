@@ -297,8 +297,9 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
   the system's monospace (R8), which keeps the change compatible. Rejected: changing `files()` to bytes (a major
   version of wip for a font).
 - **Names without a prefix** (2026-12-18): `--page`, `--text`, `--accent`, as approved in the preview. A site's own
-  stylesheet loaded after `tokens.css` that defines the same name wins over the token on its pages; the Kairos site's
-  names are `--md-*`, and the documentation site and the portal are this repository's. Rejected: a `--wip-` prefix on
+  stylesheet loaded after `tokens.css` that defines the same name wins over the token on its pages; the Kairos site
+  defines none since 2026-12-22 (its `site-theme.md` spec, R1; `--md-*` before), and the documentation site and the
+  portal are this repository's. Rejected: a `--wip-` prefix on
   116 names, read in every declaration.
 - **The check reads lengths and type too, not only colours** (2026-12-18): the issue asks for spacing and type from the
   tokens; a `12px` padding is a value as much as a colour. Allowed are what cannot be a token (an `@media` condition),
