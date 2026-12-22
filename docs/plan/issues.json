@@ -7,16 +7,6 @@
   "issues": [
     {
       "repo": "wip",
-      "number": 1,
-      "title": "Suite theme: a visual identity for [wip], shared by the portal and both tools",
-      "labels": [
-        "suite: 4 theme"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 2,
       "title": "Suite step 1: foundations (conventions, labels, templates, skills, planning)",
       "labels": [
@@ -44,17 +34,6 @@
       "labels": [
         "epic",
         "suite: 3 portal"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 5,
-      "title": "Suite step 4: the [wip] theme and its adoption",
-      "labels": [
-        "epic",
-        "suite: 4 theme"
       ],
       "milestone": null,
       "blocked_by": []
@@ -389,21 +368,10 @@
     },
     {
       "repo": "hermes",
-      "number": 188,
-      "title": "Dependency run notes are not translated",
+      "number": 194,
+      "title": "Write texts of the dependency run and reminder texts are not translated",
       "labels": [
-        "bug",
-        "domain: dependencies"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 189,
-      "title": "Preview the whole synchronisation, not only the dependency run",
-      "labels": [
-        "domain: request links",
+        "domain: dependencies",
         "enhancement"
       ],
       "milestone": null,
@@ -485,20 +453,6 @@
     },
     {
       "repo": "Kairos",
-      "number": 316,
-      "title": "Adopt the [wip] theme: Material 3 scheme, icons and site",
-      "labels": [
-        "enhancement",
-        "interface",
-        "suite: 4 theme"
-      ],
-      "milestone": "4.10.0",
-      "blocked_by": [
-        "wip#1"
-      ]
-    },
-    {
-      "repo": "Kairos",
       "number": 318,
       "title": "Exchange contract with HERMES: Kairos side",
       "labels": [
@@ -561,17 +515,6 @@
     },
     {
       "repo": "Kairos",
-      "number": 359,
-      "title": "The web version downloads its fallback fonts from Google",
-      "labels": [
-        "bug",
-        "interface"
-      ],
-      "milestone": "4.9.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
       "number": 360,
       "title": "Container image of the web version (Docker, Docker Compose)",
       "labels": [
@@ -580,9 +523,30 @@
         "needs-spec"
       ],
       "milestone": "4.9.0",
-      "blocked_by": [
-        "Kairos#359"
-      ]
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 370,
+      "title": "Web version: emoji typed by the user are drawn as empty boxes since 4.9.0",
+      "labels": [
+        "decision",
+        "i18n",
+        "needs-decision"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 371,
+      "title": "Follow-ups of the review of the self-hosted web version (4.9.0)",
+      "labels": [
+        "enhancement",
+        "infrastructure"
+      ],
+      "milestone": "Backlog",
+      "blocked_by": []
     }
   ],
   "progress": {
@@ -612,7 +576,7 @@
         "step": 4,
         "name": "theme",
         "number": 5,
-        "done": 2,
+        "done": 4,
         "total": 4
       },
       {
@@ -705,14 +669,14 @@
         "repo": "Kairos",
         "number": 19,
         "title": "4.9.0",
-        "done": 1,
+        "done": 2,
         "total": 4
       },
       {
         "repo": "Kairos",
         "number": 20,
         "title": "4.10.0",
-        "done": 0,
+        "done": 1,
         "total": 1
       },
       {
