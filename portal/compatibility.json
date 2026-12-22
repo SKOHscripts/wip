@@ -2,6 +2,12 @@
   "hermes": [],
   "kairos": [
     {
+      "version": "4.9.0",
+      "pin": "a499cc3f0e0d301faca4d6c8533b3fe2c7252962",
+      "wip": "1.6.0",
+      "compatible": "*"
+    },
+    {
       "version": "4.8.0",
       "pin": "2789d5238ca2eeb5e8b774d6df1491a179bdc925",
       "wip": "1.4.0",
