@@ -97,7 +97,7 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
   repositories. The plan points to the epics and never lists their issues.
 - **Versions** are the milestones of each tool: Kairos versions (a suite issue stays in `Backlog` until a version takes
   it), HERMES phases. This repository has no milestones.
-- **Dates** are not set yet ([#15](https://github.com/SKOHscripts/wip/issues/15)).
+- **Dates**: none, on purpose ([#15](https://github.com/SKOHscripts/wip/issues/15)); the Gantt counts waves.
 - **Gantt**: a workflow refreshes the suite Gantt and the progress every day (`.github/workflows/gantt.yml`,
   [spec](docs/spec/gantt.md)), and the portal republishes them. To see a planning change at once, run
   `python3 tools/make_gantt.py --fetch` and commit `docs/plan/issues.json` and `docs/plan/gantt.md`, or start the
