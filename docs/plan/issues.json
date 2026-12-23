@@ -7,70 +7,13 @@
   "issues": [
     {
       "repo": "wip",
-      "number": 2,
-      "title": "Suite step 1: foundations (conventions, labels, templates, skills, planning)",
-      "labels": [
-        "epic",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 3,
-      "title": "Suite step 2: shared tooling (code map, documentation site)",
-      "labels": [
-        "epic",
-        "suite: 2 shared tooling"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 4,
-      "title": "Suite step 3: the [wip] portal, suite bar and search",
-      "labels": [
-        "epic",
-        "suite: 3 portal"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
       "number": 6,
       "title": "Suite step 5: shared Kotlin code (holidays, exchange contract, forecasting)",
       "labels": [
         "epic",
         "suite: 5 shared code"
       ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 15,
-      "title": "Project dates for the Gantt view",
-      "labels": [
-        "decision",
-        "deferred",
-        "suite: 1 foundations"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 22,
-      "title": "Custom domain for the suite sites",
-      "labels": [
-        "decision",
-        "deferred",
-        "suite: 3 portal"
-      ],
-      "milestone": null,
+      "milestone": "1.8.0",
       "blocked_by": []
     },
     {
@@ -78,37 +21,24 @@
       "number": 25,
       "title": "Exchange contract module: packs and reports",
       "labels": [
+        "deferred",
         "enhancement",
         "needs-spec",
         "suite: 5 shared code"
       ],
-      "milestone": null,
+      "milestone": "1.8.0",
       "blocked_by": [
-        "hermes#29"
+        "hermes#28"
       ]
     },
     {
       "repo": "wip",
-      "number": 26,
-      "title": "Decision: which forecasting code HERMES and Kairos share",
+      "number": 64,
+      "title": "Softer dark theme: replace the pure black page of the suite",
       "labels": [
-        "decision",
-        "deferred",
-        "suite: 5 shared code"
+        "enhancement"
       ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 62,
-      "title": "Search index: Kairos is already cut under the 2,000-character threshold",
-      "labels": [
-        "decision",
-        "needs-decision",
-        "suite: 2 shared tooling"
-      ],
-      "milestone": null,
+      "milestone": "1.7.0",
       "blocked_by": []
     },
     {
@@ -118,17 +48,7 @@
       "labels": [
         "epic"
       ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 8,
-      "title": "Usage scenarios that define parity",
-      "labels": [
-        "decision"
-      ],
-      "milestone": "Phase 0 - Framing",
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
     },
     {
@@ -138,17 +58,7 @@
       "labels": [
         "infrastructure"
       ],
-      "milestone": "Phase 2 - Parity oracle",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 27,
-      "title": "Walking skeleton: Gradle KMP project, CI and packaging",
-      "labels": [
-        "infrastructure"
-      ],
-      "milestone": "Phase 4 - Walking skeleton",
+      "milestone": "Phase 6 - Cutover",
       "blocked_by": []
     },
     {
@@ -163,23 +73,14 @@
     },
     {
       "repo": "hermes",
-      "number": 29,
-      "title": "Strategy: HERMES and Kairos working together, each usable alone",
-      "labels": [
-        "decision",
-        "domain: kairos integration"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 30,
       "title": "Proposal: machine-learning forecasts for large ticket bases",
       "labels": [
-        "decision",
+        "deferred",
         "domain: forecasting",
-        "domain: ml forecasting"
+        "domain: ml forecasting",
+        "enhancement",
+        "needs-spec"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
@@ -204,40 +105,7 @@
         "bug",
         "infrastructure"
       ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 66,
-      "title": "Slice: delivery-tracker connector, reads and guarded writes",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 73,
-      "title": "Slice: the dependency run and native WALL-E",
-      "labels": [
-        "domain: ci robot",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 84,
-      "title": "The application image prints a C++ runtime message when it is stopped by a signal",
-      "labels": [
-        "bug",
-        "domain: desktop"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
+      "milestone": "Phase 6 - Cutover",
       "blocked_by": []
     },
     {
@@ -249,7 +117,7 @@
         "domain: providers",
         "enhancement"
       ],
-      "milestone": null,
+      "milestone": "Phase 6 - Cutover",
       "blocked_by": []
     },
     {
@@ -260,7 +128,7 @@
         "domain: dependencies",
         "enhancement"
       ],
-      "milestone": null,
+      "milestone": "Phase 5 - Vertical slices",
       "blocked_by": []
     },
     {
@@ -268,12 +136,11 @@
       "number": 117,
       "title": "Sync report: the view by work item after a sync (LNK-09)",
       "labels": [
-        "deferred",
         "domain: request links",
         "enhancement",
-        "needs-decision"
+        "needs-spec"
       ],
-      "milestone": null,
+      "milestone": "Phase 5 - Vertical slices",
       "blocked_by": []
     },
     {
@@ -284,18 +151,7 @@
         "bug",
         "domain: desktop"
       ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 167,
-      "title": "Build: the SQLDelight plugin calls Configuration.setVisible, removed in Gradle 11",
-      "labels": [
-        "deferred",
-        "enhancement"
-      ],
-      "milestone": null,
+      "milestone": "Phase 6 - Cutover",
       "blocked_by": []
     },
     {
@@ -303,12 +159,13 @@
       "number": 172,
       "title": "Exported documents and copied lists take the colours of the theme",
       "labels": [
-        "deferred",
         "enhancement",
         "suite: 4 theme"
       ],
-      "milestone": null,
-      "blocked_by": []
+      "milestone": "Phase 6 - Cutover",
+      "blocked_by": [
+        "hermes#204"
+      ]
     },
     {
       "repo": "hermes",
@@ -318,8 +175,10 @@
         "domain: backlog",
         "enhancement"
       ],
-      "milestone": null,
-      "blocked_by": []
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": [
+        "hermes#114"
+      ]
     },
     {
       "repo": "hermes",
@@ -329,20 +188,10 @@
         "domain: backlog",
         "enhancement"
       ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 177,
-      "title": "Label migration: rename a family of labels and update the profile",
-      "labels": [
-        "deferred",
-        "domain: backlog",
-        "enhancement"
-      ],
-      "milestone": null,
-      "blocked_by": []
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": [
+        "hermes#114"
+      ]
     },
     {
       "repo": "hermes",
@@ -352,8 +201,10 @@
         "domain: work queues",
         "enhancement"
       ],
-      "milestone": null,
-      "blocked_by": []
+      "milestone": "Phase 5 - Vertical slices",
+      "blocked_by": [
+        "hermes#114"
+      ]
     },
     {
       "repo": "hermes",
@@ -363,56 +214,46 @@
         "domain: providers",
         "enhancement"
       ],
-      "milestone": null,
+      "milestone": "Phase 5 - Vertical slices",
       "blocked_by": []
     },
     {
       "repo": "hermes",
-      "number": 194,
-      "title": "Write texts of the dependency run and reminder texts are not translated",
+      "number": 198,
+      "title": "\"To do\" page: a plan read from top to bottom, near-finished and unblocked work included",
       "labels": [
-        "domain: dependencies",
-        "enhancement"
-      ],
-      "milestone": null,
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 119,
-      "title": "Team space: Jira and GitLab integrations (file import and export)",
-      "labels": [
+        "domain: work queues",
         "enhancement",
-        "needs-decision",
-        "sync",
-        "team"
+        "needs-spec"
       ],
-      "milestone": "Backlog",
+      "milestone": "Phase 7 - Second provider",
       "blocked_by": []
     },
     {
-      "repo": "Kairos",
-      "number": 139,
-      "title": "Opt-in online calendar connections (ICS link, CalDAV, Microsoft 365, Google): tracking",
+      "repo": "hermes",
+      "number": 200,
+      "title": "Exchange contract with Kairos: HERMES side",
       "labels": [
         "deferred",
-        "distribution",
+        "domain: kairos integration",
         "enhancement",
-        "sync"
+        "needs-spec",
+        "suite: 5 shared code"
       ],
-      "milestone": "Backlog",
-      "blocked_by": []
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "wip#25"
+      ]
     },
     {
-      "repo": "Kairos",
-      "number": 147,
-      "title": "Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…)",
+      "repo": "hermes",
+      "number": 204,
+      "title": "Softer look: the approved HERMES screen, a grouped navigation, a softer black",
       "labels": [
         "enhancement",
-        "i18n",
-        "needs-decision"
+        "needs-spec"
       ],
-      "milestone": "Backlog",
+      "milestone": "Phase 6 - Cutover",
       "blocked_by": []
     },
     {
@@ -424,31 +265,7 @@
         "enhancement",
         "needs-decision"
       ],
-      "milestone": "Backlog",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 261,
-      "title": "Online calendars O3: Microsoft 365 and Outlook.com",
-      "labels": [
-        "deferred",
-        "enhancement",
-        "sync"
-      ],
-      "milestone": "Backlog",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 262,
-      "title": "Online calendars O4: Google Calendar",
-      "labels": [
-        "deferred",
-        "enhancement",
-        "sync"
-      ],
-      "milestone": "Backlog",
+      "milestone": "4.12.0",
       "blocked_by": []
     },
     {
@@ -456,27 +273,16 @@
       "number": 318,
       "title": "Exchange contract with HERMES: Kairos side",
       "labels": [
+        "deferred",
         "enhancement",
         "needs-spec",
         "suite: 5 shared code",
         "team"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.12.0",
       "blocked_by": [
         "wip#25"
       ]
-    },
-    {
-      "repo": "Kairos",
-      "number": 323,
-      "title": "Translate the user pages of the site into Spanish, German, Russian and Italian",
-      "labels": [
-        "deferred",
-        "documentation",
-        "i18n"
-      ],
-      "milestone": "Backlog",
-      "blocked_by": []
     },
     {
       "repo": "Kairos",
@@ -491,62 +297,49 @@
     },
     {
       "repo": "Kairos",
-      "number": 341,
-      "title": "Docker support",
-      "labels": [
-        "distribution",
-        "enhancement",
-        "feedback",
-        "needs-spec"
-      ],
-      "milestone": "4.9.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 357,
-      "title": "The packaged self-test prints \"pure virtual method called\" on a machine with a display",
-      "labels": [
-        "bug",
-        "distribution"
-      ],
-      "milestone": "Backlog",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 360,
-      "title": "Container image of the web version (Docker, Docker Compose)",
-      "labels": [
-        "distribution",
-        "enhancement",
-        "needs-spec"
-      ],
-      "milestone": "4.9.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 370,
-      "title": "Web version: emoji typed by the user are drawn as empty boxes since 4.9.0",
-      "labels": [
-        "decision",
-        "i18n",
-        "needs-decision"
-      ],
-      "milestone": "Backlog",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
       "number": 371,
       "title": "Follow-ups of the review of the self-hosted web version (4.9.0)",
       "labels": [
         "enhancement",
         "infrastructure"
       ],
-      "milestone": "Backlog",
+      "milestone": "4.11.0",
       "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 376,
+      "title": "Return notes from archive",
+      "labels": [
+        "enhancement",
+        "feedback"
+      ],
+      "milestone": "4.10.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 378,
+      "title": "Release 4.10.0: the changelog misses Cadran, and the release notes are to write",
+      "labels": [
+        "distribution",
+        "infrastructure"
+      ],
+      "milestone": "4.10.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 379,
+      "title": "Cadran in dark: take the softer black of the suite",
+      "labels": [
+        "enhancement",
+        "interface"
+      ],
+      "milestone": "4.11.0",
+      "blocked_by": [
+        "wip#64"
+      ]
     }
   ],
   "progress": {
@@ -555,7 +348,7 @@
         "step": 1,
         "name": "foundations",
         "number": 2,
-        "done": 19,
+        "done": 20,
         "total": 20
       },
       {
@@ -569,7 +362,7 @@
         "step": 3,
         "name": "portal",
         "number": 4,
-        "done": 5,
+        "done": 6,
         "total": 6
       },
       {
@@ -583,8 +376,8 @@
         "step": 5,
         "name": "shared code",
         "number": 6,
-        "done": 4,
-        "total": 7
+        "done": 5,
+        "total": 8
       }
     ],
     "milestones": [
@@ -592,7 +385,7 @@
         "repo": "hermes",
         "number": 1,
         "title": "Phase 0 - Framing",
-        "done": 6,
+        "done": 7,
         "total": 7
       },
       {
@@ -627,29 +420,29 @@
         "repo": "hermes",
         "number": 6,
         "title": "Phase 5 - Vertical slices",
-        "done": 9,
-        "total": 12
+        "done": 12,
+        "total": 20
       },
       {
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 0,
-        "total": 1
+        "done": 1,
+        "total": 9
       },
       {
         "repo": "hermes",
         "number": 8,
         "title": "Phase 7 - Second provider",
         "done": 0,
-        "total": 1
+        "total": 2
       },
       {
         "repo": "hermes",
         "number": 9,
         "title": "Phase 8 - Kairos integration and ML forecasting",
-        "done": 0,
-        "total": 2
+        "done": 1,
+        "total": 4
       },
       {
         "repo": "Kairos",
@@ -677,14 +470,21 @@
         "number": 20,
         "title": "4.10.0",
         "done": 1,
-        "total": 1
+        "total": 3
       },
       {
         "repo": "Kairos",
         "number": 21,
         "title": "4.11.0",
         "done": 0,
-        "total": 1
+        "total": 3
+      },
+      {
+        "repo": "Kairos",
+        "number": 22,
+        "title": "4.12.0",
+        "done": 0,
+        "total": 2
       }
     ]
   }
