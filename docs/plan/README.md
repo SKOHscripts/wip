@@ -13,9 +13,12 @@ Founding decision: [0001](../decisions/0001-suite-and-common-repository.md).
   [suite Gantt](gantt.md) shows the whole order in waves, from these links and the milestone order
   (`tools/make_gantt.py`, [spec](../spec/gantt.md)). A workflow refreshes it every day; users read it, with the
   overall progress, on the portal's [progress page](https://skohscripts.github.io/wip/progress/).
-- **Versions**: the milestones of each tool. Kairos versions its releases, and a suite issue stays in `Backlog` until a
-  version takes it (Kairos `docs/ROADMAP.md`). HERMES milestones are the phases of its
-  [plan](https://github.com/SKOHscripts/hermes/blob/main/docs/plan/README.md). This repository has none.
+- **Versions**: the milestones of each repository. Kairos and wip have the versions they release (Kairos
+  `docs/ROADMAP.md`), HERMES the phases of its
+  [plan](https://github.com/SKOHscripts/hermes/blob/main/docs/plan/README.md).
+- **Nothing outside the milestones** (owner, 2026-12-22): every open issue of the three repositories has a milestone,
+  except the feedback of a user until it is sorted, and what will not be done is closed as "not planned", with its
+  reason in the issue. There is no `Backlog`: a request that comes back reopens its issue.
 - **Dates**: none, by the owner's choice of 2026-12-22 ([#15](https://github.com/SKOHscripts/wip/issues/15), to reopen
   if the GitHub Project's roadmap view is needed). The [suite Gantt](gantt.md) counts waves instead.
 - **Decisions to take**: the
