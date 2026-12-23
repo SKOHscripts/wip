@@ -1,5 +1,18 @@
 {
-  "hermes": [],
+  "hermes": [
+    {
+      "version": "0.1.1",
+      "pin": "a499cc3f0e0d301faca4d6c8533b3fe2c7252962",
+      "wip": "1.6.0",
+      "compatible": "*"
+    },
+    {
+      "version": "0.1.0",
+      "pin": "a499cc3f0e0d301faca4d6c8533b3fe2c7252962",
+      "wip": "1.6.0",
+      "compatible": "*"
+    }
+  ],
   "kairos": [
     {
       "version": "4.9.0",
