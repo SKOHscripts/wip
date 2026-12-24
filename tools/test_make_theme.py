@@ -201,20 +201,34 @@ class ThemeTest(unittest.TestCase):
         self.assertTrue(all(f"suite/{u}" in fonts for u in urls))
         for name, text in files.items():
             self.assertNotRegex(text, r"url\(\s*[\"']?(https?:)?//|@import", name)
-        # Non-functional: the theme's stylesheet and components weigh under 16 kB together.
-        self.assertLess(len((files["suite/tokens.css"] + files["suite/theme.css"]).encode()), 16_000)
+        # Non-functional: the theme's stylesheet and components weigh under 20 kB together.
+        self.assertLess(len((files["suite/tokens.css"] + files["suite/theme.css"]).encode()), 20_000)
 
     def test_preview_reads_the_tokens(self):
-        """theme R9: the preview keeps its README and its HERMES and Kairos pages, which load the theme's real
-        stylesheets; it holds no stylesheet, font or value of its own."""
+        """theme R9: the preview keeps its README, its HERMES and Kairos screens and the three HERMES pages, which load
+        the theme's real stylesheets; no page holds a token or a value of its own, and the three pages take the
+        figures, the navigation on two rows and the folded panel from the components."""
         preview = ROOT / "docs" / "theme" / "preview"
-        self.assertEqual(["README.md", "hermes.html", "kairos.html"], sorted(p.name for p in preview.iterdir()))
-        for name in ("hermes.html", "kairos.html"):
+        screens = ("hermes.html", "kairos.html")
+        pages = ("hermes-milestones.html", "hermes-to-do.html", "hermes-work-items.html")
+        self.assertEqual(sorted(("README.md", *screens, *pages)), sorted(p.name for p in preview.iterdir()))
+        suite = "../../../tools/suite/"
+        components = (ROOT / "tools/suite/theme.css").read_text(encoding="utf-8")
+        for name in (*screens, *pages):
             text = (preview / name).read_text(encoding="utf-8")
             links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', text)
-            self.assertEqual(["../../../tools/suite/tokens.css", "../../../tools/suite/suite.css",
-                              "../../../tools/suite/theme.css"], links, name)
+            sheets = ["tokens.css", "suite.css", "theme.css"] if name in screens else ["tokens.css", "theme.css"]
+            self.assertEqual([suite + sheet for sheet in sheets], links, name)
             self.assertNotRegex(text, r"--[\w-]+\s*:", name)
+            layout = "\n".join(re.findall(r"<style>(.*?)</style>", text, re.S))
+            self.assertEqual([], make_theme.literals(layout), name)
+            if name in pages:
+                self.assertNotRegex(layout, r"\.(figures|figure|tabs|subtabs|fold)\b(?!-)", name)
+                for mark in ('<dl class="figures">', '<span class="figure">', '<nav class="tabs"',
+                             '<nav class="subtabs"', '<details class="fold">'):
+                    self.assertIn(mark, text, name)
+        for selector in (".figures {", ".figure {", ".tabs ul", ".subtabs ul", ".fold {"):
+            self.assertIn(selector, components)
 
 
 if __name__ == "__main__":

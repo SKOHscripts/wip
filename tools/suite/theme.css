@@ -1,5 +1,6 @@
 /* Components of the [wip] suite theme (docs/spec/theme.md): the base of a page and the shared components (page frame,
-   card, buttons, chips, fields, segmented row, data table), approved with the theme preview on 2026-12-18. Every value
+   card, buttons, chips, fields, segmented row, data table), approved with the theme preview on 2026-12-18, then the
+   figures, the navigation on two rows and the folded panel, approved on three HERMES pages on 2026-12-24. Every value
    reads a token of tokens.css (theme/tokens.json): no colour, length, font or type value is written here (theme R5). */
 
 * { box-sizing: border-box; }
@@ -102,3 +103,43 @@ select.field { padding-right: var(--space-7); }
 .data tbody tr + tr > * { border-top: var(--line-width) solid var(--separator); }
 .data tbody tr:hover > * { background: var(--veil-hover); }
 .data td.num { padding-top: var(--space-2); }
+
+/* ---- Figures: the key numbers of a page, each over its name, in a card ----------------------------------------- */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--figure-min), 1fr));
+  gap: var(--space-4) var(--space-5); margin: 0; }
+/* The name comes first in the list and is shown under its figure. */
+.figures > div { display: flex; flex-direction: column-reverse; gap: var(--space-1); min-width: 0; }
+.figures dt { color: var(--text-2); }
+.figures dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0; }
+.figures .chip { white-space: normal; }
+.figure { font-family: var(--font-mono); font-size: var(--type-headline-s); line-height: var(--line-headline-s);
+  font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+
+/* ---- Navigation on two rows: the headings, then the pages of the current heading ------------------------------- */
+.tabs ul, .subtabs ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); list-style: none; margin: 0;
+  padding: 0; }
+.subtabs ul { gap: 0 var(--space-4); }
+.tabs li > *, .subtabs li > * { display: inline-flex; align-items: center; min-height: var(--target);
+  color: var(--text-2); font-weight: var(--weight-medium); text-decoration: none; }
+.tabs a:hover, .subtabs a:hover { color: var(--text); }
+/* A heading is current with its pages ("true"), or as the page itself when it has one page ("page"). */
+.tabs a[aria-current] { color: var(--accent); font-weight: var(--weight-bold); }
+.subtabs a[aria-current] { color: var(--text); font-weight: var(--weight-bold);
+  box-shadow: inset 0 calc(-1 * var(--focus-width)) 0 var(--accent); }
+/* An entry the reader may not open: not a link, greyed, and it says why in its title. */
+.tabs [aria-disabled="true"], .subtabs [aria-disabled="true"] { opacity: var(--press-opacity); cursor: not-allowed; }
+@media (max-width: 40rem) { .tabs ul { gap: 0 var(--space-4); } }
+
+/* ---- Folded panel: a card that opens under its title (a details element) --------------------------------------- */
+.fold { background: var(--card); border-radius: var(--radius-card); padding: 0 var(--space-5); }
+.fold + .fold { margin-top: var(--space-3); }
+/* The line that says what the panel holds goes under the title when both do not fit; the sign stays at the end. */
+.fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: var(--target);
+  padding: var(--space-2) var(--space-6) var(--space-2) 0; position: relative; list-style: none; cursor: pointer;
+  font-weight: var(--weight-medium); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary .muted { font-weight: var(--weight-regular); }
+.fold > summary::after { content: "+"; position: absolute; right: 0; font-family: var(--font-mono);
+  color: var(--text-2); }
+.fold[open] > summary::after { content: "\2212"; }
+.fold[open] { padding-bottom: var(--space-5); }

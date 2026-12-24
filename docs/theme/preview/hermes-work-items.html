@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work items · HERMES · theme preview</title>
+<link rel="stylesheet" href="../../../tools/suite/tokens.css">
+<link rel="stylesheet" href="../../../tools/suite/theme.css">
+<script>try{var t=localStorage.getItem("wip-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+body { font-size: var(--type-body-m); line-height: var(--line-body-m); }
+.app-header { border-bottom: var(--line-width) solid var(--separator); }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6);
+  padding-top: var(--space-3); padding-bottom: var(--space-1); }
+.app-name { font-size: var(--type-title-l); line-height: var(--line-title-l); font-weight: var(--weight-bold); color: var(--text); text-decoration: none; }
+.product { color: var(--text-2); }
+@media (max-width: 40rem) { .app-bar { gap: 0 var(--space-4); } }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-5); color: var(--text-2); }
+main { padding-top: var(--space-5); }
+.title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+.meta { margin-top: var(--space-1); color: var(--text-2); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.figures-card { margin-top: var(--space-5); }
+.method { margin-top: var(--space-4); padding-top: var(--space-3); border-top: var(--line-width) solid var(--separator); color: var(--text-2); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-6) 0 var(--space-3); }
+.filters .field { min-height: var(--button-height); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.filters .search { flex: 1 1 var(--search-width); }
+.filters label { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); }
+.count { margin: var(--space-5) 0 var(--space-2); color: var(--text-2); }
+.filters + .count { margin-top: 0; }
+.block { margin-top: var(--space-5); }
+/* The table scrolls sideways in its card on a narrow screen; its height is not limited: the page scrolls. */
+.table-card { max-height: none; }
+.data td.title { min-width: var(--column-title); }
+.data td:not(.title) { white-space: nowrap; }
+.data .by { display: block; color: var(--text-2); font-size: var(--type-body-s); line-height: var(--line-body-s); white-space: normal; }
+.data .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); white-space: normal; }
+/* What a copy takes keeps its inline styles and is shown as a mail shows it: on a light sheet, in dark too. */
+#plan-copy { color-scheme: light; background: Canvas; color: CanvasText; padding: var(--space-4) var(--space-5); border-radius: var(--radius-card); margin-top: var(--space-3); overflow-x: auto; }
+.sheet-label { margin: var(--space-6) 0 0; color: var(--text-2); }
+</style>
+</head>
+<body>
+<header class="app-header frame">
+<div class="app-bar">
+<a class="app-name" href="hermes-to-do.html">HERMES</a>
+<span class="product">example-group/example-project</span>
+<nav class="tabs" aria-label="HERMES"><ul><li><a href="#">Home</a></li><li><a href="hermes-to-do.html" aria-current="true">Work items</a></li><li><a href="hermes-milestones.html">Releases</a></li><li><a href="#">Links</a></li><li><a href="#">Report</a></li><li><a href="#">Settings</a></li></ul></nav>
+</div>
+<nav class="subtabs" aria-label="Work items"><ul><li><a href="hermes-to-do.html">To do</a></li><li><a href="hermes-work-items.html" aria-current="page">Work items</a></li><li><a href="#">Categorise</a></li><li><a href="#">Themes</a></li></ul></nav>
+</header>
+<main class="frame">
+<p class="notice"><span class="chip chip-watch">open access</span> Anyone who reaches this application can do everything in it. <a href="#">Set an administrator password</a></p>
+<div class="title-row"><div><h1>Work items</h1><p class="meta">example-group/example-project on 127.0.0.1 · last refresh <span class="mono">2026-12-23 21:24</span></p></div>
+<div class="actions"><button class="button button-text" type="button">Refresh</button>
+<button class="button button-secondary" type="button">Export as CSV</button></div></div>
+<section class="card figures-card" aria-label="Figures"><dl class="figures">
+<div><dt>in the cache</dt><dd><span class="figure">12</span></dd></div><div><dt>open</dt><dd><span class="figure">8</span></dd></div><div><dt>closed</dt><dd><span class="figure">4</span></dd></div><div><dt>developments</dt><dd><span class="figure">12</span></dd></div><div><dt>tracked requests</dt><dd><span class="figure">0</span><span class="muted">0 %</span></dd></div></dl></section>
+<div class="block">
+<details class="fold"><summary>Team flow <span class="muted">0.11 work items a week · 85 % delivered within 31.3 days · bottleneck: state::review</span></summary><p class="muted">The content of this panel is not drawn in the preview.</p></details>
+<details class="fold"><summary>Dependencies <span class="muted">2 blocked items</span></summary><p class="muted">The content of this panel is not drawn in the preview.</p></details>
+<details class="fold"><summary>Backlog hygiene <span class="muted">2 without milestone · 6 without assignee · 1 without label · 8 not updated for 30 days</span></summary><p class="muted">The content of this panel is not drawn in the preview.</p></details>
+</div>
+<div class="filters">
+<div class="segmented" role="group" aria-label="State">
+<button type="button" aria-pressed="true">All <span class="mono">12</span></button><button type="button" aria-pressed="false">Open <span class="mono">8</span></button><button type="button" aria-pressed="false">Closed <span class="mono">4</span></button></div>
+<label>Milestone <select class="field"><option>all</option></select></label>
+<label>Label <select class="field"><option>all</option></select></label>
+<label>Type <select class="field"><option>all</option></select></label>
+<input class="field search" type="search" placeholder="Number or title" aria-label="Filter by number or title">
+</div>
+<p class="count">12 work items; completeness counts one point for each of: workflow state, theme, milestone, assignee</p>
+<div class="table-card"><table class="data">
+<thead><tr><th scope="col">Item</th><th scope="col">Title</th><th scope="col">State</th><th scope="col">Type</th><th scope="col">Milestone</th><th scope="col">Assignees</th>
+<th scope="col">Labels</th><th scope="col">Completeness</th><th scope="col">Updated</th><th scope="col">Edit</th></tr></thead>
+<tbody><tr><td><a class="mono" href="#">#1</a></td><td class="title">Write the build specification<span class="by">Last comment (Ana Example, 2026-02-05): Checked on the demo.</span></td><td><span class="chip chip-done">closed</span></td><td>development</td><td><span class="mono">0.1</span></td><td></td><td><span class="chips"></span></td><td><span class="chip chip-watch">1/4</span><span class="by">no workflow state, no theme, no assignee</span></td><td><span class="mono">2026-02-05</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#5</a></td><td class="title">Read the work items of a GitLab project</td><td><span class="chip">open</span></td><td>development</td><td><span class="mono">0.1</span></td><td>ana</td><td><span class="chips"><span class="chip">priority::1</span><span class="chip chip-select">state::review</span><span class="chip">theme:connector</span></span></td><td><span class="chip chip-done">4/4</span></td><td><span class="mono">2026-02-09</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#6</a></td><td class="title">List the work items on a page</td><td><span class="chip">open</span></td><td>development</td><td><span class="mono">0.1</span></td><td>ben</td><td><span class="chips"><span class="chip">priority::2</span><span class="chip chip-select">state::doing</span><span class="chip">theme:pages</span></span></td><td><span class="chip chip-done">4/4</span></td><td><span class="mono">2026-02-10</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#7</a></td><td class="title">Print the work items from native WALL-E in dry run</td><td><span class="chip">open</span></td><td>development</td><td><span class="mono">0.2</span></td><td></td><td><span class="chips"><span class="chip">priority::2</span><span class="chip chip-select">state::doing</span><span class="chip">theme:robot</span></span></td><td><span class="chip chip-watch">3/4</span><span class="by">no assignee</span></td><td><span class="mono">2026-02-11</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#8</a></td><td class="title">Serve a synthetic tracker for the demo</td><td><span class="chip">open</span></td><td>development</td><td><span class="mono">0.2</span></td><td></td><td><span class="chips"><span class="chip">priority::1</span><span class="chip chip-strong">scope::must-have</span><span class="chip">state::ready</span><span class="chip">theme:connector</span></span></td><td><span class="chip chip-watch">3/4</span><span class="by">no assignee</span></td><td><span class="mono">2026-02-12</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#9</a></td><td class="title">Package the application with its own Java runtime<span class="by">blocked by #8</span></td><td><span class="chip">open</span></td><td>development</td><td><span class="mono">0.2</span></td><td></td><td><span class="chips"><span class="chip">priority::3</span><span class="chip chip-error">state::blocked</span><span class="chip">theme:packaging</span></span></td><td><span class="chip chip-watch">3/4</span><span class="by">no assignee</span></td><td><span class="mono">2026-02-13</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#10</a></td><td class="title">Release the application and WALL-E from one commit<span class="by">blocked by request #4321</span></td><td><span class="chip">open</span></td><td>development</td><td><span class="mono">0.2</span></td><td></td><td><span class="chips"><span class="chip">priority::2</span><span class="chip chip-error">state::blocked</span><span class="chip">theme:packaging</span></span></td><td><span class="chip chip-watch">3/4</span><span class="by">no assignee</span></td><td><span class="mono">2026-02-14</span></td><td><a href="#">Edit</a></td></tr><tr><td><a class="mono" href="#">#12</a></td><td class="title">Store the token of the delivery tracker in the keyring</td><td><span class="chip">open</span></td><td>development</td><td></td><td></td><td><span class="chips"></span></td><td><span class="chip chip-watch">0/4</span><span class="by">no workflow state, no theme, no milestone, no assignee</span></td><td><span class="mono">2026-02-16</span></td><td><a href="#">Edit</a></td></tr></tbody></table></div>
+</main>
+</body>
+</html>
