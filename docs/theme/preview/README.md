@@ -15,9 +15,10 @@ preview holds no value of its own any more. The portal's home and progress pages
 |---|---|
 | `hermes.html` | A HERMES release-readiness screen: forecast, filters, a table of 25 work items (point 4) |
 | `kairos.html` | Kairos's day view in the Cadran style, drawn in HTML with the same tokens (point 6) |
+| `hermes-to-do.html`, `hermes-work-items.html`, `hermes-milestones.html` | Three pages of HERMES with the softer look, approved on 2026-12-24 (see "The HERMES pages of 2026-12-24") |
 
-Both pages load the theme's real stylesheets from `tools/suite/` and keep only their own layout inline. The content is
-invented (trackers at `tracker.example.org` and `issues.example.net`).
+Every page loads the theme's real stylesheets from `tools/suite/` and keeps only its own layout inline. The content is
+invented (trackers at `tracker.example.org` and `issues.example.net`, the project `example-group/example-project`).
 
 ## How to look at them
 
@@ -30,7 +31,9 @@ python3 -m http.server 8000 --bind 127.0.0.1    # from the repository's root
 
 The suite bar's search finds nothing here: no `search-index.json` sits next to the pages. The moon button of the suite
 bar switches light and dark and keeps the choice (`localStorage` key `wip-theme`), as on the published sites; with no
-choice the pages follow the system. No page requests anything from another origin.
+choice the pages follow the system. The three HERMES pages of 2026-12-24 carry no suite bar, as the application has
+none: they follow the system, or the choice made with the moon button of the two screens. No page requests anything
+from another origin.
 
 ## Contrast
 
@@ -86,6 +89,30 @@ inverse family's own text instead (`#001847` / `#FFFFFF`, 7.5:1 and 5.4:1). Wort
 - **Kairos's Stop button text** departs from Kairos on purpose (see "Found while drawing").
 - **The owner approved these pages on 2026-12-18**, with one change: the home page's title is `[wip]`. The neutral Gantt
   bars and the text progress bars stay: their terminal look is wanted.
+
+## The HERMES pages of 2026-12-24
+
+After the first real use of HERMES, the owner found its pages too abrupt and asked for a softer look that keeps their
+character (SKOHscripts/hermes#204). Three pages were drawn with the content of HERMES's demo, in light and in dark
+with the softer black ([#64](https://github.com/SKOHscripts/wip/issues/64)), at 1280 and 360 px, and approved on
+2026-12-24:
+
+- **The navigation on two rows**: Home and five headings (Work items, Releases, Links, Report, Settings), then the
+  pages of the current heading. Nothing opens under the pointer, and both rows wrap on a phone.
+- **One line under the title**, in the secondary colour: the project and the last refresh.
+- **A card of figures**: each number in the monospace, over its name.
+- **Chips** for states, labels and completeness, with the word always; "to watch" as an outline.
+- **One main button at most** ("Copy for the team"); a page that only reads has none; "Refresh" is a text button.
+- **The filters on one line**: a segmented row with the counts, the lists, the search.
+- **Folded panels** after the content, for the long help and the settings of a page.
+- **Tables** in a card that scrolls sideways on a phone, without a limited height: the page scrolls.
+- **What a copy takes** stays on a light sheet with its inline styles, in dark too: a mail reads no stylesheet.
+
+The figures, the navigation on two rows and the folded panel became components of the theme
+([#69](https://github.com/SKOHscripts/wip/issues/69)); the pages keep only their layout. Two things differ from the
+pages as approved, both on the folded panel: a sign at the end of its title says that it opens ("+", then "−"), and
+on a phone the line that says what it holds goes under the title instead of beside it. The content of a panel is not
+drawn.
 
 ## What came after
 

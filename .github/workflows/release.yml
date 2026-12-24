@@ -1,14 +1,15 @@
 # wip release (docs/spec/versions.md, decision 0005): Actions -> "wip release" -> "Run workflow" on main, with the
-# version X.Y.Z whose section is already in CHANGELOG.md. Runs the checks of wip, then the version rules
-# (tools/versions.py wip-release), then tags vX.Y.Z on the checked commit and publishes a GitHub release with the
-# section as notes. A tag made with the workflow's own token starts no other workflow: the checks run here, before.
+# version X.Y.Z whose section the merged release pull request wrote in CHANGELOG.md. Runs the checks of wip, then the
+# version rules (tools/versions.py wip-release), then tags vX.Y.Z on the checked commit and publishes a GitHub release
+# with the section as notes. A tag made with the workflow's own token starts no other workflow: the checks run here,
+# before. Last, it marks the release pull request as tagged, so that Release Please opens the next one (R10).
 name: wip release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, X.Y.Z, with its section in CHANGELOG.md"
+        description: "Version to release, X.Y.Z: the one of the merged release pull request"
         required: true
 
 permissions:
@@ -27,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Only from main
         if: github.ref != 'refs/heads/main'
@@ -45,3 +47,13 @@ jobs:
         run: |
           python3 tools/versions.py notes "$VERSION" > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "wip $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      # Release Please creates no release (skip-github-release), and opens no release pull request while a merged one is
+      # still marked pending.
+      - name: Mark the release pull request as tagged
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create "autorelease: tagged" --color EDEDED --force >/dev/null
+          for pr in $(gh pr list --state merged --label "autorelease: pending" --json number --jq '.[].number'); do
+            gh pr edit "$pr" --remove-label "autorelease: pending" --add-label "autorelease: tagged"
+          done

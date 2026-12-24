@@ -282,7 +282,8 @@ class SuiteRulesTest(unittest.TestCase):
             with self.subTest(heading=heading):
                 self.assertIn(heading, self.text)
         for rule in ("Specify first.", "exhaustive and bijective", "Never re-decide", "Never commit customer",
-                     "Every change reaches `main` through a pull request", "Every action is an issue",
+                     "Every change reaches `main` through a pull request",
+                     "Changelogs are written by Release Please", "Every action is an issue",
                      "https://github.com/SKOHscripts/dotfiles/issues/76", "Affero General Public License"):
             with self.subTest(rule=rule):
                 self.assertIn(rule, self.flat)

@@ -30,6 +30,21 @@ def changelog(*sections: tuple[str, str]) -> str:
 
 BREAKING = "### Breaking changes\n\n- The code map takes `code-map.json` only.\n\n### Added\n\n- Something."
 
+LINK = "https://github.com/SKOHscripts/wip"
+
+
+def generated(*sections: tuple[str, str]) -> str:
+    """A changelog whose sections are headed as Release Please heads them, after the hand-written 1.0.0."""
+    text = "# Changelog\n\nOne section per release.\n\n"
+    for version, body in sections:
+        text += f"## [{version}]({LINK}/compare/v1.0.0...v{version}) (2026-12-24)\n\n\n{body}\n\n"
+    return text + "## 1.0.0 (2026-12-14)\n\n- First.\n"
+
+
+FEATURE = f"### Features\n\n* **theme:** soften the black [[#64]({LINK}/issues/64)] ([abcdef0]({LINK}/commit/abcdef0))"
+GENERATED_BREAKING = ("### \u26a0 BREAKING CHANGES\n\n* **codemap:** a tool lists its modules in `code-map.json`.\n\n"
+                      + FEATURE)
+
 
 class VersionsTest(unittest.TestCase):
 
@@ -65,12 +80,13 @@ class VersionsTest(unittest.TestCase):
         self.assertEqual(versions.wip_release_problems("1.0.0", {}, changelog(("1.0.0", "- First."))), [])
 
     def test_breaking_changes_match_the_kind(self):
-        """versions R1, R3: a new major starts with "Breaking changes"; a minor or a patch has none."""
+        """versions R1, R3: a new major starts with its breaking changes; a minor or a patch has none."""
         tags = {(1, 2, 0): "a"}
         self.assertEqual(versions.wip_release_problems("2.0.0", tags, changelog(("2.0.0", BREAKING))), [])
         self.assertEqual(versions.wip_release_problems("2.0.0", tags, changelog(("2.0.0", "- Added."))),
                          ["versions: CHANGELOG.md: 2.0.0 is a new major: its section must start with "
-                          "\"### Breaking changes\""])
+                          "\"### \u26a0 BREAKING CHANGES\", which Release Please writes from a commit that carries a "
+                          "\"BREAKING CHANGE:\" footer"])
         self.assertEqual(versions.wip_release_problems("1.3.0", tags, changelog(("1.3.0", BREAKING))),
                          ["versions: CHANGELOG.md: 1.3.0 is not a new major: \"### Breaking changes\" calls for "
                           "2.0.0"])
@@ -83,7 +99,62 @@ class VersionsTest(unittest.TestCase):
         self.assertEqual(versions.changelog_problems(changelog(("1.0.0", "- A."), ("1.1.0", "- B."))),
                          ["versions: CHANGELOG.md: 1.0.0 comes before 1.1.0: newest first"])
         self.assertEqual(versions.changelog_problems("# Changelog\n\n## 1.0.0\n\n- A.\n"),
-                         ["versions: CHANGELOG.md: heading \"## 1.0.0\" is not \"## X.Y.Z (YYYY-MM-DD)\""])
+                         ["versions: CHANGELOG.md: heading \"## 1.0.0\" is neither \"## [X.Y.Z](link) (YYYY-MM-DD)\" "
+                          "nor \"## X.Y.Z (YYYY-MM-DD)\""])
+
+    def test_reads_the_sections_release_please_writes(self):
+        """versions R1: a section headed by Release Please is read like one written by hand, breaking changes too."""
+        tags = {(1, 0, 0): "a"}
+        text = generated(("1.1.0", FEATURE))
+        self.assertEqual(versions.changelog_sections(text), ([("1.1.0", FEATURE), ("1.0.0", "- First.")], []))
+        self.assertEqual(versions.changelog_problems(text), [])
+        self.assertEqual(versions.wip_release_problems("1.1.0", tags, text), [])
+        self.assertEqual(versions.wip_release_problems("2.0.0", tags, generated(("2.0.0", GENERATED_BREAKING))), [])
+        self.assertEqual(versions.wip_release_problems("1.1.0", tags, generated(("1.1.0", GENERATED_BREAKING))),
+                         ["versions: CHANGELOG.md: 1.1.0 is not a new major: \"### \u26a0 BREAKING CHANGES\" calls for "
+                          "2.0.0"])
+        self.assertEqual(versions.wip_release_problems("2.0.0", tags, generated(("2.0.0", FEATURE)))[0][:62],
+                         "versions: CHANGELOG.md: 2.0.0 is a new major: its section must")
+        # An older Release Please heads a patch with three hashes.
+        patch = text.replace("## [1.1.0]", "### [1.0.1]").replace("v1.1.0", "v1.0.1")
+        self.assertEqual([version for version, _ in versions.changelog_sections(patch)[0]], ["1.0.1", "1.0.0"])
+        self.assertEqual(versions.changelog_problems(text.replace(" (2026-12-24)", "")),
+                         [f"versions: CHANGELOG.md: heading \"## [1.1.0]({LINK}/compare/v1.0.0...v1.1.0)\" is neither "
+                          "\"## [X.Y.Z](link) (YYYY-MM-DD)\" nor \"## X.Y.Z (YYYY-MM-DD)\""])
+
+    def test_release_please_lists_what_a_tool_gets(self):
+        """versions R8: Release Please tags nothing, reads the version from the commits, and hides wip's own types."""
+        config = json.loads((ROOT / "release-please-config.json").read_text(encoding="utf-8"))
+        self.assertIs(config["skip-github-release"], True)
+        self.assertIs(config["include-component-in-tag"], False)
+        self.assertEqual(config["release-type"], "simple")
+        self.assertEqual(config["packages"], {".": {}})
+        hidden = {section["type"] for section in config["changelog-sections"] if section.get("hidden")}
+        listed = {section["type"] for section in config["changelog-sections"]} - hidden
+        self.assertEqual(hidden, {"docs", "ci", "chore", "test", "style"})
+        self.assertEqual(listed, {"feat", "fix", "perf", "revert", "refactor", "build", "deps"})
+
+    def test_release_files_name_the_last_section(self):
+        """versions R9: the first section of CHANGELOG.md, version.txt and the manifest name the same version."""
+        self.assertEqual(versions.release_files_problems(ROOT), [])
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "CHANGELOG.md").write_text(changelog(("1.1.0", "- B."), ("1.0.0", "- A.")))
+        (root / "version.txt").write_text("1.1.0\n")
+        (root / ".release-please-manifest.json").write_text('{".": "1.1.0"}')
+        self.assertEqual(versions.release_files_problems(root), [])
+        (root / "CHANGELOG.md").write_text(changelog(("1.2.0", "- By hand."), ("1.1.0", "- B."), ("1.0.0", "- A.")))
+        self.assertEqual(versions.release_files_problems(root),
+                         ["versions: CHANGELOG.md: its first section is 1.2.0, but version.txt and "
+                          ".release-please-manifest.json say 1.1.0: only the release pull request writes a section"])
+        (root / "version.txt").write_text("1.2.0\n")
+        self.assertEqual(versions.release_files_problems(root),
+                         ["versions: version.txt says 1.2.0 and .release-please-manifest.json says 1.1.0: only the "
+                          "release pull request writes them"])
+        (root / ".release-please-manifest.json").unlink()
+        self.assertEqual(versions.release_files_problems(root),
+                         ["versions: .release-please-manifest.json: missing or not {\".\": \"X.Y.Z\"}"])
 
     def test_notes_print_the_section(self):
         """versions R4: `notes` prints the body of the section, without its heading."""
@@ -94,6 +165,10 @@ class VersionsTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(versions.main(["notes", "1.0.0"], changelog_path=path), 0)
         self.assertEqual(out.getvalue(), "- A.\n")
+        path.write_text(generated(("1.1.0", FEATURE)))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(versions.main(["notes", "1.1.0"], changelog_path=path), 0)
+        self.assertEqual(out.getvalue(), FEATURE + "\n")
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(versions.main(["notes", "3.0.0"], changelog_path=path), 1)
 

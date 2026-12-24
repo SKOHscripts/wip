@@ -81,8 +81,8 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - **R15.** The rules common to the suite are one file, copied and checked like the skills (R5, R6): the copy writes it
   next to the skills of the tool, and the check reports it when it is missing or differs.
 - **R16.** The suite rules state what the three repositories share: the suite and its shared code, the four steps,
-  traceability, the languages of collaboration, public repositories, commits and pull requests, planning, the owner's
-  question register and the licence.
+  traceability, the languages of collaboration, public repositories, commits, pull requests and the changelogs
+  Release Please writes from them, planning, the owner's question register and the licence.
 - **R17.** The suite rules say that a repository's `CLAUDE.md` wins where it differs, and that they are maintained in
   wip and never edited in a copy.
 - **R18.** wip's `CLAUDE.md` imports the suite rules on a line of its own and keeps only wip's own rules, without

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milestones · HERMES · theme preview</title>
+<link rel="stylesheet" href="../../../tools/suite/tokens.css">
+<link rel="stylesheet" href="../../../tools/suite/theme.css">
+<script>try{var t=localStorage.getItem("wip-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+body { font-size: var(--type-body-m); line-height: var(--line-body-m); }
+.app-header { border-bottom: var(--line-width) solid var(--separator); }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6);
+  padding-top: var(--space-3); padding-bottom: var(--space-1); }
+.app-name { font-size: var(--type-title-l); line-height: var(--line-title-l); font-weight: var(--weight-bold); color: var(--text); text-decoration: none; }
+.product { color: var(--text-2); }
+@media (max-width: 40rem) { .app-bar { gap: 0 var(--space-4); } }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-5); color: var(--text-2); }
+main { padding-top: var(--space-5); }
+.title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+.meta { margin-top: var(--space-1); color: var(--text-2); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.figures-card { margin-top: var(--space-5); }
+.method { margin-top: var(--space-4); padding-top: var(--space-3); border-top: var(--line-width) solid var(--separator); color: var(--text-2); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-6) 0 var(--space-3); }
+.filters .field { min-height: var(--button-height); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.filters .search { flex: 1 1 var(--search-width); }
+.filters label { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); }
+.count { margin: var(--space-5) 0 var(--space-2); color: var(--text-2); }
+.filters + .count { margin-top: 0; }
+.block { margin-top: var(--space-5); }
+/* The table scrolls sideways in its card on a narrow screen; its height is not limited: the page scrolls. */
+.table-card { max-height: none; }
+.data td.title { min-width: var(--column-title); }
+.data td:not(.title) { white-space: nowrap; }
+.data .by { display: block; color: var(--text-2); font-size: var(--type-body-s); line-height: var(--line-body-s); white-space: normal; }
+.data .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); white-space: normal; }
+/* What a copy takes keeps its inline styles and is shown as a mail shows it: on a light sheet, in dark too. */
+#plan-copy { color-scheme: light; background: Canvas; color: CanvasText; padding: var(--space-4) var(--space-5); border-radius: var(--radius-card); margin-top: var(--space-3); overflow-x: auto; }
+.sheet-label { margin: var(--space-6) 0 0; color: var(--text-2); }
+</style>
+</head>
+<body>
+<header class="app-header frame">
+<div class="app-bar">
+<a class="app-name" href="hermes-to-do.html">HERMES</a>
+<span class="product">example-group/example-project</span>
+<nav class="tabs" aria-label="HERMES"><ul><li><a href="#">Home</a></li><li><a href="hermes-to-do.html">Work items</a></li><li><a href="hermes-milestones.html" aria-current="true">Releases</a></li><li><a href="#">Links</a></li><li><a href="#">Report</a></li><li><a href="#">Settings</a></li></ul></nav>
+</div>
+<nav class="subtabs" aria-label="Releases"><ul><li><a href="hermes-milestones.html" aria-current="page">Milestones</a></li><li><a href="#">Release notes</a></li></ul></nav>
+</header>
+<main class="frame">
+<p class="notice"><span class="chip chip-watch">open access</span> Anyone who reaches this application can do everything in it. <a href="#">Set an administrator password</a></p>
+<div class="title-row"><div><h1>Milestones</h1><p class="meta">example-group/example-project on 127.0.0.1 · last refresh <span class="mono">2026-12-23 21:24</span></p></div>
+<div class="actions"><button class="button button-text" type="button">Refresh</button>
+<button class="button button-secondary" type="button">Read the history</button></div></div>
+<section class="card figures-card" aria-label="Figures"><dl class="figures">
+<div><dt>work items a week, since the first one done</dt><dd><span class="figure">0.11</span><span class="chip chip-watch">none in the last 12 weeks</span></dd></div><div><dt>units of remaining effort</dt><dd><span class="figure">≈ 3.0</span></dd></div>
+<div><dt>open milestones</dt><dd><span class="figure">2</span></dd></div><div><dt>with a due date</dt><dd><span class="figure">0</span></dd></div></dl>
+<p class="method">The history of the tracker was never read: the days a work item entered its release and its state are those the refreshes saw.
+An open work item weighs the share of the workflow still ahead of it.</p></section>
+<p class="count">2 milestones of example-group/example-project</p>
+<div class="table-card"><table class="data">
+<thead><tr><th scope="col">Title</th><th scope="col">State</th><th scope="col">Start date</th><th scope="col">Due date</th><th scope="col" class="num">Progress</th>
+<th scope="col" class="num">Done</th><th scope="col" class="num">Remaining</th><th scope="col">Projected end</th><th scope="col">Cautious date (P85)</th><th scope="col">Risk</th><th scope="col">Edit</th></tr></thead>
+<tbody><tr><th scope="row"><span class="mono">0.1</span></th><td><span class="chip">open</span></td><td></td><td></td><td class="num">83 %</td><td class="num">5 of 6</td><td class="num">1 (≈ 0.8 units)</td><td><span class="mono">2027-02-11</span></td><td></td><td><span class="chip chip-done">ok</span></td><td><a href="#">Edit</a></td></tr><tr><th scope="row"><span class="mono">0.2</span></th><td><span class="chip">open</span></td><td></td><td></td><td class="num">55 %</td><td class="num">0 of 4</td><td class="num">4 (≈ 2.2 units)</td><td><span class="mono">2027-05-24</span></td><td></td><td><span class="chip chip-done">ok</span></td><td><a href="#">Edit</a></td></tr></tbody></table></div>
+<div class="block">
+<details class="fold"><summary>Roadmap <span class="muted">no release has a start date or a due date</span></summary><p class="muted">The content of this panel is not drawn in the preview.</p></details>
+<details class="fold"><summary>New milestone</summary><p class="muted">The content of this panel is not drawn in the preview.</p></details>
+</div>
+</main>
+</body>
+</html>

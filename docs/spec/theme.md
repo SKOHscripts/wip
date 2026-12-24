@@ -9,7 +9,8 @@ Tests: `tools/test_make_theme.py`._
 
 Status: implemented on 2026-12-18. Ticket: [#1](https://github.com/SKOHscripts/wip/issues/1). Adoption by the tools:
 SKOHscripts/hermes#37, SKOHscripts/Kairos#316. The dark greys softened on 2026-12-23
-([#64](https://github.com/SKOHscripts/wip/issues/64)); Kairos follows in SKOHscripts/Kairos#379.
+([#64](https://github.com/SKOHscripts/wip/issues/64)); Kairos follows in SKOHscripts/Kairos#379. Three components
+added on 2026-12-24 with the HERMES pages that use them ([#69](https://github.com/SKOHscripts/wip/issues/69)).
 
 ## 1. Business need
 
@@ -68,12 +69,15 @@ portal and the documentation site switched to it, and a check that keeps every v
   `suite/fonts/`; text uses the system's font. No page requests a font, a stylesheet or a script from another origin.
   A site that serves the suite bar's text files but not its fonts shows the system's monospace instead, with no error.
 - **R9.** The preview of the approved direction stays in `docs/theme/preview/` as its record: its README (the
-  direction point by point, the choices left open, what drawing found) and two pages, a HERMES screen and a Kairos
-  screen, which load the theme's real stylesheets from `tools/suite/` and hold no token of their own.
+  direction point by point, the choices left open, what drawing found), the two screens approved on 2026-12-18, a
+  HERMES screen and a Kairos screen, and the three HERMES pages approved on 2026-12-24 (To do, Work items,
+  Milestones). Every page loads the theme's real stylesheets from `tools/suite/` and holds no token and no value of
+  its own; the three pages take the figures, the navigation on two rows and the folded panel from the shared
+  components, and keep only their own layout.
 
 ### Business rules and data
 
-- **Tokens** (`theme/tokens.json`, § Interfaces): 33 colours and 83 values on 2026-12-18. The colours, the fonts, the
+- **Tokens** (`theme/tokens.json`, § Interfaces): 33 colours and 84 values on 2026-12-24. The colours, the fonts, the
   shapes and the type scale are Cadran's (Kairos's style-cadran.md spec and CadranTheme.kt), and each colour says which
   value of Kairos it is (`source`); the spacing, the measure and the widths of the pages are the sites' own, since
   Kairos has no web values for them. Seven dark greys are chosen here, and Cadran takes them: `page` `#18181B`, `card`
@@ -100,7 +104,21 @@ portal and the documentation site switched to it, and a check that keeps every v
   frame (header, footer, prose width), the card, buttons (one primary per screen, pills, paler at 45 % while pressed),
   chips (a word always, a colour never alone; "to watch" as an outline, never amber), fields, the segmented row, and
   the data table (in a card, separators between rows only, header sticky, figures right-aligned, the grey veil on the
-  hovered row).
+  hovered row). Approved on the three HERMES pages of 2026-12-24:
+  - **the figures** (`.figures` on a description list, `.figure` on each number, inside a card): the key numbers of a
+    page, each in the bold monospace over its name in the secondary colour; the list wraps in columns of at least
+    `figure-min` (7rem), so five figures stand on one line on a desktop and two by two on a phone; a figure may carry
+    a chip or a note beside it;
+  - **the navigation on two rows** (`.tabs`, then `.subtabs`, each a `nav` that holds a list): the headings, then the
+    pages of the current heading. The current heading is in the accent (`aria-current="true"`, or `"page"` when the
+    heading is itself the page); the current page is in the text colour, bold, underlined in the accent
+    (`aria-current="page"`, or `"true"` on a page that the page shown is under, such as the list of an item being
+    edited). An entry the reader may not open is not a link: an element with
+    `aria-disabled="true"`, greyed. Both rows wrap, every entry is 48 px high, and nothing opens under the pointer;
+    the line under the header belongs to the page's layout, since a heading with one page has no second row;
+  - **the folded panel** (`.fold` on a `details` element): a card closed on its title, which may carry a line in the
+    secondary colour that says what the panel holds (`.muted` in the `summary`); the line goes under the title when
+    both do not fit. A sign at the end of the title says the state, "+" closed and "−" open.
 - **Contrast** (R6), light and dark, on 2026-12-23:
 
   | Pair (foreground on background) | Light | Dark | Needed |
@@ -135,7 +153,7 @@ portal and the documentation site switched to it, and a check that keeps every v
 ### Non-functional requirements
 
 - **Standard library only** for the generator and the check; no build step for the sites: plain CSS files.
-- **Weight**: the theme's stylesheet and components together under 16 kB uncompressed (12.7 kB on 2026-12-18); the two
+- **Weight**: the theme's stylesheet and components together under 20 kB uncompressed (15.8 kB on 2026-12-24); the two
   fonts 187 kB, loaded only by pages that show the monospace.
 - **Accessibility**: R6; focus visible on every control (2 px accent ring); the reader's light or dark choice from the
   first paint (suite-bar R13).
@@ -165,8 +183,10 @@ portal and the documentation site switched to it, and a check that keeps every v
   the tokens, the components and their own layout in that order (`tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`,
   `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice`, `tools/test_make_site.py::SiteTest.test_no_third_party_resource`);
   the pages looked at in Firefox at 1280 and 360 px, light and dark (manual check, listed in the pull request).
-- R9: the preview's pages load the real stylesheets and the preview holds no stylesheet of its own
-  (`tools/test_make_theme.py::ThemeTest.test_preview_reads_the_tokens`).
+- R9: the preview's pages load the real stylesheets, the layout each keeps reads only tokens, and the three HERMES
+  pages use the figures, the navigation on two rows and the folded panel without styling them
+  (`tools/test_make_theme.py::ThemeTest.test_preview_reads_the_tokens`); the three pages looked at in Chromium at
+  1280 and 360 px, light and dark, none scrolling sideways (manual check, 2026-12-24).
 - R10: the four faces are TrueType files, their licence is beside them, and the sites serve none of them
   (`tools/test_make_theme.py::ThemeTest.test_print_font`).
 
@@ -189,7 +209,13 @@ portal and the documentation site switched to it, and a check that keeps every v
   English ones do.
 - **A logo** for [wip]: the mark is the name, in the monospace.
 - **Open points of the preview**, unchanged: the shadow's strength in dark, the size of the monospace next to the
-  system font on each platform (`type-mono-ratio`, 0.92 em), HERMES's navigation beyond one screen.
+  system font on each platform (`type-mono-ratio`, 0.92 em). HERMES's navigation beyond one screen is answered by the
+  navigation on two rows.
+- **A table that keeps its header against the page and scrolls sideways in its card on a phone**: the three pages
+  lift the height limit of `.table-card` in their own layout; HERMES decides how its tables scroll
+  (SKOHscripts/hermes#204).
+- **The header of an application** (its name, its project, its session, the line under it): each tool's layout; the
+  theme gives the two rows of the navigation only.
 
 ## 2. Technical solution
 
@@ -223,7 +249,9 @@ portal and the documentation site switched to it, and a check that keeps every v
   `style.css` (`tools/site/style.css`); with a `site`, the bar's head before them; without, `suite/tokens.css` alone.
   The generator serves `suite_bar.files()` and `suite_bar.fonts()`.
 - `docs/theme/preview/`: `README.md`, `hermes.html` and `kairos.html`, which link `../../../tools/suite/tokens.css`,
-  `suite.css`, `theme.css` and the bar's script (R9).
+  `suite.css`, `theme.css` and the bar's script, and `hermes-to-do.html`, `hermes-work-items.html` and
+  `hermes-milestones.html`, which link `tokens.css` and `theme.css` and carry no suite bar, as the application has
+  none: they follow the system, or the choice kept by the bar of the two screens (R9).
 
 ### Data model and migrations
 
@@ -270,7 +298,7 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
 | R6 | `theme/tokens.json` | `tools/test_make_theme.py::ThemeTest.test_contrast` |
 | R7 | `tools/suite_bar.py::head`, `tools/suite_bar.py::files`, `tools/suite/theme.css`, `tools/make_portal.py::wrap`, `tools/site/page.html`, `tools/make_site.py::page` | `tools/test_make_theme.py::ThemeTest.test_served_with_the_bar`, `tools/test_make_portal.py::PortalTest.test_pages_carry_the_suite_bar`, `tools/test_make_site.py::SiteTest.test_stylesheet_follows_choice` |
 | R8 | `tools/suite_bar.py::fonts`, `tools/suite/fonts/`, `tools/make_portal.py::build`, `tools/make_site.py::build` | `tools/test_make_theme.py::ThemeTest.test_served_with_the_bar`, `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
-| R9 | `docs/theme/preview/README.md`, `docs/theme/preview/hermes.html`, `docs/theme/preview/kairos.html` | `tools/test_make_theme.py::ThemeTest.test_preview_reads_the_tokens` |
+| R9 | `docs/theme/preview/README.md`, `docs/theme/preview/hermes.html`, `docs/theme/preview/kairos.html`, `docs/theme/preview/hermes-to-do.html`, `docs/theme/preview/hermes-work-items.html`, `docs/theme/preview/hermes-milestones.html`, `tools/suite/theme.css` | `tools/test_make_theme.py::ThemeTest.test_preview_reads_the_tokens` |
 | R10 | `theme/print/` | `tools/test_make_theme.py::ThemeTest.test_print_font` |
 
 ### Decisions and pitfalls
@@ -296,6 +324,23 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
   the tokens are data that a tool mirrors, and § Interfaces counts on the gate of the tools' releases, which holds
   within a major, to catch a scheme behind them. The changelog of such a release says what a tool that keeps a copy
   changes when it moves its pin. A token removed or renamed is a major, as any name a tool reads.
+- **Three components from the HERMES pages** (owner, 2026-12-24, [#69](https://github.com/SKOHscripts/wip/issues/69)):
+  after the first real use of HERMES the owner asked for a softer look (SKOHscripts/hermes#204) and approved three of
+  its pages drawn on the theme. The figures, the navigation on two rows and the folded panel had no component, and
+  the pages styled them by themselves: they move here, so that HERMES writes no component of its own and Kairos's
+  site may take them. The names are those of the approved pages (`.figures`, `.figure`, `.tabs`, `.subtabs`,
+  `.fold`); the screen of 2026-12-18 already used the first three for its own layout and renders the same, pixel for
+  pixel, with the components loaded. Renaming one is a major, as any name a tool reads.
+- **A sign on the folded panel, added to the approved pages** (2026-12-24, #69): the pages drew a closed panel as a
+  title on a card, with nothing that says it opens; the component adds "+" and "−" at the end of the title, in the
+  secondary colour. The browser's own triangle is hidden: it sits before the title and breaks the alignment of the
+  titles with the cards above them.
+- **The line of a folded panel wraps under its title** (2026-12-24, #69): on the approved pages a long line stood
+  beside the title on a phone and broke the title in two. Same content, same order.
+- **The weight budget goes from 16 to 20 kB** (2026-12-24, #69): the three components bring the two files to 15.8 kB.
+  The budget guards against a framework coming in, and keeps the room it had when it was set (a quarter).
+- **`figure-min`, a token for one component** (2026-12-24, #69): the width under which the figures wrap is a length,
+  and R5 lets no stylesheet write one.
 - **Noto Sans for printed documents** (2026-12-19, the owner's choice, [#61](https://github.com/SKOHscripts/wip/issues/61)):
   a page reads the system's font, and a PDF has none: it embeds a font or keeps to the fonts built into the format,
   which lack "œ" and every script but Western Latin. The files are TrueType because that is what PDF engines embed;
