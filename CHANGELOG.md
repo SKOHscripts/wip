@@ -5,6 +5,16 @@ per release, newest first. From 1.7.0, Release Please writes each section from t
 request: this file is never edited by hand. A new major starts with "BREAKING CHANGES": what HERMES and Kairos must
 change to move their `wip` pin to it.
 
+## [1.7.0](https://github.com/SKOHscripts/wip/compare/v1.6.0...v1.7.0) (2026-12-24)
+
+
+### Features
+
+* **site:** keep at least 2,000 characters of each search entry [[#62](https://github.com/SKOHscripts/wip/issues/62)] ([3df3e71](https://github.com/SKOHscripts/wip/commit/3df3e71276f6d551f98f8d36693f71ce5c78e2bb))
+* **skills:** state the release routine in the suite rules [[#67](https://github.com/SKOHscripts/wip/issues/67)] ([3374281](https://github.com/SKOHscripts/wip/commit/3374281009213239eeef45ce766ab39dd3dda133))
+* **theme:** add the figures, two-row navigation and folded panel [[#69](https://github.com/SKOHscripts/wip/issues/69)] ([68b6aa7](https://github.com/SKOHscripts/wip/commit/68b6aa74a3f71cb9373960f9ab52c53ce7107261))
+* **theme:** soften the black of the dark theme [[#64](https://github.com/SKOHscripts/wip/issues/64)] ([ae4e537](https://github.com/SKOHscripts/wip/commit/ae4e537f44626dcaada233fbba617b33211b9103))
+
 ## 1.6.0 (2026-12-21)
 
 Nothing to change in a tool: moving a pin from 1.5.0 needs no change in HERMES or Kairos.
