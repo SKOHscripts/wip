@@ -1,0 +1,43 @@
+# wip release PR (docs/spec/versions.md R8): Release Please keeps the pull request "chore(release): wip X.Y.Z" open on
+# main. It writes the section of the next version in CHANGELOG.md from the commits since the last release, and reads
+# that version from them. It tags nothing and publishes nothing (skip-github-release): merge its pull request, then
+# start "wip release" with the version.
+# Needs the repository setting "Allow GitHub Actions to create and approve pull requests" (Settings -> Actions ->
+# General).
+name: wip release PR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      # A pull request opened or updated with the workflow's own token starts no workflow: its checks are started here.
+      - name: Checks of the release pull request
+        if: steps.release.outputs.pr
+        env:
+          PR: ${{ steps.release.outputs.pr }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=$(jq -r '.headBranchName' <<<"$PR")
+          number=$(jq -r '.number' <<<"$PR")
+          gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
+          echo "Release pull request #$number (\`$branch\`): merge it, then start \"wip release\" with its version." >> "$GITHUB_STEP_SUMMARY"

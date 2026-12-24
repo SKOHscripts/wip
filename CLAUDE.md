@@ -56,6 +56,8 @@ build of the shared Kotlin modules and the public holidays and working days modu
   from their `wip` submodule; wip runs its check on its own documents (`docs-site.json`).
 - `CHANGELOG.md` and `tools/versions.py`: the versions of wip and the version checks HERMES and Kairos run at their
   releases ([decision 0005](docs/decisions/0005-coherent-versions.md), [spec](docs/spec/versions.md)).
+  `release-please-config.json`, `.release-please-manifest.json` and `version.txt` belong to Release Please, which
+  writes the changelog.
 - `kotlin/`: the Gradle build of the shared Kotlin Multiplatform modules, one directory per module, on the JVM,
   Android, wasmJs and linuxX64, at the versions of Kairos; HERMES and Kairos include it from their `wip` submodule as a
   Gradle included build ([decision 0006](docs/decisions/0006-shared-kotlin-build.md),
@@ -64,15 +66,21 @@ build of the shared Kotlin modules and the public holidays and working days modu
 
 ## Releases
 
-wip is released as `vX.Y.Z` (decision 0005): first write the version's section in `CHANGELOG.md` (a new major starts
-with `### Breaking changes`, what the tools must change), push it, then start "wip release" from the Actions tab with
-the version. It runs the checks, refuses a version that breaks the rules (`python3 tools/versions.py wip-release
-X.Y.Z` says why), then tags and publishes the release. A tool's release fails when its pin is not the latest wip
-release of its major: release wip first when `main` has changes the tools need.
+wip is released as `vX.Y.Z` (decision 0005, [spec](docs/spec/versions.md)), in two steps:
+
+1. Merge the release pull request "chore(release): wip X.Y.Z" that the workflow "wip release PR" keeps open on `main`.
+   Release Please writes it from the commits since the last release: the section of `CHANGELOG.md`, and the version
+   (a major when a commit is marked breaking, else a minor when one is a `feat`, else a patch). Never edit that pull
+   request, `CHANGELOG.md`, `version.txt` or `.release-please-manifest.json` by hand.
+2. Right after, start "wip release" from the Actions tab with that version. It runs the checks, refuses a version that
+   breaks the rules (`python3 tools/versions.py wip-release X.Y.Z` says why), then tags and publishes the release.
+
+A tool's release fails when its pin is not the latest wip release of its major: release wip first when `main` has
+changes the tools need.
 
 When a tool's release refuses a stale holiday table (its gate runs `wip/tools/make_holidays.py --check` with the
 latest python-holidays): run `pip install --upgrade holidays` and `python3 tools/make_holidays.py` here, push the
-table, release wip (a patch), then move the tool's pin ([spec](docs/spec/holidays.md)).
+table in a `fix(holidays)` commit, release wip (a patch), then move the tool's pin ([spec](docs/spec/holidays.md)).
 
 ## Language
 
@@ -89,9 +97,15 @@ French specs of Kairos stay as they are until they change ([decision 0004](docs/
 2. **Users read the portal**, `skohscripts.github.io/wip/` ([decision 0002](docs/decisions/0002-sites-first.md),
    [spec](docs/spec/portal.md)): what the suite is, its story, progress, roadmap, compatibility, plan and decisions.
 3. **Push directly to `main`.** Owner's decision of 2026-12-04, for this repository only: it replaces the pull
-   requests of the suite rules. HERMES and Kairos keep them.
+   requests of the suite rules. HERMES and Kairos keep them. The one pull request of wip is the release pull request
+   (§ Releases).
 4. **Commit scopes**: `decisions`, `plan`, `labels`, `ci`, `workflow`, `tools`, `readme`, `portal`, `theme`, `skills`,
    `templates`, `codemap`, `site`, `kotlin` (the Gradle build in `kotlin/`), `holidays`, `contract`, `forecast`.
+5. **Commit types choose the version and the changelog** (§ Releases): the subject is the changelog's line, written
+   for a tool that moves its pin. `feat` is an addition a tool may use, a shared skill, rule or template included;
+   `fix` a correction; a change that forces a tool to change something carries `!` and a `BREAKING CHANGE:` footer
+   that says what to change. `docs`, `ci`, `chore`, `test` and `style` are not listed: the plan, the decisions, the
+   portal's content and wip's own CI.
 
 ## Planning
 

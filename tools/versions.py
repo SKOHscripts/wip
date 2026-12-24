@@ -23,11 +23,14 @@ WIP_ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = WIP_ROOT / "CHANGELOG.md"
 REPOS = {"wip": "SKOHscripts/wip", "hermes": "SKOHscripts/hermes", "kairos": "SKOHscripts/Kairos"}
 OTHER = {"hermes": "kairos", "kairos": "hermes"}
-BREAKING = "### Breaking changes"
+# What a tool must change at a major: Release Please writes it from a "BREAKING CHANGE:" footer; by hand up to 1.6.0.
+BREAKING = ("### \u26a0 BREAKING CHANGES", "### Breaking changes")
 
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 TAG = re.compile(r"refs/tags/v(\d+)\.(\d+)\.(\d+)(\^\{\})?")
 HEADING = re.compile(r"## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)")
+# Release Please's heading; an older one heads a patch with three hashes.
+GENERATED = re.compile(r"###? \[(\d+\.\d+\.\d+)\]\([^)\s]+\) \((\d{4}-\d{2}-\d{2})\)")
 COMPARATOR = re.compile(r"(>=|>|<=|<)(\d+\.\d+\.\d+)")
 LOWER, UPPER = (">=", ">"), ("<=", "<")
 
@@ -98,10 +101,11 @@ def changelog_sections(text: str) -> tuple[list[tuple[str, str]], list[str]]:
     """The (version, body) sections of CHANGELOG.md in file order, and the problems of their headings."""
     sections, problems, current = [], [], None
     for line in text.splitlines():
-        if line.startswith("## "):
-            match = HEADING.fullmatch(line)
+        match = GENERATED.fullmatch(line) or HEADING.fullmatch(line)
+        if match or line.startswith("## "):
             if not match:
-                problems.append(f"versions: CHANGELOG.md: heading \"{line}\" is not \"## X.Y.Z (YYYY-MM-DD)\"")
+                problems.append(f"versions: CHANGELOG.md: heading \"{line}\" is neither "
+                                "\"## [X.Y.Z](link) (YYYY-MM-DD)\" nor \"## X.Y.Z (YYYY-MM-DD)\"")
                 current = None
                 continue
             current = [match[1], []]
@@ -112,16 +116,19 @@ def changelog_sections(text: str) -> tuple[list[tuple[str, str]], list[str]]:
 
 
 def kind_problem(version: tuple, previous: tuple | None, body: str) -> str | None:
-    """A new major starts with "Breaking changes"; a minor or a patch has none; the first release is free (R1, R3)."""
+    """A new major starts with its breaking changes; a minor or a patch has none; the first release is free (R1, R3)."""
     if previous is None:
         return None
     if version[0] > previous[0]:
         if not body.startswith(BREAKING):
             return (f"versions: CHANGELOG.md: {show(version)} is a new major: its section must start with "
-                    f"\"{BREAKING}\"")
-    elif BREAKING in body.splitlines():
-        return (f"versions: CHANGELOG.md: {show(version)} is not a new major: \"{BREAKING}\" calls for "
-                f"{version[0] + 1}.0.0")
+                    f"\"{BREAKING[0]}\", which Release Please writes from a commit that carries a "
+                    "\"BREAKING CHANGE:\" footer")
+    else:
+        found = next((line for line in body.splitlines() if line in BREAKING), None)
+        if found:
+            return (f"versions: CHANGELOG.md: {show(version)} is not a new major: \"{found}\" calls for "
+                    f"{version[0] + 1}.0.0")
     return None
 
 
@@ -135,6 +142,29 @@ def changelog_problems(text: str) -> list[str]:
         else:
             problems += filter(None, [kind_problem(newer, older, body)])
     return problems
+
+
+def release_files_problems(root: Path) -> list[str]:
+    """R9: the release pull request alone writes a section, so CHANGELOG.md, version.txt and the manifest agree."""
+    try:
+        manifest = json.loads((root / ".release-please-manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        manifest = None
+    if not isinstance(manifest, dict) or list(manifest) != ["."] or parse_version(str(manifest["."])) is None:
+        return ["versions: .release-please-manifest.json: missing or not {\".\": \"X.Y.Z\"}"]
+    try:
+        written = (root / "version.txt").read_text(encoding="utf-8").strip()
+        sections = changelog_sections((root / "CHANGELOG.md").read_text(encoding="utf-8"))[0]
+    except OSError as error:
+        return [f"versions: {Path(error.filename).name}: missing"]
+    if written != manifest["."]:
+        return [f"versions: version.txt says {written} and .release-please-manifest.json says {manifest['.']}: only "
+                "the release pull request writes them"]
+    first = sections[0][0] if sections else "missing"
+    if first != written:
+        return [f"versions: CHANGELOG.md: its first section is {first}, but version.txt and "
+                f".release-please-manifest.json say {written}: only the release pull request writes a section"]
+    return []
 
 
 def wip_release_problems(text: str, tags: dict[tuple, str], changelog: str) -> list[str]:
