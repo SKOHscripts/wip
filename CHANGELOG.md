@@ -4,6 +4,20 @@ The versions of wip ([decision 0005](docs/decisions/0005-coherent-versions.md), 
 per release, newest first. A new major starts with "Breaking changes": what HERMES and Kairos must change to move their
 `wip` pin to it.
 
+## 1.7.0 (2026-12-23)
+
+To change in a tool when it moves its pin from 1.6.0: Kairos gives the seven dark greys of its Cadran scheme the values
+of the tokens, since its test compares the two (SKOHscripts/Kairos#379). Nothing to change in HERMES, whose application
+and documentation site read the tokens of the pin.
+
+### Changed
+
+- Suite theme: a softer black in dark. `page` goes from `#000000` to `#18181B`, `card` to `#232327`, `raised` to
+  `#2F2F34`, `fill` to `#3D3D42`, `separator` to `#404046`, `veil-hover` to `#2E2E32` and `veil-press` to `#39393D`;
+  every contrast of the theme stays over its threshold (`docs/spec/theme.md`, #64).
+- Documentation-site generator: when the search index is over its budget, the text of each entry keeps at least 2,000
+  characters, and the warning says by how much the index is over (`docs/spec/docs-site.md`, #62).
+
 ## 1.6.0 (2026-12-21)
 
 Nothing to change in a tool: moving a pin from 1.5.0 needs no change in HERMES or Kairos.

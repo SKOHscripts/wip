@@ -8,7 +8,8 @@ covered: `theme/tokens.json`, `theme/print/`, `tools/make_theme.py`, `tools/suit
 Tests: `tools/test_make_theme.py`._
 
 Status: implemented on 2026-12-18. Ticket: [#1](https://github.com/SKOHscripts/wip/issues/1). Adoption by the tools:
-SKOHscripts/hermes#37, SKOHscripts/Kairos#316.
+SKOHscripts/hermes#37, SKOHscripts/Kairos#316. The dark greys softened on 2026-12-23
+([#64](https://github.com/SKOHscripts/wip/issues/64)); Kairos follows in SKOHscripts/Kairos#379.
 
 ## 1. Business need
 
@@ -73,9 +74,11 @@ portal and the documentation site switched to it, and a check that keeps every v
 ### Business rules and data
 
 - **Tokens** (`theme/tokens.json`, § Interfaces): 33 colours and 83 values on 2026-12-18. The colours, the fonts, the
-  shapes and the type scale are Cadran's (Kairos's style-cadran.md spec and CadranTheme.kt), and each colour says where
-  it comes from in Kairos (`source`); the spacing, the measure and the widths of the pages are the sites' own, since
-  Kairos has no web values for them.
+  shapes and the type scale are Cadran's (Kairos's style-cadran.md spec and CadranTheme.kt), and each colour says which
+  value of Kairos it is (`source`); the spacing, the measure and the widths of the pages are the sites' own, since
+  Kairos has no web values for them. Seven dark greys are chosen here, and Cadran takes them: `page` `#18181B`, `card`
+  `#232327`, `raised` `#2F2F34`, `fill` `#3D3D42`, `separator` `#404046`, and the two veils that follow the card,
+  `veil-hover` `#2E2E32` and `veil-press` `#39393D` (§ Decisions and pitfalls).
   The direction, point by point, is in `docs/theme/preview/README.md`:
   - neutral greys never tinted by the accent: `page` (the background), `card`, `raised` (search results), `fill`
     (chips, the secondary button), `text`, `text-2`, `outline` (field borders), `separator`;
@@ -98,22 +101,22 @@ portal and the documentation site switched to it, and a check that keeps every v
   chips (a word always, a colour never alone; "to watch" as an outline, never amber), fields, the segmented row, and
   the data table (in a card, separators between rows only, header sticky, figures right-aligned, the grey veil on the
   hovered row).
-- **Contrast** (R6), light and dark, on 2026-12-18:
+- **Contrast** (R6), light and dark, on 2026-12-23:
 
   | Pair (foreground on background) | Light | Dark | Needed |
   |---|---|---|---|
-  | `text` on `page`, `card`, `raised`, `fill`, `veil-hover`, `veil-press` | 16.7:1 or more | 11.3:1 or more | 4.5:1 |
-  | `text-2` on `page` | 5.4:1 | 9.5:1 | 4.5:1 |
-  | `text-2` on `card`, `raised` | 6.0:1 | 7.7:1, 6.3:1 | 4.5:1 |
-  | `text-2` on `fill` (a chip) | 4.8:1 | 5.1:1 | 4.5:1 |
-  | `text-2` on `veil-hover` | 5.3:1 | 6.7:1 | 4.5:1 |
-  | `accent` on `page`, `card`, `veil-hover` (links) | 4.8:1, 5.4:1, 4.8:1 | 9.2:1, 7.4:1, 6.5:1 | 4.5:1 |
+  | `text` on `page`, `card`, `raised`, `fill`, `veil-hover`, `veil-press` | 16.7:1 or more | 10.8:1 or more | 4.5:1 |
+  | `text-2` on `page` | 5.4:1 | 8.0:1 | 4.5:1 |
+  | `text-2` on `card`, `raised` | 6.0:1 | 7.1:1, 6.0:1 | 4.5:1 |
+  | `text-2` on `fill` (a chip) | 4.8:1 | 4.9:1 | 4.5:1 |
+  | `text-2` on `veil-hover` | 5.3:1 | 6.1:1 | 4.5:1 |
+  | `accent` on `page`, `card`, `veil-hover` (links) | 4.8:1, 5.4:1, 4.8:1 | 7.7:1, 6.8:1, 5.9:1 | 4.5:1 |
   | `on-accent` on `accent` | 5.4:1 | 7.5:1 | 4.5:1 |
   | `on-select` on `select` | 7.3:1 | 7.3:1 | 4.5:1 |
   | `on-red-container` on `red-container`, `on-green-container` on `green-container` | 13.3:1 | 7.2:1 | 4.5:1 |
-  | `red`, `green` on `card` (the traceability table's gaps and checks) | 5.4:1 | 7.4:1 | 4.5:1 |
-  | `outline` on `page`, `card` (field borders) | 3.1:1, 3.4:1 | 6.4:1, 5.2:1 | 3:1 |
-  | `text-2`, `text`, `accent` on `card` (Gantt bars, a decision's border, the code map's selection) | 6.0:1 or more | 7.4:1 or more | 3:1 |
+  | `red`, `green` on `card` (the traceability table's gaps and checks) | 5.4:1 | 6.8:1 | 4.5:1 |
+  | `outline` on `page`, `card` (field borders) | 3.1:1, 3.4:1 | 5.4:1, 4.8:1 | 3:1 |
+  | `text-2`, `text`, `accent` on `card` (Gantt bars, a decision's border, the code map's selection) | 6.0:1 or more | 6.8:1 or more | 3:1 |
 
   The accent is never text on `fill` (4.3:1 in light) nor on `select` (4.2:1): a code span inside a link has no fill,
   and a requirement reached by its link is shown on a card with the accent's bar, not on `select`.
@@ -240,7 +243,7 @@ HERMES's application, SKOHscripts/hermes#37):
 | Key | Type | Meaning |
 |---|---|---|
 | `about` | text | What the file is; read by no tool. |
-| `color` | object | Name → `{"light": "#RRGGBB", "dark": "#RRGGBB", "source": text}`. An alpha comes last, CSS's order: `#RRGGBBAA`; a Kotlin `Color(0xAARRGGBB)` moves it first. `source` names the Kairos value it comes from (a Material 3 role of `ColorScheme`, a `CadranTheme` or `KairosExtraColors` value), for the reader and for a tool that maps the tokens onto Material roles; generators of CSS ignore it. |
+| `color` | object | Name → `{"light": "#RRGGBB", "dark": "#RRGGBB", "source": text}`. An alpha comes last, CSS's order: `#RRGGBBAA`; a Kotlin `Color(0xAARRGGBB)` moves it first. `source` names the Kairos value it is (a Material 3 role of `ColorScheme`, a `CadranTheme` or `KairosExtraColors` value), for the reader and for a tool that maps the tokens onto Material roles; generators of CSS ignore it. |
 | `value` | object | Name → CSS value, as written in the stylesheet: `px` (a `dp` or `sp` in Kotlin), `em`, `rem`, `ch`, `vh`, a font stack, a weight, a number, or a value reading other tokens (`shadow`). |
 | `font-face` | list | `{"family", "weight", "file"}`: a WOFF2 file of `tools/suite/fonts/`. |
 
@@ -277,6 +280,22 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
   named by a chip). `[wip]` is the name and the title of the portal's home page, in the monospace; "work in progress",
   its reading, is told on the Story page. The tone is professional, for an IT project manager: no decoration for its
   own sake. Kairos's Cadran theme is the source of the values and does not change.
+- **A softer black in dark, reopening "does not change"** (owner, 2026-12-23,
+  [#64](https://github.com/SKOHscripts/wip/issues/64)): after the first real use of HERMES, the owner asked for a
+  softer black everywhere in the suite, and chose the set on the HERMES screen, the Kairos screen and the portal drawn
+  with each candidate. The page was pure black, `#000000`, Cadran's value; it is `#18181B`, and the greys above it
+  rise with it so that a card still stands out of the page (1.13:1, against 1.23:1 on black): `card` `#232327`,
+  `raised` `#2F2F34`, `fill` `#3D3D42`. `separator` goes from `#38383A` to `#404046`, to stay as visible on the
+  lighter card, and the veils are computed again on the new card (the text colour at 5 % and 10 %). For these seven
+  values the tokens are now the source, and Cadran follows them in the pull request that moves Kairos's pin
+  (SKOHscripts/Kairos#379); `source` still names the value of Kairos each one is. `on-inverse` stays `#000000` (a
+  text on a light surface) and so does `shadow-color`. Every pair of R6 stays over its threshold; the tightest,
+  `text-2` on a chip, goes from 5.1:1 to 4.9:1. Rejected: a page at `#121214` with greys one step lower (it still
+  reads as black); the page alone at `#121214`, the rest as it was (the cards come too close to the page, 1.10:1).
+- **A new value of a token is released as a minor** (2026-12-23, [#64](https://github.com/SKOHscripts/wip/issues/64)):
+  the tokens are data that a tool mirrors, and § Interfaces counts on the gate of the tools' releases, which holds
+  within a major, to catch a scheme behind them. The changelog of such a release says what a tool that keeps a copy
+  changes when it moves its pin. A token removed or renamed is a major, as any name a tool reads.
 - **Noto Sans for printed documents** (2026-12-19, the owner's choice, [#61](https://github.com/SKOHscripts/wip/issues/61)):
   a page reads the system's font, and a PDF has none: it embeds a font or keeps to the fonts built into the format,
   which lack "œ" and every script but Western Latin. The files are TrueType because that is what PDF engines embed;
