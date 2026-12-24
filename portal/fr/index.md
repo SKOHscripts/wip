@@ -11,9 +11,10 @@ Pilote les produits informatiques d’une équipe à partir de ses outils de tic
 outils, une priorisation partagée entre parties prenantes, les dépendances entre tickets, des dates de livraison
 prévues en probabilités.
 
-Réécrit en Kotlin Multiplatform, spécification d’abord : il n’y a encore rien à installer.
+Linux, à partir d’une archive qui contient tout le nécessaire. Réécrit en Kotlin Multiplatform, spécification
+d’abord ; la version 1.0.0 remplacera l’outil dont il est la réécriture.
 
-[Lire la documentation de HERMES (en anglais)](https://skohscripts.github.io/hermes/)
+[Installer HERMES (en anglais)](https://skohscripts.github.io/hermes/about/use/)
 
 ### Kairos
 
