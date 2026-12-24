@@ -32,16 +32,6 @@
       ]
     },
     {
-      "repo": "wip",
-      "number": 64,
-      "title": "Softer dark theme: replace the pure black page of the suite",
-      "labels": [
-        "enhancement"
-      ],
-      "milestone": "1.7.0",
-      "blocked_by": []
-    },
-    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -122,29 +112,6 @@
     },
     {
       "repo": "hermes",
-      "number": 114,
-      "title": "Backlog: the dependencies panel, the blockages panel and the version inversion alert (DEP-15, DEP-16, DEP-17)",
-      "labels": [
-        "domain: dependencies",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 117,
-      "title": "Sync report: the view by work item after a sync (LNK-09)",
-      "labels": [
-        "domain: request links",
-        "enhancement",
-        "needs-spec"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 166,
       "title": "The launcher of the image prints \"pure virtual method called\" with libstdc++ 16",
       "labels": [
@@ -166,56 +133,6 @@
       "blocked_by": [
         "hermes#204"
       ]
-    },
-    {
-      "repo": "hermes",
-      "number": 175,
-      "title": "Backlog: the type of an item, tracked request or development",
-      "labels": [
-        "domain: backlog",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": [
-        "hermes#114"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 176,
-      "title": "Backlog: the hierarchy of the work items and their last comment",
-      "labels": [
-        "domain: backlog",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": [
-        "hermes#114"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 178,
-      "title": "Work queues: the capacity panel and the view by milestone",
-      "labels": [
-        "domain: work queues",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": [
-        "hermes#114"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 180,
-      "title": "Exclusive scoped labels as a capability of the tracker",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 5 - Vertical slices",
-      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -252,6 +169,27 @@
       "labels": [
         "enhancement",
         "needs-spec"
+      ],
+      "milestone": "Phase 6 - Cutover",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 208,
+      "title": "Write the changelog and the release notes with Release Please",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "Phase 6 - Cutover",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 213,
+      "title": "Release notes: add work items to a draft, save as it is typed, PDF in the suite look",
+      "labels": [
+        "domain: release notes",
+        "enhancement"
       ],
       "milestone": "Phase 6 - Cutover",
       "blocked_by": []
@@ -308,28 +246,6 @@
     },
     {
       "repo": "Kairos",
-      "number": 376,
-      "title": "Return notes from archive",
-      "labels": [
-        "enhancement",
-        "feedback"
-      ],
-      "milestone": "4.10.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 378,
-      "title": "Release 4.10.0: the changelog misses Cadran, and the release notes are to write",
-      "labels": [
-        "distribution",
-        "infrastructure"
-      ],
-      "milestone": "4.10.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
       "number": 379,
       "title": "Cadran in dark: take the softer black of the suite",
       "labels": [
@@ -337,9 +253,7 @@
         "interface"
       ],
       "milestone": "4.11.0",
-      "blocked_by": [
-        "wip#64"
-      ]
+      "blocked_by": []
     }
   ],
   "progress": {
@@ -420,15 +334,15 @@
         "repo": "hermes",
         "number": 6,
         "title": "Phase 5 - Vertical slices",
-        "done": 12,
+        "done": 20,
         "total": 20
       },
       {
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 1,
-        "total": 9
+        "done": 2,
+        "total": 11
       },
       {
         "repo": "hermes",
@@ -469,7 +383,7 @@
         "repo": "Kairos",
         "number": 20,
         "title": "4.10.0",
-        "done": 1,
+        "done": 3,
         "total": 3
       },
       {

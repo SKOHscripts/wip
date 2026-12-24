@@ -19,14 +19,14 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 3 - Specifications](https://github.com/SKOHscripts/hermes/milestone/4) | ██████████ 100 % | 8 / 8 |
 | [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | █████░░░░░ 50 % | 1 / 2 |
-| [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████░░░░ 60 % | 12 / 20 |
-| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █░░░░░░░░░ 11 % | 1 / 9 |
+| [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████████ 100 % | 20 / 20 |
+| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █░░░░░░░░░ 18 % | 2 / 11 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ░░░░░░░░░░ 0 % | 0 / 2 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ██░░░░░░░░ 25 % | 1 / 4 |
 | [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██████████ 100 % | 4 / 4 |
 | [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ██████████ 100 % | 10 / 10 |
 | [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | █████░░░░░ 50 % | 2 / 4 |
-| [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ███░░░░░░░ 33 % | 1 / 3 |
+| [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ██████████ 100 % | 3 / 3 |
 | [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ░░░░░░░░░░ 0 % | 0 / 3 |
 | [Kairos · 4.12.0](https://github.com/SKOHscripts/Kairos/milestone/22) | ░░░░░░░░░░ 0 % | 0 / 2 |
 
@@ -36,62 +36,29 @@ gantt
     dateFormat YYYY-MM-DD HH:mm:ss
     axisFormat %-S
     tickInterval 1second
-    section wip · outside the steps
-    wip№64 Softer dark theme - replace the pure black page of the suite :wip_64, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    section HERMES · Phase 5 - Vertical slices
-    hermes№114 Backlog - the dependencies panel, the blockages panel and th… :hermes_114, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    hermes№117 Sync report - the view by work item after a sync (LNK-09) :hermes_117, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    hermes№180 Exclusive scoped labels as a capability of the tracker :hermes_180, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    hermes№175 Backlog - the type of an item, tracked request or development :hermes_175, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№176 Backlog - the hierarchy of the work items and their last com… :hermes_176, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№178 Work queues - the capacity panel and the view by milestone :hermes_178, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     section HERMES · Phase 6 - Cutover
-    hermes№25 Parity oracle - export golden fixtures from the reference im… :hermes_25, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    hermes№64 CI - a Gradle job sometimes fails to resolve the Kotlin plug… :hermes_64, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    hermes№166 The launcher of the image prints "pure virtual method calle… :hermes_166, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    hermes№204 Softer look - the approved HERMES screen, a grouped navigati… :hermes_204, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    hermes№172 Exported documents and copied lists take the colours of the… :hermes_172, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    hermes№25 Parity oracle - export golden fixtures from the reference im… :hermes_25, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№64 CI - a Gradle job sometimes fails to resolve the Kotlin plug… :hermes_64, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№166 The launcher of the image prints "pure virtual method calle… :hermes_166, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№204 Softer look - the approved HERMES screen, a grouped navigati… :hermes_204, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№208 Write the changelog and the release notes with Release Plea… :hermes_208, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№213 Release notes - add work items to a draft, save as it is typ… :hermes_213, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    hermes№172 Exported documents and copied lists take the colours of the… :hermes_172, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     section HERMES · Phase 7 - Second provider
-    hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    hermes№198 "To do" page - a plan read from top to bottom, near-finished… :hermes_198, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    section Kairos · 4.10.0
-    Kairos№376 Return notes from archive :Kairos_376, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos№378 Release 4.10.0 - the changelog misses Cadran, and the releas… :Kairos_378, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos 4.10.0 :milestone, release_4_10_0, 2000-01-01 00:00:02, 0s
+    hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№198 "To do" page - a plan read from top to bottom, near-finished… :hermes_198, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     section Kairos · 4.11.0
-    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos№371 Follow-ups of the review of the self-hosted web version (4.… :Kairos_371, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos№379 Cadran in dark - take the softer black of the suite :Kairos_379, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    Kairos 4.11.0 :milestone, release_4_11_0, 2000-01-01 00:00:03, 0s
+    Kairos№325 CalDAV task sync - read and write VTODO items :Kairos_325, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№371 Follow-ups of the review of the self-hosted web version (4.… :Kairos_371, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№379 Cadran in dark - take the softer black of the suite :Kairos_379, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos 4.11.0 :milestone, release_4_11_0, 2000-01-01 00:00:02, 0s
     section Kairos · 4.12.0
-    Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:03, 2000-01-01 00:00:04
-    Kairos 4.12.0 :milestone, release_4_12_0, 2000-01-01 00:00:04, 0s
+    Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    Kairos 4.12.0 :milestone, release_4_12_0, 2000-01-01 00:00:03, 0s
 ```
 
 ## Wave 1
-
-| Issue | Title | Group | Blocked by |
-|---|---|---|---|
-| [wip#64](https://github.com/SKOHscripts/wip/issues/64) | Softer dark theme: replace the pure black page of the suite | wip · outside the steps | — |
-| [hermes#114](https://github.com/SKOHscripts/hermes/issues/114) | Backlog: the dependencies panel, the blockages panel and the version inversion alert (DEP-15, DEP-16, DEP-17) | HERMES · Phase 5 - Vertical slices | — |
-| [hermes#117](https://github.com/SKOHscripts/hermes/issues/117) | Sync report: the view by work item after a sync (LNK-09) | HERMES · Phase 5 - Vertical slices | — |
-| [hermes#180](https://github.com/SKOHscripts/hermes/issues/180) | Exclusive scoped labels as a capability of the tracker | HERMES · Phase 5 - Vertical slices | — |
-| [Kairos#376](https://github.com/SKOHscripts/Kairos/issues/376) | Return notes from archive | Kairos · 4.10.0 | — |
-| [Kairos#378](https://github.com/SKOHscripts/Kairos/issues/378) | Release 4.10.0: the changelog misses Cadran, and the release notes are to write | Kairos · 4.10.0 | — |
-
-## Wave 2
-
-| Issue | Title | Group | Blocked by |
-|---|---|---|---|
-| [hermes#175](https://github.com/SKOHscripts/hermes/issues/175) | Backlog: the type of an item, tracked request or development | HERMES · Phase 5 - Vertical slices | hermes#114 |
-| [hermes#176](https://github.com/SKOHscripts/hermes/issues/176) | Backlog: the hierarchy of the work items and their last comment | HERMES · Phase 5 - Vertical slices | hermes#114 |
-| [hermes#178](https://github.com/SKOHscripts/hermes/issues/178) | Work queues: the capacity panel and the view by milestone | HERMES · Phase 5 - Vertical slices | hermes#114 |
-| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · 4.11.0 | — |
-| [Kairos#371](https://github.com/SKOHscripts/Kairos/issues/371) | Follow-ups of the review of the self-hosted web version (4.9.0) | Kairos · 4.11.0 | — |
-| [Kairos#379](https://github.com/SKOHscripts/Kairos/issues/379) | Cadran in dark: take the softer black of the suite | Kairos · 4.11.0 | wip#64 |
-
-## Wave 3
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
@@ -100,15 +67,20 @@ gantt
 | [hermes#64](https://github.com/SKOHscripts/hermes/issues/64) | CI: a Gradle job sometimes fails to resolve the Kotlin plugin, and passes when rerun | HERMES · Phase 6 - Cutover | — |
 | [hermes#166](https://github.com/SKOHscripts/hermes/issues/166) | The launcher of the image prints "pure virtual method called" with libstdc++ 16 | HERMES · Phase 6 - Cutover | — |
 | [hermes#204](https://github.com/SKOHscripts/hermes/issues/204) | Softer look: the approved HERMES screen, a grouped navigation, a softer black | HERMES · Phase 6 - Cutover | — |
-| [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · 4.12.0 | — |
+| [hermes#208](https://github.com/SKOHscripts/hermes/issues/208) | Write the changelog and the release notes with Release Please | HERMES · Phase 6 - Cutover | — |
+| [hermes#213](https://github.com/SKOHscripts/hermes/issues/213) | Release notes: add work items to a draft, save as it is typed, PDF in the suite look | HERMES · Phase 6 - Cutover | — |
+| [Kairos#325](https://github.com/SKOHscripts/Kairos/issues/325) | CalDAV task sync: read and write VTODO items | Kairos · 4.11.0 | — |
+| [Kairos#371](https://github.com/SKOHscripts/Kairos/issues/371) | Follow-ups of the review of the self-hosted web version (4.9.0) | Kairos · 4.11.0 | — |
+| [Kairos#379](https://github.com/SKOHscripts/Kairos/issues/379) | Cadran in dark: take the softer black of the suite | Kairos · 4.11.0 | — |
 
-## Wave 4
+## Wave 2
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#172](https://github.com/SKOHscripts/hermes/issues/172) | Exported documents and copied lists take the colours of the theme | HERMES · Phase 6 - Cutover | hermes#204 |
+| [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · 4.12.0 | — |
 
-## Wave 5
+## Wave 3
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
