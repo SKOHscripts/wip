@@ -32,6 +32,27 @@
       ]
     },
     {
+      "repo": "wip",
+      "number": 71,
+      "title": "Theme: take the application's components when a second site needs them",
+      "labels": [
+        "deferred",
+        "enhancement"
+      ],
+      "milestone": "1.8.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "wip",
+      "number": 73,
+      "title": "CI: the workflows name actions that target Node.js 20",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "1.8.0",
+      "blocked_by": []
+    },
+    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -39,16 +60,6 @@
         "epic"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 25,
-      "title": "Parity oracle: export golden fixtures from the reference implementation",
-      "labels": [
-        "infrastructure"
-      ],
-      "milestone": "Phase 6 - Cutover",
       "blocked_by": []
     },
     {
@@ -69,8 +80,7 @@
         "deferred",
         "domain: forecasting",
         "domain: ml forecasting",
-        "enhancement",
-        "needs-spec"
+        "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
@@ -112,17 +122,6 @@
     },
     {
       "repo": "hermes",
-      "number": 166,
-      "title": "The launcher of the image prints \"pure virtual method called\" with libstdc++ 16",
-      "labels": [
-        "bug",
-        "domain: desktop"
-      ],
-      "milestone": "Phase 6 - Cutover",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 172,
       "title": "Exported documents and copied lists take the colours of the theme",
       "labels": [
@@ -130,9 +129,7 @@
         "suite: 4 theme"
       ],
       "milestone": "Phase 6 - Cutover",
-      "blocked_by": [
-        "hermes#204"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -164,34 +161,66 @@
     },
     {
       "repo": "hermes",
-      "number": 204,
-      "title": "Softer look: the approved HERMES screen, a grouped navigation, a softer black",
+      "number": 220,
+      "title": "Learned forecasts: remaining time, release end, lateness, progress, drift (ML1, ML2, ML3, ML7, ML17)",
+      "labels": [
+        "domain: forecasting",
+        "domain: ml forecasting",
+        "enhancement"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#30"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 221,
+      "title": "Learned flow and suggested order: stuck items, effort, scope growth, unusual items (ML4, ML5, ML6, ML10, ML16)",
+      "labels": [
+        "domain: ml forecasting",
+        "enhancement"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#220"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 222,
+      "title": "Proposals from the texts: criteria, similar items, links, blockers, priority, finished items (ML8, ML9, ML11, ML13 to ML15)",
+      "labels": [
+        "domain: ml forecasting",
+        "enhancement"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#221"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 223,
+      "title": "Load by person, behind a right of its own (ML12)",
+      "labels": [
+        "domain: ml forecasting",
+        "enhancement"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#220"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 224,
+      "title": "Close a work item from HERMES",
       "labels": [
         "enhancement",
         "needs-spec"
       ],
-      "milestone": "Phase 6 - Cutover",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 208,
-      "title": "Write the changelog and the release notes with Release Please",
-      "labels": [
-        "infrastructure"
-      ],
-      "milestone": "Phase 6 - Cutover",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 213,
-      "title": "Release notes: add work items to a draft, save as it is typed, PDF in the suite look",
-      "labels": [
-        "domain: release notes",
-        "enhancement"
-      ],
-      "milestone": "Phase 6 - Cutover",
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
     },
     {
@@ -224,35 +253,24 @@
     },
     {
       "repo": "Kairos",
-      "number": 325,
-      "title": "CalDAV task sync: read and write VTODO items",
+      "number": 384,
+      "title": "Web version: look again at an emoji font on demand with Compose 1.13",
       "labels": [
-        "enhancement",
-        "sync"
+        "decision",
+        "deferred",
+        "i18n"
       ],
-      "milestone": "4.11.0",
+      "milestone": "4.12.0",
       "blocked_by": []
     },
     {
       "repo": "Kairos",
-      "number": 371,
-      "title": "Follow-ups of the review of the self-hosted web version (4.9.0)",
+      "number": 388,
+      "title": "CI: the workflows name actions that target Node.js 20",
       "labels": [
-        "enhancement",
         "infrastructure"
       ],
-      "milestone": "4.11.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 379,
-      "title": "Cadran in dark: take the softer black of the suite",
-      "labels": [
-        "enhancement",
-        "interface"
-      ],
-      "milestone": "4.11.0",
+      "milestone": "4.12.0",
       "blocked_by": []
     }
   ],
@@ -341,8 +359,8 @@
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 2,
-        "total": 11
+        "done": 12,
+        "total": 16
       },
       {
         "repo": "hermes",
@@ -355,8 +373,8 @@
         "repo": "hermes",
         "number": 9,
         "title": "Phase 8 - Kairos integration and ML forecasting",
-        "done": 1,
-        "total": 4
+        "done": 2,
+        "total": 10
       },
       {
         "repo": "Kairos",
@@ -390,7 +408,7 @@
         "repo": "Kairos",
         "number": 21,
         "title": "4.11.0",
-        "done": 0,
+        "done": 3,
         "total": 3
       },
       {
@@ -398,7 +416,7 @@
         "number": 22,
         "title": "4.12.0",
         "done": 0,
-        "total": 2
+        "total": 4
       }
     ]
   }
