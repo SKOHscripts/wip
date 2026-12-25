@@ -5,6 +5,13 @@ per release, newest first. From 1.7.0, Release Please writes each section from t
 request: this file is never edited by hand. A new major starts with "BREAKING CHANGES": what HERMES and Kairos must
 change to move their `wip` pin to it.
 
+## [1.8.0](https://github.com/SKOHscripts/wip/compare/v1.7.0...v1.8.0) (2026-12-25)
+
+
+### Features
+
+* **theme:** soften the ink, add state tints, card edge and Inter [[#74](https://github.com/SKOHscripts/wip/issues/74)] ([4950a2f](https://github.com/SKOHscripts/wip/commit/4950a2fdac139084de5adc169c78ab925ff4612f))
+
 ## [1.7.0](https://github.com/SKOHscripts/wip/compare/v1.6.0...v1.7.0) (2026-12-24)
 
 
