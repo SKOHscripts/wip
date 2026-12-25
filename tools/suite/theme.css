@@ -1,7 +1,9 @@
 /* Components of the [wip] suite theme (docs/spec/theme.md): the base of a page and the shared components (page frame,
    card, buttons, chips, fields, segmented row, data table), approved with the theme preview on 2026-12-18, then the
-   figures, the navigation on two rows and the folded panel, approved on three HERMES pages on 2026-12-24. Every value
-   reads a token of tokens.css (theme/tokens.json): no colour, length, font or type value is written here (theme R5). */
+   figures, the navigation on two rows and the folded panel, approved on three HERMES pages on 2026-12-24, then the
+   edge of a card, the three tints of a state and the type roles, approved on the HERMES pages of 2026-12-25. Every
+   value reads a token of tokens.css (theme/tokens.json): no colour, length, font or type value is written here
+   (theme R5). */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -9,14 +11,21 @@ body {
   margin: 0; background: var(--page); color: var(--text);
   font-family: var(--font-text); font-size: var(--type-body-l); line-height: var(--line-body-l);
 }
-h1, h2, h3 { font-weight: var(--weight-bold); letter-spacing: 0; margin: 0; }
-h1 { font-size: var(--type-headline-m); line-height: var(--line-headline-m); }
-.brand { font-family: var(--font-mono); }
-h2 { font-size: var(--type-title-l); line-height: var(--line-title-l); }
-h3 { font-size: var(--type-title-m); line-height: var(--line-title-m); }
+/* Type by role (theme R11): the title of a page bold, the title of a section and of a block semibold; the two
+   largest are tightened. */
+h1, h2, h3 { margin: 0; }
+h1 { font-size: var(--type-headline-m); line-height: var(--line-headline-m); font-weight: var(--weight-bold);
+  letter-spacing: var(--track-title); }
+.brand { font-family: var(--font-mono); letter-spacing: 0; }
+h2 { font-size: var(--type-headline-xs); line-height: var(--line-headline-xs); font-weight: var(--weight-semibold);
+  letter-spacing: var(--track-title); }
+h3 { font-size: var(--type-title-m); line-height: var(--line-title-m); font-weight: var(--weight-semibold);
+  letter-spacing: 0; }
 p { margin: 0; }
-a { color: var(--accent); text-underline-offset: var(--underline-offset); }
-a:hover { text-decoration-thickness: var(--focus-width); }
+/* The underline of a link is soft at rest, so that a column of links is not ruled by them, and full under the
+   pointer and the focus. */
+a { color: var(--accent); text-underline-offset: var(--underline-offset); text-decoration-color: var(--accent-soft); }
+a:hover, a:focus-visible { text-decoration-color: currentColor; text-decoration-thickness: var(--focus-width); }
 :focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
 code, kbd, .mono { font-family: var(--font-mono); font-size: var(--type-mono-ratio); }
 .num { font-family: var(--font-mono); font-size: var(--type-mono-ratio); font-variant-numeric: tabular-nums;
@@ -42,7 +51,9 @@ section > h2 + * { margin-top: var(--space-4); }
   color: var(--text-2); font-size: var(--type-body-m); line-height: var(--line-body-m); }
 
 /* ---- Cards ----------------------------------------------------------------------------------------------------- */
-.card { background: var(--card); border-radius: var(--radius-card); padding: var(--space-5); }
+/* A card has a hairline edge and no shadow (theme R12): the edge is a shadow of no blur, which takes no room. */
+.card { background: var(--card); border-radius: var(--radius-card); padding: var(--space-5);
+  box-shadow: 0 0 0 var(--line-width) var(--hairline); }
 .card-flush { padding: 0; overflow: hidden; }
 
 /* ---- Buttons: one primary per screen, pills; a button pales under the pointer (Cadran) ------------------------- */
@@ -67,11 +78,14 @@ section > h2 + * { margin-top: var(--space-4); }
 }
 .chip-strong { color: var(--text); font-weight: var(--weight-bold); }
 .chip-select { background: var(--select); color: var(--on-select); }
-.chip-done { background: var(--green-container); color: var(--on-green-container); }
-.chip-error { background: var(--red-container); color: var(--on-red-container); }
+/* The three tints of a state stand on a ladder of lightness (theme R13): done the lightest, to watch in the middle,
+   late, failed or refused the deepest, so that their order survives without their hue. */
+.chip-done { background: var(--green-soft); color: var(--on-green-soft); }
+.chip-watch { background: var(--amber-container); color: var(--on-amber-container); }
+.chip-error { background: var(--red-deep); color: var(--on-red-deep); }
 .chip-deep { background: var(--purple-container); color: var(--on-purple-container); }
-/* "To watch" (Kairos WarnBadge): an outline, never amber. */
-.chip-watch { background: transparent; color: var(--text); box-shadow: inset 0 0 0 var(--line-width) var(--outline); }
+/* A measure that falls short ("1/4", "missing"): an outline, since a column of them must stay quiet. */
+.chip-short { background: transparent; color: var(--text); box-shadow: inset 0 0 0 var(--line-width) var(--outline); }
 
 /* ---- Fields and segmented rows --------------------------------------------------------------------------------- */
 .field {
@@ -89,18 +103,19 @@ select.field { padding-right: var(--space-7); }
 .segmented button[aria-pressed="true"] { background: var(--segment-on); font-weight: var(--weight-bold); }
 
 /* ---- Data tables (direction, point 4) -------------------------------------------------------------------------- */
-.table-card { background: var(--card); border-radius: var(--radius-card); overflow: auto; max-height: var(--table-max-height); }
+.table-card { background: var(--card); border-radius: var(--radius-card); overflow: auto; max-height: var(--table-max-height);
+  box-shadow: 0 0 0 var(--line-width) var(--hairline); }
 .data { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--type-body-m); line-height: var(--line-body-m); }
 .data th, .data td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; }
 .data thead th {
-  position: sticky; top: 0; z-index: 2; background: var(--card); color: var(--text-2);
-  font-size: var(--type-label-m); line-height: var(--line-label-m); font-weight: var(--weight-bold); white-space: nowrap;
+  position: sticky; top: 0; z-index: 2; background: var(--sunken); color: var(--text-2);
+  font-size: var(--type-label-m); line-height: var(--line-label-m); font-weight: var(--weight-semibold); white-space: nowrap;
   border-bottom: var(--line-width) solid var(--separator); padding-top: var(--space-3);
 }
 .data .num { text-align: right; }
 .data thead .num { font-family: var(--font-text); font-size: var(--type-label-m); }
 .data tbody th { font-weight: var(--weight-regular); }
-.data tbody tr + tr > * { border-top: var(--line-width) solid var(--separator); }
+.data tbody tr + tr > * { border-top: var(--line-width) solid var(--hairline); }
 .data tbody tr:hover > * { background: var(--veil-hover); }
 .data td.num { padding-top: var(--space-2); }
 
@@ -109,7 +124,8 @@ select.field { padding-right: var(--space-7); }
   gap: var(--space-4) var(--space-5); margin: 0; }
 /* The name comes first in the list and is shown under its figure. */
 .figures > div { display: flex; flex-direction: column-reverse; gap: var(--space-1); min-width: 0; }
-.figures dt { color: var(--text-2); }
+.figures dt { color: var(--text-2); font-size: var(--type-label-m); line-height: var(--line-label-m);
+  font-weight: var(--weight-medium); }
 .figures dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0; }
 .figures .chip { white-space: normal; }
 .figure { font-family: var(--font-mono); font-size: var(--type-headline-s); line-height: var(--line-headline-s);
@@ -123,22 +139,24 @@ select.field { padding-right: var(--space-7); }
   color: var(--text-2); font-weight: var(--weight-medium); text-decoration: none; }
 .tabs a:hover, .subtabs a:hover { color: var(--text); }
 /* A heading is current with its pages ("true"), or as the page itself when it has one page ("page"). */
-.tabs a[aria-current] { color: var(--accent); font-weight: var(--weight-bold); }
-.subtabs a[aria-current] { color: var(--text); font-weight: var(--weight-bold);
+/* The current entry takes a half step of weight, so that the row does not shift when the page changes. */
+.tabs a[aria-current] { color: var(--accent); font-weight: var(--weight-semibold); }
+.subtabs a[aria-current] { color: var(--text); font-weight: var(--weight-semibold);
   box-shadow: inset 0 calc(-1 * var(--focus-width)) 0 var(--accent); }
 /* An entry the reader may not open: not a link, greyed, and it says why in its title. */
 .tabs [aria-disabled="true"], .subtabs [aria-disabled="true"] { opacity: var(--press-opacity); cursor: not-allowed; }
 @media (max-width: 40rem) { .tabs ul { gap: 0 var(--space-4); } }
 
 /* ---- Folded panel: a card that opens under its title (a details element) --------------------------------------- */
-.fold { background: var(--card); border-radius: var(--radius-card); padding: 0 var(--space-5); }
+.fold { background: var(--card); border-radius: var(--radius-card); padding: 0 var(--space-5);
+  box-shadow: 0 0 0 var(--line-width) var(--hairline); }
 .fold + .fold { margin-top: var(--space-3); }
 /* The line that says what the panel holds goes under the title when both do not fit; the sign stays at the end. */
 .fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: var(--target);
   padding: var(--space-2) var(--space-6) var(--space-2) 0; position: relative; list-style: none; cursor: pointer;
-  font-weight: var(--weight-medium); }
+  font-size: var(--type-title-m); line-height: var(--line-title-m); font-weight: var(--weight-semibold); }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold > summary .muted { font-weight: var(--weight-regular); }
+.fold > summary .muted { font-size: var(--type-body-m); line-height: var(--line-body-m); font-weight: var(--weight-regular); }
 .fold > summary::after { content: "+"; position: absolute; right: 0; font-family: var(--font-mono);
   color: var(--text-2); }
 .fold[open] > summary::after { content: "\2212"; }
