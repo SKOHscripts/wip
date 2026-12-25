@@ -267,9 +267,9 @@ documentation sites and the application keep one face (R11 to R13, R8).
   built into the format for its code.
 
 - **Kairos's application and the softer ink**: its Cadran scheme equals the tokens of its pin (R14 of its
-  style-cadran.md spec), so the pull request that moves Kairos's pin either takes the softer ink in Cadran or keeps
-  the black with a recorded exception: the owner's choice, SKOHscripts/Kairos#389. The new colours have no Material
-  role and ask nothing of the application.
+  style-cadran.md spec), and the owner chose on 2026-12-25 that Cadran takes the softer ink: the pull request that
+  moves Kairos's pin changes the text colour of the scheme (SKOHscripts/Kairos#389). The new colours have no
+  Material role and ask nothing of the application.
 - **The table of data whose columns fold**, the bar drawn by the theme, the dot of a kind and the band of the header
   as components: in HERMES's own stylesheet, on these tokens (SKOHscripts/hermes#243, SKOHscripts/hermes#244), until a
   second site needs them ([#71](https://github.com/SKOHscripts/wip/issues/71)).
@@ -413,7 +413,7 @@ pin (`suite_bar.files()`, `suite_bar.fonts()`), so it cannot drift.
   change with it.
   - **A softer first ink, reopening "Cadran's values"**: `text` was pure black on white and pure white on the dark
     page, 68 % of the characters of a page; it takes the values `inverse` already had, `#1C1C1E` and `#F2F2F7`
-    (17.0:1 on a card, 14.0:1 in dark). Kairos's application decides for itself (§ Out of scope).
+    (17.0:1 on a card, 14.0:1 in dark). Kairos's application follows, by the owner's choice (§ Out of scope).
   - **Amber for "to watch", reopening "an outline, never amber"**: the outline was weaker than a neutral chip, so the
     state that asks for attention was the least visible of a page. The recorded reason was Kairos's: amber cannot be
     told from the honey of its logo. `amber` is far from the honey, but `amber-container` is close to the logo's ring
