@@ -155,7 +155,8 @@ class PortalTest(unittest.TestCase):
             "compatibility/index.html", "decisions/0001-first/index.html", "decisions/index.html",
             "fr/compatibility/index.html", "fr/index.html", "fr/progress/index.html", "fr/story/index.html",
             "index.html", "plan/index.html", "progress/index.html", "search-index.json", "story/index.html", "style.css",
-            "suite/fonts/JetBrainsMono-Bold.woff2", "suite/fonts/JetBrainsMono-Regular.woff2", "suite/fonts/OFL.txt",
+            "suite/fonts/Inter-Variable.woff2", "suite/fonts/JetBrainsMono-Bold.woff2",
+            "suite/fonts/JetBrainsMono-Regular.woff2", "suite/fonts/OFL-Inter.txt", "suite/fonts/OFL.txt",
             "suite/suite.css", "suite/suite.js", "suite/theme.css", "suite/tokens.css"])
         self.assertEqual(menu(files["index.html"]), [
             ("./", "Home"), ("progress/", "Progress and roadmap"), ("compatibility/", "Compatibility"),

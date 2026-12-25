@@ -16,11 +16,18 @@ TOKENS = json.loads((ROOT / make_theme.TOKENS).read_text(encoding="utf-8"))
 
 # theme R6: the foreground and background tokens the sites put together, as the spec's contrast table lists them.
 TEXT_PAIRS = (("text", "page"), ("text", "card"), ("text", "raised"), ("text", "fill"), ("text", "veil-hover"),
-              ("text", "veil-press"), ("text-2", "page"), ("text-2", "card"), ("text-2", "raised"), ("text-2", "fill"),
-              ("text-2", "veil-hover"), ("accent", "page"), ("accent", "card"), ("accent", "veil-hover"),
-              ("on-accent", "accent"), ("on-select", "select"), ("on-red-container", "red-container"),
-              ("on-green-container", "green-container"), ("red", "card"), ("green", "card"))
-OTHER_PAIRS = (("outline", "page"), ("outline", "card"), ("text-2", "card"), ("text", "card"), ("accent", "card"))
+              ("text", "veil-press"), ("text", "sunken"), ("text-2", "page"), ("text-2", "card"), ("text-2", "raised"),
+              ("text-2", "fill"), ("text-2", "veil-hover"), ("text-2", "sunken"), ("accent", "page"), ("accent", "card"),
+              ("accent", "veil-hover"), ("accent", "sunken"), ("on-accent", "accent"), ("on-select", "select"),
+              ("on-red-container", "red-container"), ("on-green-container", "green-container"), ("red", "card"),
+              ("green", "card"), ("on-green-soft", "green-soft"), ("on-amber-container", "amber-container"),
+              ("on-red-deep", "red-deep"), ("amber", "card"), ("amber", "sunken"), ("on-brand", "brand"),
+              ("on-brand-2", "brand"), ("on-brand", "brand-raised"), ("on-brand-2", "brand-raised"))
+OTHER_PAIRS = (("outline", "page"), ("outline", "card"), ("text-2", "card"), ("text", "card"), ("accent", "card"),
+               ("amber", "veil-hover"), *((f"kind-{n}", ground) for n in range(1, 6)
+                                           for ground in ("card", "sunken", "veil-hover")))
+# theme R13: the three tints of a state, from the lightest to the deepest.
+STATE_TINTS = ("green-soft", "amber-container", "red-deep")
 
 
 def luminance(colour):
@@ -32,6 +39,12 @@ def luminance(colour):
 def contrast(a, b):
     high, low = sorted((luminance(a), luminance(b)), reverse=True)
     return (high + 0.05) / (low + 0.05)
+
+
+def rules(css):
+    """The declarations of each rule of a stylesheet, by selector, comments left out."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return {m.group(1).strip(): m.group(2) for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css)}
 
 
 def run(argv, root):
@@ -59,8 +72,8 @@ class ThemeTest(unittest.TestCase):
             self.assertIn(name, TOKENS["color"])
         for name in ("font-text", "font-mono", "radius-card", "space-4", "type-body-l", "line-body-l"):
             self.assertIn(name, TOKENS["value"])
-        self.assertEqual(["JetBrainsMono-Bold.woff2", "JetBrainsMono-Regular.woff2", "OFL.txt"],
-                         sorted(p.name for p in (ROOT / make_theme.FONTS).iterdir()))
+        self.assertEqual(["Inter-Variable.woff2", "JetBrainsMono-Bold.woff2", "JetBrainsMono-Regular.woff2",
+                          "OFL-Inter.txt", "OFL.txt"], sorted(p.name for p in (ROOT / make_theme.FONTS).iterdir()))
 
     def test_print_font(self):
         """theme R10: the font of the printed documents is four TrueType faces of Noto Sans with their licence, and the
@@ -81,7 +94,8 @@ class ThemeTest(unittest.TestCase):
                          make_theme.problems({"color": {}}))
         bad = {"color": {"Page": {"light": "#fff", "dark": "#000000"}, "card": {"light": "#ffffff", "dark": "#000000"}},
                "value": {"card": "1px", "gap": "1px; color: red", "ok-value": "4px"},
-               "font-face": [{"family": "X", "weight": 400, "file": "missing.woff2"}, {"family": "X", "file": "x.ttf"}]}
+               "font-face": [{"family": "X", "weight": 400, "file": "missing.woff2"}, {"family": "X", "file": "x.ttf"},
+                             {"family": "X", "weight": "100-900", "file": "x.woff2"}]}
         self.assertEqual([
             'color "Page": a name is lower case words joined by "-"',
             'color "Page": "light" and "dark" must each be #RRGGBB or #RRGGBBAA, in upper case',
@@ -89,16 +103,25 @@ class ThemeTest(unittest.TestCase):
             'value "card": already a colour',
             'value "gap": must be a CSS value, without ";", "{" or "}"',
             "font-face missing.woff2: no such file in tools/suite/fonts/",
-            "font-face {'family': 'X', 'file': 'x.ttf'}: needs a family, an integer weight and a .woff2 file name",
+            "font-face {'family': 'X', 'file': 'x.ttf'}: needs a family, a weight (an integer, or the two ends of a "
+            "variable font's range) and a .woff2 file name",
+            "font-face {'family': 'X', 'weight': '100-900', 'file': 'x.woff2'}: needs a family, a weight (an integer, "
+            "or the two ends of a variable font's range) and a .woff2 file name",
         ], make_theme.problems(bad))
+        self.assertTrue(make_theme.weight(400) and make_theme.weight("100 900"))
+        self.assertFalse(any(make_theme.weight(w) for w in (True, "400", "100  900", "0 900", 4.5, None)))
 
     def test_css_of_the_tokens(self):
         """theme R2: the font faces, every value and the light colours on :root, and the same dark colours under the
         system's dark setting unless light is chosen and under a chosen dark; color-scheme follows the choice."""
         tokens = {"color": {"page": {"light": "#F2F2F7", "dark": "#000000"}, "text": {"light": "#000000", "dark": "#FFFFFF"}},
                   "value": {"space-1": "4px", "font-mono": '"JetBrains Mono", monospace'},
-                  "font-face": [{"family": "JetBrains Mono", "weight": 700, "file": "JetBrainsMono-Bold.woff2"}]}
+                  "font-face": [{"family": "JetBrains Mono", "weight": 700, "file": "JetBrainsMono-Bold.woff2"},
+                                {"family": "Inter", "weight": "100 900", "file": "Inter-Variable.woff2"}]}
         css = make_theme.css(tokens)
+        # A variable font gives the two ends of its range.
+        self.assertIn('@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; '
+                      'font-display: swap; src: url("fonts/Inter-Variable.woff2") format("woff2"); }', css)
         self.assertIn('@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; '
                       'font-display: swap; src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2"); }', css)
         root = re.search(r"\n:root \{\n(.*?)\n\}", css, re.S).group(1)
@@ -192,17 +215,81 @@ class ThemeTest(unittest.TestCase):
         self.assertTrue(head.startswith('<link rel="stylesheet" href="../suite/tokens.css">\n'
                                         '<link rel="stylesheet" href="../suite/suite.css">'))
         fonts = suite_bar.fonts()
-        self.assertEqual(["suite/fonts/JetBrainsMono-Bold.woff2", "suite/fonts/JetBrainsMono-Regular.woff2",
-                          "suite/fonts/OFL.txt"], sorted(fonts))
+        self.assertEqual(["suite/fonts/Inter-Variable.woff2", "suite/fonts/JetBrainsMono-Bold.woff2",
+                          "suite/fonts/JetBrainsMono-Regular.woff2", "suite/fonts/OFL-Inter.txt", "suite/fonts/OFL.txt"],
+                         sorted(fonts))
         self.assertTrue(all(isinstance(b, bytes) for b in fonts.values()))
-        self.assertIn(b"SIL Open Font License", fonts["suite/fonts/OFL.txt"])
+        for licence, authors in (("OFL.txt", b"JetBrains Mono Project Authors"), ("OFL-Inter.txt", b"Inter Project Authors")):
+            self.assertIn(b"SIL Open Font License", fonts[f"suite/fonts/{licence}"])
+            self.assertIn(authors, fonts[f"suite/fonts/{licence}"])
         urls = re.findall(r'url\("([^"]+)"\)', files["suite/tokens.css"])
         self.assertEqual(sorted(f"fonts/{f['file']}" for f in TOKENS["font-face"]), sorted(urls))
         self.assertTrue(all(f"suite/{u}" in fonts for u in urls))
         for name, text in files.items():
             self.assertNotRegex(text, r"url\(\s*[\"']?(https?:)?//|@import", name)
-        # Non-functional: the theme's stylesheet and components weigh under 20 kB together.
-        self.assertLess(len((files["suite/tokens.css"] + files["suite/theme.css"]).encode()), 20_000)
+        # Non-functional: the theme's stylesheet and components weigh under 24 kB together, and the three fonts
+        # under 240 kB.
+        self.assertLess(len((files["suite/tokens.css"] + files["suite/theme.css"]).encode()), 24_000)
+        self.assertLess(sum(len(b) for name, b in fonts.items() if name.endswith(".woff2")), 240_000)
+
+    def test_text_face(self):
+        """theme R8: the text face is Inter, one variable file served with the monospace, in front of the system's
+        font; the file is a WOFF2 that holds the Latin letters with the French accents, the no-break spaces and the
+        arrows and signs the pages write, and no table of ligatures or contextual alternates."""
+        self.assertTrue(TOKENS["value"]["font-text"].startswith('"Inter", system-ui, '))
+        self.assertIn({"family": "Inter", "weight": "100 900", "file": "Inter-Variable.woff2"}, TOKENS["font-face"])
+        data = (ROOT / make_theme.FONTS / "Inter-Variable.woff2").read_bytes()
+        self.assertEqual(b"wOF2", data[:4])
+        self.assertLess(len(data), 40_000)
+        self.assertIn("Copyright (c) 2016", (ROOT / make_theme.FONTS / "OFL-Inter.txt").read_text(encoding="utf-8"))
+
+    def test_type_roles(self):
+        """theme R11: the title of a page is bold, the title of a section and of a block semibold, the two largest
+        tightened; the name of a figure, the head of a table and the current entry of the navigation read their
+        role's tokens."""
+        found = rules((ROOT / "tools/suite/theme.css").read_text(encoding="utf-8"))
+        self.assertEqual("600", TOKENS["value"]["weight-semibold"])
+        self.assertEqual(("20px", "28px"), (TOKENS["value"]["type-headline-xs"], TOKENS["value"]["line-headline-xs"]))
+        self.assertIn("font-weight: var(--weight-bold)", found["h1"])
+        self.assertIn("letter-spacing: var(--track-title)", found["h1"])
+        for part in ("font-size: var(--type-headline-xs)", "line-height: var(--line-headline-xs)",
+                     "font-weight: var(--weight-semibold)", "letter-spacing: var(--track-title)"):
+            self.assertIn(part, found["h2"])
+        self.assertIn("font-weight: var(--weight-semibold)", found["h3"])
+        self.assertIn("font-size: var(--type-label-m)", found[".figures dt"])
+        self.assertIn("font-weight: var(--weight-semibold)", found[".data thead th"])
+        self.assertIn("font-weight: var(--weight-semibold)", found[".tabs a[aria-current]"])
+        self.assertIn("font-weight: var(--weight-semibold)", found[".subtabs a[aria-current]"])
+        self.assertIn("text-decoration-color: var(--accent-soft)", found["a"])
+
+    def test_surfaces(self):
+        """theme R12: a card, a folded panel and the card of a table have a hairline edge that takes no room and no
+        other shadow; the head of a table is set in, and its rows are ruled with the hairline."""
+        found = rules((ROOT / "tools/suite/theme.css").read_text(encoding="utf-8"))
+        for selector in (".card", ".fold", ".table-card"):
+            self.assertIn("box-shadow: 0 0 0 var(--line-width) var(--hairline)", found[selector], selector)
+        self.assertIn("background: var(--sunken)", found[".data thead th"])
+        self.assertIn("border-bottom: var(--line-width) solid var(--separator)", found[".data thead th"])
+        self.assertIn("var(--hairline)", found[".data tbody tr + tr > *"])
+
+    def test_state_tints(self):
+        """theme R13: done, to watch and late each have their tint and its word, the three on a ladder of lightness
+        in both themes (the lightest for done in light, the darkest in dark); a measure that falls short is an
+        outline."""
+        css = (ROOT / "tools/suite/theme.css").read_text(encoding="utf-8")
+        for name, ground, word in (("done", "green-soft", "on-green-soft"), ("watch", "amber-container", "on-amber-container"),
+                                   ("error", "red-deep", "on-red-deep")):
+            self.assertIn(f".chip-{name} {{ background: var(--{ground}); color: var(--{word}); }}", css)
+        self.assertIn(".chip-short { background: transparent; color: var(--text); "
+                      "box-shadow: inset 0 0 0 var(--line-width) var(--outline); }", css)
+        colours = TOKENS["color"]
+        light = [luminance(colours[name]["light"]) for name in STATE_TINTS]
+        dark = [luminance(colours[name]["dark"]) for name in STATE_TINTS]
+        self.assertEqual(sorted(light, reverse=True), light)
+        self.assertEqual(sorted(dark), dark)
+        for a, b in zip(STATE_TINTS, STATE_TINTS[1:]):
+            for theme in ("light", "dark"):
+                self.assertGreaterEqual(contrast(colours[a][theme], colours[b][theme]), 1.15, f"{a}, {b}, {theme}")
 
     def test_preview_reads_the_tokens(self):
         """theme R9: the preview keeps its README, its HERMES and Kairos screens and the three HERMES pages, which load

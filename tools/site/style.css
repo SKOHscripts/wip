@@ -67,7 +67,7 @@ article { display: grid; grid-template-columns: minmax(0, var(--doc-measure)) va
 .doc { font-size: var(--type-body-l); line-height: var(--line-body-l); }
 .doc h2 { font-size: var(--type-title-l); line-height: var(--line-title-l); margin: var(--space-7) 0 var(--space-3); }
 .doc h3 { font-size: var(--type-title-m); line-height: var(--line-title-m); margin: var(--space-6) 0 var(--space-2); }
-.doc h4 { font-size: var(--type-body-l); line-height: var(--line-body-l); font-weight: var(--weight-bold); margin: var(--space-5) 0 var(--space-1); }
+.doc h4 { font-size: var(--type-body-l); line-height: var(--line-body-l); font-weight: var(--weight-semibold); margin: var(--space-5) 0 var(--space-1); }
 .doc h2, .doc h3, .doc h4 { position: relative; }
 .anchor { margin-left: var(--space-2); opacity: 0; font-weight: var(--weight-regular); color: var(--text-2); }
 .anchor::before { content: "#"; }
@@ -96,11 +96,13 @@ a.map { font-size: var(--type-label-m); line-height: var(--line-label-m); font-w
 .task-list-item-checkbox { margin: 0 var(--space-2) 0 calc(-1 * var(--space-5)); }
 
 /* ---- Tables: in a card, separators between rows only (theme, data tables) ---- */
-.table-wrap { overflow-x: auto; margin: 0 0 var(--space-4); border-radius: var(--radius-card); background: var(--card); }
+.table-wrap { overflow-x: auto; margin: 0 0 var(--space-4); border-radius: var(--radius-card); background: var(--card);
+  box-shadow: 0 0 0 var(--line-width) var(--hairline); }
 table { border-collapse: collapse; width: 100%; font-size: var(--type-body-m); line-height: var(--line-body-m); }
-th { text-align: left; font-size: var(--type-label-m); line-height: var(--line-label-m); font-weight: var(--weight-bold);
+th { text-align: left; font-size: var(--type-label-m); line-height: var(--line-label-m); font-weight: var(--weight-semibold);
   color: var(--text-2); }
-th, td { padding: var(--space-2) var(--space-3); border-bottom: var(--line-width) solid var(--separator); vertical-align: top; }
+th, td { padding: var(--space-2) var(--space-3); border-bottom: var(--line-width) solid var(--hairline); vertical-align: top; }
+thead th { background: var(--sunken); border-bottom-color: var(--separator); }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--veil-hover); }
 td.num { white-space: nowrap; }
@@ -111,9 +113,9 @@ td.num { white-space: nowrap; }
 /* Badges are the theme's chips: a word always, a colour never alone. */
 .badge { display: inline-block; font-size: var(--type-label-m); line-height: var(--line-label-m); font-weight: var(--weight-medium);
   padding: var(--space-0) var(--space-2); border-radius: var(--radius-pill); vertical-align: middle; white-space: nowrap; }
-.badge.ok { background: var(--green-container); color: var(--on-green-container); }
-.badge.warn { color: var(--text); box-shadow: inset 0 0 0 var(--line-width) var(--outline); }
-.badge.bad { background: var(--red-container); color: var(--on-red-container); }
+.badge.ok { background: var(--green-soft); color: var(--on-green-soft); }
+.badge.warn { background: var(--amber-container); color: var(--on-amber-container); }
+.badge.bad { background: var(--red-deep); color: var(--on-red-deep); }
 .badge.neu { background: var(--fill); color: var(--text-2); }
 .badge.info { background: var(--select); color: var(--on-select); }
 .filter { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); }
@@ -128,7 +130,8 @@ td.num { white-space: nowrap; }
   gap: var(--space-3); }
 .cards li { margin: 0; }
 .cards a { display: flex; flex-direction: column; gap: var(--space-0); height: 100%; padding: var(--space-3) var(--space-4);
-  background: var(--card); border-radius: var(--radius-card); color: var(--text); font-weight: var(--weight-bold); }
+  background: var(--card); border-radius: var(--radius-card); color: var(--text); font-weight: var(--weight-semibold);
+  box-shadow: 0 0 0 var(--line-width) var(--hairline); }
 .cards a:hover { background: var(--veil-hover); text-decoration: none; }
 .cards .meta { font-weight: var(--weight-regular); }
 

@@ -38,6 +38,12 @@ COLOUR = re.compile(r"#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|co
 TYPE = ("font-size", "line-height", "font-weight", "letter-spacing")
 
 
+def weight(value):
+    """theme R4: whether a font face's weight is an integer, or the two ends of a variable font's range ("100 900")."""
+    return (isinstance(value, int) and not isinstance(value, bool)
+            or isinstance(value, str) and bool(re.fullmatch(r"[1-9]\d{0,2} [1-9]\d{0,2}", value)))
+
+
 def problems(tokens, root=ROOT):
     """theme R4: what makes the tokens unusable, one sentence each; [] when they are valid."""
     if not isinstance(tokens, dict) or not all(isinstance(tokens.get(k), t) for k, t in
@@ -58,9 +64,10 @@ def problems(tokens, root=ROOT):
             found.append(f'value "{name}": must be a CSS value, without ";", "{{" or "}}"')
     for face in tokens["font-face"]:
         file = face.get("file", "") if isinstance(face, dict) else ""
-        if not (isinstance(face, dict) and isinstance(face.get("family"), str) and isinstance(face.get("weight"), int)
+        if not (isinstance(face, dict) and isinstance(face.get("family"), str) and weight(face.get("weight"))
                 and re.fullmatch(r"[\w.-]+\.woff2", file)):
-            found.append(f"font-face {face}: needs a family, an integer weight and a .woff2 file name")
+            found.append(f"font-face {face}: needs a family, a weight (an integer, or the two ends of a variable "
+                         "font's range) and a .woff2 file name")
         elif not (root / FONTS / file).is_file():
             found.append(f"font-face {file}: no such file in {FONTS}/")
     return found
