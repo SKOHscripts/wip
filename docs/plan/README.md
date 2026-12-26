@@ -49,5 +49,6 @@ designed on real screens; until then the portal uses a provisional theme.
   HERMES follows ([decision 0006](../decisions/0006-shared-kotlin-build.md)).
 - **HERMES uses the shared holidays** in its vertical slices, after its walking skeleton (SKOHscripts/hermes#27).
 - **The exchange contract serves HERMES phase 8** (SKOHscripts/hermes#29). The analysis of shared forecasting code
-  comes with the machine-learning work of that phase (SKOHscripts/hermes#30), as the owner decided.
+  (#26, reopened by the owner on 2026-12-26) comes before it, during phase 7: the first learned forecasts wait for it
+  (SKOHscripts/hermes#220).
 - **Kairos keeps its own release rhythm**: a suite issue in Kairos joins a version when it is planned there.

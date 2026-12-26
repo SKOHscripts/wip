@@ -29,14 +29,14 @@ jobs:
           ref: main
       # The pages are rendered by the documentation-site generator (docs/spec/portal.md R14): its dependencies, pinned
       # with their hashes, on a Python of their own, since pip refuses the runner's system Python (PEP 668).
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Dependencies of the documentation-site generator
         run: pip install --require-hashes -r tools/requirements-site.txt
       - name: Build the portal
         run: python3 tools/make_portal.py --out _site
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:
@@ -47,4 +47,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

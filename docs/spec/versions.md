@@ -177,7 +177,7 @@ refuses a release that breaks these rules, so that the compatibility table of th
   (R10).
 - `.github/workflows/release-please.yml` ("wip release PR"): on a push to `main` and on demand, permissions
   `contents: write`, `pull-requests: write` and `actions: write`, concurrency group `release-please`.
-  `googleapis/release-please-action` (v4.4.1, pinned by its commit) opens or updates the release pull request (branch
+  `googleapis/release-please-action` (v5.0.4, pinned by its commit) opens or updates the release pull request (branch
   `release-please--branches--main`, label `autorelease: pending`); when it did, the workflow starts `checks.yml` on
   that branch, which is why `checks.yml` has a `workflow_dispatch` trigger.
 - Release Please reads its settings on GitHub, at the root of `main`:
@@ -261,6 +261,12 @@ None.
 - **The section of 1.7.0 written by hand on 2026-12-23 was removed** (2026-12-24) for the one Release Please writes.
   Its paragraph on what Kairos changes with that pin has no place in a generated section: it is in `theme.md` and
   SKOHscripts/Kairos#379.
+- **Actions on Node.js 24** (2026-12-26, #73). The runners force onto Node.js 24 the actions that target Node.js 20, and
+  say so in every run. Each action of wip's workflows is on the first major that declares `node24`, the ones HERMES and
+  Kairos run: `actions/checkout@v5`, `actions/setup-java@v5`, `actions/setup-python@v6`,
+  `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, `gradle/actions/setup-gradle@v5`, and
+  `googleapis/release-please-action` 5.0.4, still pinned by its commit, whose inputs are those of 4.4.1. Rejected: the
+  latest major of each, a larger step than the warning asks for and other versions than the rest of the suite.
 - **Pitfall: a pull request opened with the workflow's own token starts no workflow.** "wip release PR" starts
   `checks.yml` on the branch itself, as Kairos does for its release pull request.
 - **Pitfall: `autorelease: pending`.** Release Please, which did not create the release, opens no other release pull
