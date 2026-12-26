@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # pip refuses the runner's system Python (PEP 668): a Python of its own for the pinned site dependencies.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Dependencies of the documentation site, pinned with their hashes
