@@ -288,6 +288,16 @@ class SuiteRulesTest(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, self.flat)
 
+    def test_asks_for_suggestions(self):
+        """shared-skills R21: the suite rules ask for figures and suggestions, few, and decided by the owner."""
+        self.assertIn("## Seeing what the owner does not see", self.text)
+        for rule in ("show the person who steers what they do not see", "on one tracker or on several",
+                     "beat a simple count", "as you go and without being asked",
+                     "the fact with its figure and its source, what it changes, what to do, and what it costs or risks",
+                     "three at most in an answer", "never carried out before their agreement"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, self.flat)
+
     def test_local_rules_win(self):
         """shared-skills R17: the suite rules say that a repository's CLAUDE.md wins, and where they are maintained."""
         self.assertIn("When the repository's `CLAUDE.md` says otherwise, it wins.", self.flat)
