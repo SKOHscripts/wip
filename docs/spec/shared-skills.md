@@ -80,9 +80,10 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   rewritten whole in the common format, in English, in the same pull request (decision 0004).
 - **R15.** The rules common to the suite are one file, copied and checked like the skills (R5, R6): the copy writes it
   next to the skills of the tool, and the check reports it when it is missing or differs.
-- **R16.** The suite rules state what the three repositories share: the suite and its shared code, the four steps,
-  traceability, the languages of collaboration, public repositories, commits, pull requests and the changelogs
-  Release Please writes from them, planning, the owner's question register and the licence.
+- **R16.** The suite rules state what the three repositories share: the suite and its shared code, seeing what the
+  owner does not see (R21), the four steps, traceability, the languages of collaboration, public repositories,
+  commits, pull requests and the changelogs Release Please writes from them, planning, the owner's question register
+  and the licence.
 - **R17.** The suite rules say that a repository's `CLAUDE.md` wins where it differs, and that they are maintained in
   wip and never edited in a copy.
 - **R18.** wip's `CLAUDE.md` imports the suite rules on a line of its own and keeps only wip's own rules, without
@@ -96,6 +97,11 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
 - **R20.** The `monte-carlo` skill names no single tool. For what belongs to one repository (its forecasting spec and
   code, its performance budget, its design charter, a reference implementation), it sends the contributor to the
   repository's `CLAUDE.md` and forecasting spec, which win.
+- **R21.** The suite rules ask whoever works in the three repositories, person or model, to make HERMES show the
+  steering person what they do not see, and to tell the owner, as they go, what they may not see: a fact with its figure
+  and its source, what it changes, what to do, what it costs; three suggestions at most in an answer; nothing outside
+  the request carried out before the owner's agreement; machine learning and Monte Carlo only where a replay shows
+  that they beat a simple count.
 
 ### Business rules and data
 
@@ -163,6 +169,8 @@ Code neither adds a plugin marketplace declared by the repository nor initialise
   (`tools/test_sync_claude.py::SyncClaudeTest::test_suite_rules_are_copied_and_checked`).
 - R16: each shared rule is stated (`tools/test_sync_claude.py::SuiteRulesTest::test_states_shared_rules`).
 - R17: the local rule wins, the file is maintained in wip (`tools/test_sync_claude.py::SuiteRulesTest::test_local_rules_win`).
+- R21: the rule on suggestions and its bounds are stated
+  (`tools/test_sync_claude.py::SuiteRulesTest::test_asks_for_suggestions`).
 - R18: wip imports the rules and does not repeat them (`tools/test_sync_claude.py::SuiteRulesTest::test_wip_imports_the_rules`).
 - R19: the method is stated and the skill is shared
   (`tools/test_sync_claude.py::MonteCarloSkillTest::test_states_common_method`).
@@ -235,6 +243,7 @@ documentation goes, any older spec format, and the repository's exceptions to th
 | R18 | `CLAUDE.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_wip_imports_the_rules` |
 | R19 | `.claude/skills/monte-carlo/SKILL.md` | `tools/test_sync_claude.py::MonteCarloSkillTest::test_states_common_method` |
 | R20 | `.claude/skills/monte-carlo/SKILL.md` | `tools/test_sync_claude.py::MonteCarloSkillTest::test_names_no_tool` |
+| R21 | `.claude/suite.md` | `tools/test_sync_claude.py::SuiteRulesTest::test_asks_for_suggestions` |
 
 ### Decisions and pitfalls
 
@@ -273,6 +282,10 @@ documentation goes, any older spec format, and the repository's exceptions to th
 - **Pull-request details stay in each repository** (2026-12-09, owner's choice): description sections, drafts and
   templates differ until the common templates ([#9](https://github.com/SKOHscripts/wip/issues/9)); the suite rules
   keep only "every change through a pull request, in English".
+
+- **Suggestions are a suite rule, not a skill** (2026-12-26, owner's request): every model must have them in mind in
+  every session, and a skill loads only when it matches a task. Three at most, with a figure, because a list of ideas in
+  every answer would soon be skipped.
 
 ### Open questions
 
