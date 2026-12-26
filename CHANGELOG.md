@@ -5,6 +5,13 @@ per release, newest first. From 1.7.0, Release Please writes each section from t
 request: this file is never edited by hand. A new major starts with "BREAKING CHANGES": what HERMES and Kairos must
 change to move their `wip` pin to it.
 
+## [1.9.0](https://github.com/SKOHscripts/wip/compare/v1.8.0...v1.9.0) (2026-12-26)
+
+
+### Features
+
+* **skills:** ask for suggestions with figures in the suite rules [[#77](https://github.com/SKOHscripts/wip/issues/77)] ([cdb1362](https://github.com/SKOHscripts/wip/commit/cdb13625fc255d627a6e49127af2d755f9686137))
+
 ## [1.8.0](https://github.com/SKOHscripts/wip/compare/v1.7.0...v1.8.0) (2026-12-25)
 
 
