@@ -39,7 +39,7 @@ It holds what both tools share, and nothing that belongs to only one of them:
 | The suite bar and the search component shared by the sites | Point 3 |
 | The documentation-site generator, once Kairos adopts it | HERMES `tools/make_site.py` |
 | The exchange contract: pack and report formats | HERMES decision 0007, option C |
-| Shared forecasting and machine-learning code: estimators, calibration, Monte Carlo | HERMES decision 0008, once its shared-code analysis is done |
+| The small calculations under the forecasts: percentile rank, mix, generators, survival curve, weighted percentile. Estimators, calibration and Monte Carlo engines stay in each tool ([decision 0007](0007-shared-forecasting-code.md)) | HERMES decision 0008, narrowed on 2026-12-26 |
 | Public holidays and working days, common to both tools | Kairos `jours-feries.md` (13 built-in countries, imported calendars) and the working-day rules of HERMES |
 
 Code moves here when a second tool needs it, not before. What exactly is extracted is decided, piece by piece, in its

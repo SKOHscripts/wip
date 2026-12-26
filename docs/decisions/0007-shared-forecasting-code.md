@@ -1,6 +1,6 @@
 # The forecasting code HERMES and Kairos share
 
-Status: proposed on 2026-12-26. Issue: #26.
+Status: accepted on 2026-12-26. Issue: #26.
 
 Settles the row "Shared forecasting and machine-learning code" of
 [decision 0001](0001-suite-and-common-repository.md), point 2. Shared code follows
