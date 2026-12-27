@@ -1,0 +1,93 @@
+{
+    "format": "kairos-team-pack",
+    "formatVersion": 1,
+    "appVersion": "HERMES 1.1.0",
+    "packId": "harbour-2026-12-16-sacha",
+    "exportedAt": "2026-12-16T08:00:00Z",
+    "team": {
+        "uid": "7c0e5a52-6f0b-4f0e-9a53-0d5f6c1b2a10",
+        "name": "Harbour",
+        "manager": "Robin Vale"
+    },
+    "member": {
+        "uid": "1f6f8f0a-93d4-4a43-8f43-5b1f4f7f2c01",
+        "name": "Sacha Lund"
+    },
+    "tasks": [
+        {
+            "uid": "ops:OPS#OPS-12",
+            "title": "Renew the certificate of the test server",
+            "priority": 0,
+            "deadline": "2026-12-21",
+            "workItem": {
+                "tracker": "web",
+                "project": "harbour/web",
+                "number": "90",
+                "address": "https://gitlab.example.org/harbour/web/-/issues/90"
+            }
+        },
+        {
+            "uid": "web:harbour/web#73",
+            "title": "Move the sign-in page to the new form",
+            "description": "Keep the old address working.",
+            "priority": 1,
+            "fibonacciPoints": 5,
+            "taskType": "Feature",
+            "deadline": "2026-12-22",
+            "estimatedMinutes": 480,
+            "progressPercent": 70,
+            "workItem": {
+                "tracker": "web",
+                "project": "harbour/web",
+                "number": "73",
+                "address": "https://gitlab.example.org/harbour/web/-/issues/73"
+            }
+        },
+        {
+            "uid": "5d1c9a3e-2b7f-4c62-8e1d-6a0f3b9c7d24",
+            "parentUid": "web:harbour/web#73",
+            "title": "Check the form on a phone",
+            "priority": 1,
+            "workItem": {
+                "tracker": "web",
+                "project": "harbour/web",
+                "number": "91",
+                "address": "https://gitlab.example.org/harbour/web/-/issues/91"
+            }
+        },
+        {
+            "uid": "lib:harbour/lib#73",
+            "title": "Write the release note",
+            "priority": 2,
+            "fibonacciPoints": 2,
+            "taskType": "Documentation",
+            "workItem": {
+                "tracker": "lib",
+                "project": "harbour/lib",
+                "number": "73",
+                "address": "https://github.example.org/harbour/lib/issues/73"
+            }
+        },
+        {
+            "uid": "c2f4e6a8-0b1d-4e3f-9a5c-7d8e9f0a1b2c",
+            "title": "Repair the broken link of the footer",
+            "description": "It leads to the former help page.",
+            "priority": 2,
+            "estimatedMinutes": 45,
+            "taskType": "Bug",
+            "workItem": {
+                "tracker": "web",
+                "project": "harbour/web",
+                "number": "92",
+                "address": "https://gitlab.example.org/harbour/web/-/issues/92"
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "taskUid": "lib:harbour/lib#73",
+            "blockerUid": "web:harbour/web#73"
+        }
+    ],
+    "externalBlockers": []
+}

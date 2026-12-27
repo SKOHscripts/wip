@@ -28,14 +28,16 @@ class SharedKotlinTest(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/checks.yml", release)
 
     def test_versions_are_the_ones_of_kairos(self):
-        """shared-kotlin R4: only the entries the modules use, at the values read in Kairos on 2026-12-17 and
-        2026-12-18 (catalog keys, wrapper, Java and SDK levels). An upgrade changes them here with the build (decision
+        """shared-kotlin R4: only the entries the modules use, at the values read in Kairos on 2026-12-17, 2026-12-18 and
+        2026-12-27 (catalog keys, wrapper, Java and SDK levels). An upgrade changes them here with the build (decision
         0006, point 2)."""
         catalog = tomllib.loads((KOTLIN / "gradle" / "libs.versions.toml").read_text(encoding="utf-8"))
-        self.assertEqual({"kotlin": "2.4.20", "agp": "9.4.1", "datetime": "0.8.0"}, catalog["versions"])
+        self.assertEqual({"kotlin": "2.4.20", "agp": "9.4.1", "datetime": "0.8.0", "serialization": "1.11.0"},
+                         catalog["versions"])
         self.assertEqual({"kotlin-multiplatform", "android-kmp-library"}, set(catalog["plugins"]))
-        self.assertEqual({"kotlinx-datetime": {"module": "org.jetbrains.kotlinx:kotlinx-datetime",
-                                               "version": {"ref": "datetime"}}}, catalog["libraries"])
+        self.assertEqual({name: {"module": f"org.jetbrains.kotlinx:{name}", "version": {"ref": version}}
+                          for name, version in (("kotlinx-datetime", "datetime"),
+                                                ("kotlinx-serialization-json", "serialization"))}, catalog["libraries"])
         wrapper = (KOTLIN / "gradle" / "wrapper" / "gradle-wrapper.properties").read_text(encoding="utf-8")
         self.assertIn("gradle-9.8.0-bin.zip", wrapper)
         for module in (p.parent for p in KOTLIN.glob("*/build.gradle.kts")):

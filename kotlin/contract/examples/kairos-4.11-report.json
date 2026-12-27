@@ -1,0 +1,52 @@
+{
+    "format": "kairos-team-report",
+    "formatVersion": 1,
+    "appVersion": "4.11.0",
+    "reportedAt": "2026-12-16T16:30:00Z",
+    "team": {
+        "uid": "ba86e7be-60bc-42be-bada-9ece76899045"
+    },
+    "member": {
+        "uid": "5edab32e-8384-4155-bb45-d28390e1a8a9",
+        "name": "Sacha Lund"
+    },
+    "tasks": [
+        {
+            "uid": "3334bc11-c650-4add-9d0d-feffafe40525",
+            "status": "todo",
+            "startedOn": "2026-12-15",
+            "progressPercent": 70,
+            "spentMinutes": 120,
+            "note": "The colour of the error state is missing."
+        },
+        {
+            "uid": "284672bf-a00a-4af5-bbc3-35ad407d05db",
+            "status": "done",
+            "doneOn": "2026-12-15",
+            "progressPercent": 100,
+            "spentMinutes": 0
+        },
+        {
+            "uid": "26a84354-29c6-4658-ae05-09bf8322646c",
+            "status": "todo",
+            "spentMinutes": 0
+        }
+    ],
+    "newSubtasks": [
+        {
+            "uid": "b4ee5162-63ef-4570-b4dc-aa2ac48dc299",
+            "parentUid": "3334bc11-c650-4add-9d0d-feffafe40525",
+            "title": "Check the form on a phone",
+            "status": "done"
+        }
+    ],
+    "proposals": [
+        {
+            "uid": "3c95fb6a-fc16-4e7d-8cad-198308cd04be",
+            "title": "Repair the broken link of the footer",
+            "description": "It leads to the former help page.",
+            "estimatedMinutes": 45,
+            "taskType": "Bug"
+        }
+    ]
+}

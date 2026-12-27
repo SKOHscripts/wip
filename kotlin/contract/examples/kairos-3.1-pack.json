@@ -1,0 +1,59 @@
+{
+    "format": "kairos-team-pack",
+    "formatVersion": 1,
+    "appVersion": "3.1.0",
+    "packId": "158038ba-7df3-4557-9f5e-ab6025a5a755",
+    "exportedAt": "2026-12-14T08:00:00Z",
+    "team": {
+        "uid": "ba86e7be-60bc-42be-bada-9ece76899045",
+        "name": "Harbour",
+        "manager": "Robin Vale"
+    },
+    "member": {
+        "uid": "5edab32e-8384-4155-bb45-d28390e1a8a9",
+        "name": "Sacha Lund"
+    },
+    "tasks": [
+        {
+            "uid": "3334bc11-c650-4add-9d0d-feffafe40525",
+            "title": "Move the sign-in page to the new form",
+            "description": "Keep the old address working.\nThe names of the fields are in \"Form, second draft\".",
+            "priority": 1,
+            "fibonacciPoints": 5,
+            "taskType": "Development",
+            "deadline": "2026-12-18",
+            "estimatedMinutes": 480,
+            "progressPercent": 40
+        },
+        {
+            "uid": "26a84354-29c6-4658-ae05-09bf8322646c",
+            "parentUid": "3334bc11-c650-4add-9d0d-feffafe40525",
+            "title": "Translate the error messages",
+            "priority": 1
+        },
+        {
+            "uid": "284672bf-a00a-4af5-bbc3-35ad407d05db",
+            "title": "Write the release note",
+            "priority": 2,
+            "fibonacciPoints": 2,
+            "taskType": "Documentation"
+        }
+    ],
+    "dependencies": [
+        {
+            "taskUid": "284672bf-a00a-4af5-bbc3-35ad407d05db",
+            "blockerUid": "3334bc11-c650-4add-9d0d-feffafe40525"
+        }
+    ],
+    "externalBlockers": [
+        {
+            "taskUid": "26a84354-29c6-4658-ae05-09bf8322646c",
+            "title": "Choose the icon set"
+        },
+        {
+            "taskUid": "284672bf-a00a-4af5-bbc3-35ad407d05db",
+            "title": "Publish the new form",
+            "assignee": "Noor Ibsen"
+        }
+    ]
+}
