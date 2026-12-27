@@ -4,8 +4,8 @@ _Role: build, test and hand over to HERMES and Kairos the Kotlin Multiplatform m
 build in wip ([decision 0006](../decisions/0006-shared-kotlin-build.md)). Files covered: `kotlin/settings.gradle.kts`,
 `kotlin/build.gradle.kts`, `kotlin/gradle/libs.versions.toml`, `kotlin/gradle/wrapper/gradle-wrapper.properties`,
 `kotlin/gradlew`, `.github/workflows/checks.yml`, `.gitignore`, `tools/versions.py` (its `shared-build` command);
-each module's own files are covered by its spec
-([holidays](holidays.md)). Tests: `tools/test_shared_kotlin.py`, and each module's common tests._
+each module's own files are covered by its spec ([holidays](holidays.md), [forecast](shared-forecast.md)). Tests:
+`tools/test_shared_kotlin.py`, and each module's common tests._
 
 Status: implemented on 2026-12-17. Ticket: [#23](https://github.com/SKOHscripts/wip/issues/23).
 
@@ -14,7 +14,8 @@ Status: implemented on 2026-12-17. Ticket: [#23](https://github.com/SKOHscripts/
 ### Problem and goal
 
 HERMES and Kairos need the same Kotlin code: public holidays and working days
-([#24](https://github.com/SKOHscripts/wip/issues/24)), then the exchange contract
+([#24](https://github.com/SKOHscripts/wip/issues/24)), the small calculations under the forecasts
+([#81](https://github.com/SKOHscripts/wip/issues/81)), then the exchange contract
 ([#25](https://github.com/SKOHscripts/wip/issues/25)). Kept in each tool, the two copies would drift, as the code map
 generators did. Goal: one Gradle build in wip that compiles and tests the shared modules for every target the tools
 ship, that a tool compiles as part of its own build from its `wip` submodule, and that never breaks Kairos's F-Droid
@@ -104,7 +105,7 @@ build. This spec covers the build and its CI; each shared module has its own spe
 
 ### Out of scope / deferred
 
-- The holidays module (#24) and the exchange contract (#25): their own specs.
+- The holidays module (#24), the forecast module (#81) and the exchange contract (#25): their own specs.
 - Including the build in Kairos and HERMES, the missing-submodule message, `submodules: true` in their CI and in the
   Kairos F-Droid recipe, and running the check of R7 in their CI: the tools' side of #24.
 - Comparing Java 21, `compileSdk` and `minSdk` with the tool's: they sit in build scripts, not in a catalog, and
@@ -125,8 +126,9 @@ build. This spec covers the build and its CI; each shared module has its own spe
   `com.skohscripts.wip` set on every module, which Gradle needs to substitute a tool's dependency (R3).
 - `kotlin/gradle/libs.versions.toml`: the versions (R4). `kotlin/gradle/wrapper/` and `kotlin/gradlew`: Kairos's
   wrapper, copied (the same jar; `gradlew.bat` stored with Git's line endings).
-- Each module's build script, `kotlin/holidays/build.gradle.kts` today: the four targets (`jvm()`, `android { … withHostTest {} }`,
-  `wasmJs { nodejs() }`, `linuxX64()`), `jvmToolchain(21)`, and `kotlin("test")` for the common tests.
+- Each module's build script, `kotlin/holidays/build.gradle.kts` and `kotlin/forecast/build.gradle.kts` today: the four
+  targets (`jvm()`, `android { … withHostTest {} }`, `wasmJs { nodejs() }`, `linuxX64()`), `jvmToolchain(21)`, and
+  `kotlin("test")` for the common tests.
 - `.github/workflows/checks.yml`, job `kotlin`: Java 21 (Temurin), Gradle's setup action, Android platform 37, then
   `./gradlew --no-daemon build` in `kotlin/`.
 - `.gitignore`: the Gradle output of `kotlin/` (`.gradle/`, `.kotlin/`, `build/`, `local.properties`,
@@ -147,12 +149,12 @@ None.
 
 | Req. | Code | Tests |
 |------|------|-------|
-| R1 | `kotlin/holidays/build.gradle.kts`, `kotlin/build.gradle.kts` | `PublicHolidaysTest.kt::theThirteenCountriesOfTheSixLanguages`, and every common test |
+| R1 | `kotlin/holidays/build.gradle.kts`, `kotlin/forecast/build.gradle.kts`, `kotlin/build.gradle.kts` | `PublicHolidaysTest.kt::theThirteenCountriesOfTheSixLanguages`, and every common test |
 | R2 | `.github/workflows/checks.yml` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_wip_checks_build_the_kotlin_modules` |
 | R3 | `kotlin/settings.gradle.kts`, `kotlin/build.gradle.kts` | the consumer probes of 2026-12-17 and 2026-12-18 (below) |
-| R4 | `kotlin/gradle/libs.versions.toml`, `kotlin/gradle/wrapper/gradle-wrapper.properties`, `kotlin/holidays/build.gradle.kts` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_versions_are_the_ones_of_kairos` |
+| R4 | `kotlin/gradle/libs.versions.toml`, `kotlin/gradle/wrapper/gradle-wrapper.properties`, `kotlin/holidays/build.gradle.kts`, `kotlin/forecast/build.gradle.kts` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_versions_are_the_ones_of_kairos` |
 | R5 | `kotlin/settings.gradle.kts` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_repositories_are_the_ones_f_droid_accepts` |
-| R6 | `kotlin/settings.gradle.kts`, `kotlin/holidays/build.gradle.kts` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_modules_follow_the_layout` |
+| R6 | `kotlin/settings.gradle.kts`, `kotlin/holidays/build.gradle.kts`, `kotlin/forecast/build.gradle.kts` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_modules_follow_the_layout` |
 | R7 | `tools/versions.py::shared_build_problems`, `tools/versions.py::main` | `tools/test_shared_kotlin.py::SharedKotlinTest.test_a_tool_checks_its_versions_against_the_shared_build` |
 
 ### Decisions and pitfalls
