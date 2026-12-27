@@ -16,18 +16,13 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ████░░░░░░ 45 % | 5 / 11 |
 | [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | ██████████ 100 % | 7 / 7 |
 | [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ██████████ 100 % | 16 / 16 |
-| [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
+| [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ██████████ 100 % | 1 / 1 |
 | [HERMES · Phase 3 - Specifications](https://github.com/SKOHscripts/hermes/milestone/4) | ██████████ 100 % | 8 / 8 |
-| [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | █████░░░░░ 50 % | 1 / 2 |
+| [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | ██████████ 100 % | 2 / 2 |
 | [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████████ 100 % | 20 / 20 |
-| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █████████░ 94 % | 34 / 36 |
+| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █████████░ 94 % | 33 / 35 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ░░░░░░░░░░ 0 % | 0 / 9 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | █░░░░░░░░░ 15 % | 3 / 19 |
-| [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██████████ 100 % | 4 / 4 |
-| [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ██████████ 100 % | 10 / 10 |
-| [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | █████░░░░░ 50 % | 2 / 4 |
-| [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ██████████ 100 % | 3 / 3 |
-| [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ██████████ 100 % | 3 / 3 |
 | [Kairos · 4.12.0](https://github.com/SKOHscripts/Kairos/milestone/22) | █░░░░░░░░░ 14 % | 1 / 7 |
 
 ```mermaid
@@ -36,6 +31,8 @@ gantt
     dateFormat YYYY-MM-DD HH:mm:ss
     axisFormat %-S
     tickInterval 1second
+    section wip · outside the steps
+    wip№82 Progress page - phases that are done show open issues that d… :wip_82, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 6 - Cutover
     hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№172 Exported documents and copied lists take the colours of the… :hermes_172, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -68,6 +65,7 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
+| [wip#82](https://github.com/SKOHscripts/wip/issues/82) | Progress page: phases that are done show open issues that do not exist | wip · outside the steps | — |
 | [hermes#28](https://github.com/SKOHscripts/hermes/issues/28) | Cutover: import the reference data and retire the Python version | HERMES · Phase 6 - Cutover | — |
 | [hermes#172](https://github.com/SKOHscripts/hermes/issues/172) | Exported documents and copied lists take the colours of the theme | HERMES · Phase 6 - Cutover | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · 4.12.0 | — |

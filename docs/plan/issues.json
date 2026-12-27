@@ -56,6 +56,16 @@
       "blocked_by": []
     },
     {
+      "repo": "wip",
+      "number": 82,
+      "title": "Progress page: phases that are done show open issues that do not exist",
+      "labels": [
+        "bug"
+      ],
+      "milestone": "1.10.0",
+      "blocked_by": []
+    },
+    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -526,7 +536,7 @@
         "repo": "hermes",
         "number": 3,
         "title": "Phase 2 - Parity oracle",
-        "done": 0,
+        "done": 1,
         "total": 1
       },
       {
@@ -540,7 +550,7 @@
         "repo": "hermes",
         "number": 5,
         "title": "Phase 4 - Walking skeleton",
-        "done": 1,
+        "done": 2,
         "total": 2
       },
       {
@@ -554,8 +564,8 @@
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 34,
-        "total": 36
+        "done": 33,
+        "total": 35
       },
       {
         "repo": "hermes",
@@ -570,41 +580,6 @@
         "title": "Phase 8 - Kairos integration and ML forecasting",
         "done": 3,
         "total": 19
-      },
-      {
-        "repo": "Kairos",
-        "number": 17,
-        "title": "4.7.0",
-        "done": 4,
-        "total": 4
-      },
-      {
-        "repo": "Kairos",
-        "number": 18,
-        "title": "4.8.0",
-        "done": 10,
-        "total": 10
-      },
-      {
-        "repo": "Kairos",
-        "number": 19,
-        "title": "4.9.0",
-        "done": 2,
-        "total": 4
-      },
-      {
-        "repo": "Kairos",
-        "number": 20,
-        "title": "4.10.0",
-        "done": 3,
-        "total": 3
-      },
-      {
-        "repo": "Kairos",
-        "number": 21,
-        "title": "4.11.0",
-        "done": 3,
-        "total": 3
       },
       {
         "repo": "Kairos",
