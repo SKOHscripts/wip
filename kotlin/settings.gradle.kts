@@ -19,3 +19,4 @@ dependencyResolutionManagement {
 }
 
 include(":holidays")
+include(":forecast")
