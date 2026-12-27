@@ -13,7 +13,7 @@
         "epic",
         "suite: 5 shared code"
       ],
-      "milestone": "1.9.0",
+      "milestone": "1.10.0",
       "blocked_by": []
     },
     {
@@ -26,21 +26,10 @@
         "needs-spec",
         "suite: 5 shared code"
       ],
-      "milestone": "1.9.0",
+      "milestone": "1.10.0",
       "blocked_by": [
         "hermes#28"
       ]
-    },
-    {
-      "repo": "wip",
-      "number": 26,
-      "title": "Decision: which forecasting code HERMES and Kairos share",
-      "labels": [
-        "decision",
-        "suite: 5 shared code"
-      ],
-      "milestone": "1.9.0",
-      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -50,39 +39,20 @@
         "deferred",
         "enhancement"
       ],
-      "milestone": "1.9.0",
+      "milestone": "1.10.0",
       "blocked_by": []
     },
     {
       "repo": "wip",
-      "number": 73,
-      "title": "CI: the workflows name actions that target Node.js 20",
+      "number": 81,
+      "title": "Shared module forecast: generator by identity, weighted survival curve, weighted percentile",
       "labels": [
-        "infrastructure"
-      ],
-      "milestone": "1.9.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 74,
-      "title": "Theme: softer ink, card edge, state tints with amber, type roles, an embedded text face",
-      "labels": [
+        "deferred",
         "enhancement",
-        "suite: 4 theme"
+        "needs-spec",
+        "suite: 5 shared code"
       ],
-      "milestone": "1.9.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 77,
-      "title": "Suite rules: show what the owner does not see, with figures and suggestions",
-      "labels": [
-        "enhancement",
-        "suite: 1 foundations"
-      ],
-      "milestone": "1.9.0",
+      "milestone": "1.10.0",
       "blocked_by": []
     },
     {
@@ -132,17 +102,6 @@
     },
     {
       "repo": "hermes",
-      "number": 64,
-      "title": "CI: a Gradle job sometimes fails to resolve the Kotlin plugin, and passes when rerun",
-      "labels": [
-        "bug",
-        "infrastructure"
-      ],
-      "milestone": "Phase 6 - Cutover",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 172,
       "title": "Exported documents and copied lists take the colours of the theme",
       "labels": [
@@ -158,8 +117,7 @@
       "title": "\"To do\" page: a plan read from top to bottom, near-finished and unblocked work included",
       "labels": [
         "domain: work queues",
-        "enhancement",
-        "needs-spec"
+        "enhancement"
       ],
       "milestone": "Phase 7 - Second provider",
       "blocked_by": []
@@ -191,7 +149,6 @@
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": [
-        "wip#26",
         "hermes#258"
       ]
     },
@@ -349,6 +306,94 @@
       ]
     },
     {
+      "repo": "hermes",
+      "number": 264,
+      "title": "GitHub writes in a sandbox repository, and runs of autonomous agents within bounds",
+      "labels": [
+        "deferred",
+        "domain: providers",
+        "enhancement",
+        "needs-spec"
+      ],
+      "milestone": "Phase 7 - Second provider",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 273,
+      "title": "Point out the facts that the links and the plan already hold",
+      "labels": [
+        "domain: forecasting",
+        "enhancement"
+      ],
+      "milestone": "Phase 7 - Second provider",
+      "blocked_by": [
+        "hermes#257"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 277,
+      "title": "Take the forecast module of wip",
+      "labels": [
+        "deferred",
+        "domain: forecasting",
+        "enhancement",
+        "suite: 5 shared code"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "wip#81"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 282,
+      "title": "What waits for another tracker: which item to link, and when a blocked one becomes workable",
+      "labels": [
+        "domain: links",
+        "domain: ml forecasting",
+        "enhancement"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 284,
+      "title": "Choose, for each tracker, the parts of the steering it takes part in",
+      "labels": [
+        "domain: providers",
+        "enhancement"
+      ],
+      "milestone": "Phase 7 - Second provider",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 288,
+      "title": "Let the request-tracker connector declare the pattern of its links",
+      "labels": [
+        "domain: dependencies",
+        "enhancement"
+      ],
+      "milestone": "Phase 7 - Second provider",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 305,
+      "title": "Release HERMES for macOS and Windows",
+      "labels": [
+        "deferred",
+        "domain: desktop",
+        "enhancement",
+        "needs-spec"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
       "repo": "Kairos",
       "number": 217,
       "title": "Visibility: directories, link previews and announcements (tracking)",
@@ -400,11 +445,25 @@
     },
     {
       "repo": "Kairos",
-      "number": 389,
-      "title": "Cadran takes the softer ink of the suite theme",
+      "number": 393,
+      "title": "Take the shared forecast module: rank, mix, generators, survival curve, weighted percentile",
       "labels": [
+        "deferred",
         "enhancement",
-        "suite: 4 theme"
+        "suite: 5 shared code"
+      ],
+      "milestone": "4.12.0",
+      "blocked_by": [
+        "wip#81"
+      ]
+    },
+    {
+      "repo": "Kairos",
+      "number": 394,
+      "title": "Linux menu entry missing when the path of a portable copy holds a percent sign",
+      "labels": [
+        "bug",
+        "distribution"
       ],
       "milestone": "4.12.0",
       "blocked_by": []
@@ -444,8 +503,8 @@
         "step": 5,
         "name": "shared code",
         "number": 6,
-        "done": 4,
-        "total": 8
+        "done": 5,
+        "total": 11
       }
     ],
     "milestones": [
@@ -495,22 +554,22 @@
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 17,
-        "total": 21
+        "done": 34,
+        "total": 36
       },
       {
         "repo": "hermes",
         "number": 8,
         "title": "Phase 7 - Second provider",
         "done": 0,
-        "total": 5
+        "total": 9
       },
       {
         "repo": "hermes",
         "number": 9,
         "title": "Phase 8 - Kairos integration and ML forecasting",
-        "done": 2,
-        "total": 15
+        "done": 3,
+        "total": 19
       },
       {
         "repo": "Kairos",
@@ -551,8 +610,8 @@
         "repo": "Kairos",
         "number": 22,
         "title": "4.12.0",
-        "done": 0,
-        "total": 5
+        "done": 1,
+        "total": 7
       }
     ]
   }

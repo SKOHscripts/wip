@@ -13,22 +13,22 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [Suite step 2 · shared tooling](https://github.com/SKOHscripts/wip/issues/3) | ██████████ 100 % | 5 / 5 |
 | [Suite step 3 · portal](https://github.com/SKOHscripts/wip/issues/4) | ██████████ 100 % | 6 / 6 |
 | [Suite step 4 · theme](https://github.com/SKOHscripts/wip/issues/5) | ██████████ 100 % | 4 / 4 |
-| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | █████░░░░░ 50 % | 4 / 8 |
+| [Suite step 5 · shared code](https://github.com/SKOHscripts/wip/issues/6) | ████░░░░░░ 45 % | 5 / 11 |
 | [HERMES · Phase 0 - Framing](https://github.com/SKOHscripts/hermes/milestone/1) | ██████████ 100 % | 7 / 7 |
 | [HERMES · Phase 1 - Inventory](https://github.com/SKOHscripts/hermes/milestone/2) | ██████████ 100 % | 16 / 16 |
 | [HERMES · Phase 2 - Parity oracle](https://github.com/SKOHscripts/hermes/milestone/3) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [HERMES · Phase 3 - Specifications](https://github.com/SKOHscripts/hermes/milestone/4) | ██████████ 100 % | 8 / 8 |
 | [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | █████░░░░░ 50 % | 1 / 2 |
 | [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████████ 100 % | 20 / 20 |
-| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ████████░░ 80 % | 17 / 21 |
-| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ░░░░░░░░░░ 0 % | 0 / 5 |
-| [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | █░░░░░░░░░ 13 % | 2 / 15 |
+| [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █████████░ 94 % | 34 / 36 |
+| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ░░░░░░░░░░ 0 % | 0 / 9 |
+| [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | █░░░░░░░░░ 15 % | 3 / 19 |
 | [Kairos · 4.7.0](https://github.com/SKOHscripts/Kairos/milestone/17) | ██████████ 100 % | 4 / 4 |
 | [Kairos · 4.8.0](https://github.com/SKOHscripts/Kairos/milestone/18) | ██████████ 100 % | 10 / 10 |
 | [Kairos · 4.9.0](https://github.com/SKOHscripts/Kairos/milestone/19) | █████░░░░░ 50 % | 2 / 4 |
 | [Kairos · 4.10.0](https://github.com/SKOHscripts/Kairos/milestone/20) | ██████████ 100 % | 3 / 3 |
 | [Kairos · 4.11.0](https://github.com/SKOHscripts/Kairos/milestone/21) | ██████████ 100 % | 3 / 3 |
-| [Kairos · 4.12.0](https://github.com/SKOHscripts/Kairos/milestone/22) | ░░░░░░░░░░ 0 % | 0 / 5 |
+| [Kairos · 4.12.0](https://github.com/SKOHscripts/Kairos/milestone/22) | █░░░░░░░░░ 14 % | 1 / 7 |
 
 ```mermaid
 gantt
@@ -36,36 +36,31 @@ gantt
     dateFormat YYYY-MM-DD HH:mm:ss
     axisFormat %-S
     tickInterval 1second
-    section wip · step 1 foundations
-    wip№77 Suite rules - show what the owner does not see, with figures… :wip_77, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    section wip · step 4 theme
-    wip№74 Theme - softer ink, card edge, state tints with amber, type… :wip_74, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    section wip · step 5 shared code
-    wip№26 Decision - which forecasting code HERMES and Kairos share :crit, wip_26, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    section wip · outside the steps
-    wip№73 CI - the workflows name actions that target Node.js 20 :wip_73, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 6 - Cutover
     hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    hermes№64 CI - a Gradle job sometimes fails to resolve the Kotlin plug… :hermes_64, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     hermes№172 Exported documents and copied lists take the colours of the… :hermes_172, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 7 - Second provider
     hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№198 "To do" page - a plan read from top to bottom, near-finished… :hermes_198, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    hermes№284 Choose, for each tracker, the parts of the steering it take… :hermes_284, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    hermes№288 Let the request-tracker connector declare the pattern of it… :hermes_288, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№257 Product of several trackers, lot 1 - one profile, its tracke… :hermes_257, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№273 Point out the facts that the links and the plan already hold :hermes_273, 2000-01-01 00:00:04, 2000-01-01 00:00:05
     section HERMES · Phase 8 - Kairos integration and ML forecasting
-    hermes№224 Close a work item from HERMES :hermes_224, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№255 Steer one product over several trackers :hermes_255, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№256 Show what the steering person does not see, with figures an… :hermes_256, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№258 Product of several trackers, lot 2 - common scale, linked su… :hermes_258, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№220 Learned forecasts - remaining time, release end, lateness, p… :hermes_220, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    hermes№222 Proposals from the texts - criteria, similar items, links, b… :hermes_222, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№223 Load by person, behind a right of its own (ML12) :hermes_223, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№259 Product of several trackers, lot 3 - estimates that use the… :hermes_259, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№221 Learned flow and suggested order - stuck items, effort, scop… :hermes_221, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№224 Close a work item from HERMES :hermes_224, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№255 Steer one product over several trackers :hermes_255, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№256 Show what the steering person does not see, with figures an… :hermes_256, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№258 Product of several trackers, lot 2 - common scale, linked su… :hermes_258, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№282 What waits for another tracker - which item to link, and whe… :hermes_282, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№220 Learned forecasts - remaining time, release end, lateness, p… :hermes_220, 2000-01-01 00:00:06, 2000-01-01 00:00:07
+    hermes№222 Proposals from the texts - criteria, similar items, links, b… :hermes_222, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№223 Load by person, behind a right of its own (ML12) :hermes_223, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№259 Product of several trackers, lot 3 - estimates that use the… :hermes_259, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№221 Learned flow and suggested order - stuck items, effort, scop… :hermes_221, 2000-01-01 00:00:08, 2000-01-01 00:00:09
     section Kairos · 4.12.0
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№388 CI - the workflows name actions that target Node.js 20 :Kairos_388, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    Kairos№389 Cadran takes the softer ink of the suite theme :Kairos_389, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№394 Linux menu entry missing when the path of a portable copy h… :Kairos_394, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos 4.12.0 :milestone, release_4_12_0, 2000-01-01 00:00:02, 0s
 ```
 
@@ -73,16 +68,11 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [wip#26](https://github.com/SKOHscripts/wip/issues/26) | Decision: which forecasting code HERMES and Kairos share | wip · step 5 shared code | — |
-| [wip#73](https://github.com/SKOHscripts/wip/issues/73) | CI: the workflows name actions that target Node.js 20 | wip · outside the steps | — |
-| [wip#74](https://github.com/SKOHscripts/wip/issues/74) | Theme: softer ink, card edge, state tints with amber, type roles, an embedded text face | wip · step 4 theme | — |
-| [wip#77](https://github.com/SKOHscripts/wip/issues/77) | Suite rules: show what the owner does not see, with figures and suggestions | wip · step 1 foundations | — |
 | [hermes#28](https://github.com/SKOHscripts/hermes/issues/28) | Cutover: import the reference data and retire the Python version | HERMES · Phase 6 - Cutover | — |
-| [hermes#64](https://github.com/SKOHscripts/hermes/issues/64) | CI: a Gradle job sometimes fails to resolve the Kotlin plugin, and passes when rerun | HERMES · Phase 6 - Cutover | — |
 | [hermes#172](https://github.com/SKOHscripts/hermes/issues/172) | Exported documents and copied lists take the colours of the theme | HERMES · Phase 6 - Cutover | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · 4.12.0 | — |
 | [Kairos#388](https://github.com/SKOHscripts/Kairos/issues/388) | CI: the workflows name actions that target Node.js 20 | Kairos · 4.12.0 | — |
-| [Kairos#389](https://github.com/SKOHscripts/Kairos/issues/389) | Cadran takes the softer ink of the suite theme | Kairos · 4.12.0 | — |
+| [Kairos#394](https://github.com/SKOHscripts/Kairos/issues/394) | Linux menu entry missing when the path of a portable copy holds a percent sign | Kairos · 4.12.0 | — |
 
 ## Wave 2
 
@@ -90,6 +80,8 @@ gantt
 |---|---|---|---|
 | [hermes#46](https://github.com/SKOHscripts/hermes/issues/46) | Second provider: steer wip, HERMES and Kairos from HERMES (GitHub Issues profile) | HERMES · Phase 7 - Second provider | — |
 | [hermes#198](https://github.com/SKOHscripts/hermes/issues/198) | "To do" page: a plan read from top to bottom, near-finished and unblocked work included | HERMES · Phase 7 - Second provider | — |
+| [hermes#284](https://github.com/SKOHscripts/hermes/issues/284) | Choose, for each tracker, the parts of the steering it takes part in | HERMES · Phase 7 - Second provider | — |
+| [hermes#288](https://github.com/SKOHscripts/hermes/issues/288) | Let the request-tracker connector declare the pattern of its links | HERMES · Phase 7 - Second provider | — |
 
 ## Wave 3
 
@@ -101,18 +93,25 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#224](https://github.com/SKOHscripts/hermes/issues/224) | Close a work item from HERMES | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
-| [hermes#255](https://github.com/SKOHscripts/hermes/issues/255) | Steer one product over several trackers | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
-| [hermes#256](https://github.com/SKOHscripts/hermes/issues/256) | Show what the steering person does not see, with figures and a suggestion | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#257 |
-| [hermes#258](https://github.com/SKOHscripts/hermes/issues/258) | Product of several trackers, lot 2: common scale, linked subjects, releases and people | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#257 |
+| [hermes#273](https://github.com/SKOHscripts/hermes/issues/273) | Point out the facts that the links and the plan already hold | HERMES · Phase 7 - Second provider | hermes#257 |
 
 ## Wave 5
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#220](https://github.com/SKOHscripts/hermes/issues/220) | Learned forecasts: remaining time, release end, lateness, progress, drift (ML1, ML2, ML3, ML7, ML17) | HERMES · Phase 8 - Kairos integration and ML forecasting | wip#26, hermes#258 |
+| [hermes#224](https://github.com/SKOHscripts/hermes/issues/224) | Close a work item from HERMES | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
+| [hermes#255](https://github.com/SKOHscripts/hermes/issues/255) | Steer one product over several trackers | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
+| [hermes#256](https://github.com/SKOHscripts/hermes/issues/256) | Show what the steering person does not see, with figures and a suggestion | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#257 |
+| [hermes#258](https://github.com/SKOHscripts/hermes/issues/258) | Product of several trackers, lot 2: common scale, linked subjects, releases and people | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#257 |
+| [hermes#282](https://github.com/SKOHscripts/hermes/issues/282) | What waits for another tracker: which item to link, and when a blocked one becomes workable | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 
 ## Wave 6
+
+| Issue | Title | Group | Blocked by |
+|---|---|---|---|
+| [hermes#220](https://github.com/SKOHscripts/hermes/issues/220) | Learned forecasts: remaining time, release end, lateness, progress, drift (ML1, ML2, ML3, ML7, ML17) | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#258 |
+
+## Wave 7
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
@@ -120,7 +119,7 @@ gantt
 | [hermes#223](https://github.com/SKOHscripts/hermes/issues/223) | Load by person, behind a right of its own (ML12) | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#220 |
 | [hermes#259](https://github.com/SKOHscripts/hermes/issues/259) | Product of several trackers, lot 3: estimates that use the whole product without losing precision | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#220, hermes#258 |
 
-## Wave 7
+## Wave 8
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
@@ -132,10 +131,15 @@ gantt
 |---|---|---|---|
 | [wip#25](https://github.com/SKOHscripts/wip/issues/25) | Exchange contract module: packs and reports | wip · step 5 shared code | deferred |
 | [wip#71](https://github.com/SKOHscripts/wip/issues/71) | Theme: take the application's components when a second site needs them | wip · outside the steps | deferred |
+| [wip#81](https://github.com/SKOHscripts/wip/issues/81) | Shared module forecast: generator by identity, weighted survival curve, weighted percentile | wip · step 5 shared code | deferred |
 | [hermes#30](https://github.com/SKOHscripts/hermes/issues/30) | Proposal: machine-learning forecasts for large ticket bases | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
 | [hermes#200](https://github.com/SKOHscripts/hermes/issues/200) | Exchange contract with Kairos: HERMES side | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
 | [hermes#238](https://github.com/SKOHscripts/hermes/issues/238) | Show the progress of a reading of the history | HERMES · Phase 7 - Second provider | deferred |
 | [hermes#246](https://github.com/SKOHscripts/hermes/issues/246) | Decide: a home page of the morning, a page for a version, the words of the navigation | HERMES · Phase 7 - Second provider | deferred |
 | [hermes#260](https://github.com/SKOHscripts/hermes/issues/260) | Jira connector, and Redmine as a delivery tracker | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
+| [hermes#264](https://github.com/SKOHscripts/hermes/issues/264) | GitHub writes in a sandbox repository, and runs of autonomous agents within bounds | HERMES · Phase 7 - Second provider | deferred |
+| [hermes#277](https://github.com/SKOHscripts/hermes/issues/277) | Take the forecast module of wip | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
+| [hermes#305](https://github.com/SKOHscripts/hermes/issues/305) | Release HERMES for macOS and Windows | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
 | [Kairos#318](https://github.com/SKOHscripts/Kairos/issues/318) | Exchange contract with HERMES: Kairos side | Kairos · 4.12.0 | deferred |
 | [Kairos#384](https://github.com/SKOHscripts/Kairos/issues/384) | Web version: look again at an emoji font on demand with Compose 1.13 | Kairos · 4.12.0 | deferred |
+| [Kairos#393](https://github.com/SKOHscripts/Kairos/issues/393) | Take the shared forecast module: rank, mix, generators, survival curve, weighted percentile | Kairos · 4.12.0 | deferred |
