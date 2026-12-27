@@ -11,7 +11,7 @@ Kotlin Multiplatform module, `contract`. Files covered: `kotlin/contract/build.g
 `kotlin/contract/src/commonTest/kotlin/com/skohscripts/wip/contract/KairosFilesTest.kt`,
 `kotlin/contract/src/commonTest/kotlin/com/skohscripts/wip/contract/UntrustedFileTest.kt`._
 
-Status: specified on 2026-12-27, not implemented. Ticket: [#25](https://github.com/SKOHscripts/wip/issues/25).
+Status: implemented on 2026-12-27. Ticket: [#25](https://github.com/SKOHscripts/wip/issues/25).
 
 ## 1. Business need
 
@@ -466,6 +466,14 @@ every report without asking.
   tried takes 0.06 s. Rejected: the same checks written a second time on the classes.
 - **The tree of the parser, not generated classes** (2026-12-27): the messages of the generated code quote the file and
   say neither the place nor the limit, and its compiler plugin would join the shared build.
+- **Consumer probes** (2026-12-27), on copies of both tools, not on their branches. Kairos at `c7d4dc26`, unchanged,
+  reads the three packs of the HERMES example: after the second one the person keeps their progress, their time and
+  their note; received again, it changes nothing; the report that it writes is read by the module and comes back byte
+  for byte. Kairos with the module under its codec (step 1 and the calls of step 2 of "Adoption by the tools"): the 345
+  tests of its `data` pass, 46 of them about the exchange, and `data` compiles for Android and the browser
+  (`:data:jvmTest`, `:data:compileAndroidMain`, `:data:compileKotlinWasmJs`). HERMES at `da387d0`, with the sources of
+  the module in its core: all the tests of its core pass on the JVM (`:core:jvmTest`), those of the module on linuxX64
+  too (`:core:linuxX64Test`). Not run: the screens of both tools, Kairos's F-Droid build, its tests in Chrome.
 - **Pitfall: sums** (2026-12-27): 5,000 lines of 600,000 minutes make 3,000,000,000, over a 32-bit number. A tool adds
   them up as `Long`.
 
