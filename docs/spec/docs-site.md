@@ -615,6 +615,9 @@ citation stays plain code.
   (about 510 KB compressed), with 274 of its 1,713 texts cut. Rejected: a lower threshold, which accepts that the end of
   ordinary sections is not searchable; an index split by section, for the reasons above. To reconsider if a first
   search becomes too slow. A tool whose own test holds this index under 1.5 MB relaxes it when it moves its pin.
+  Measured again on 2026-12-27: HERMES is at the floor too, 1.88 MB for 2,347 texts, 25 % over (452 KB compressed);
+  Kairos is at 1.79 MB, 20 % over (531 KB compressed). Compressed, which is how the sites send it, neither has grown
+  into a slow first search, so the choice stands.
 - **A citation without the code map section links to the file only** (2026-12-18, #50). The "map" link led to
   `<site>/code/`, a page that does not exist when "Code map" is not listed. The link to the file on the repository was
   already there, so the citation keeps it and drops the second link; there is nothing to configure. Rejected: plain
