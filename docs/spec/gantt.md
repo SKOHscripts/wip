@@ -63,7 +63,7 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
   every push.
 - **R10.** The snapshot also holds the progress, and `docs/plan/gantt.md` shows it as a table, one row per part,
   before the chart (the portal shows the same table, [portal spec](portal.md) R2): each suite step (the closed and total sub-issues of its epic), each HERMES phase
-  (closed and total issues of its milestone, open or closed), and each Kairos version still open. A row reads a
+  (closed and total issues of its milestone, open or closed), and each Kairos version still open (the same count). A row reads a
   10-character bar, a percentage rounded down, and "closed / total"; a part without issues reads a dash and "0 / 0".
 - **R11.** Withdrawn on 2026-12-06 (owner): the README no longer holds a generated section; it links to the portal's
   progress page ([portal spec](portal.md) R6).
@@ -79,9 +79,9 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
 - `docs/plan/issues.json` holds public issue data only: repository, number, title, labels, milestone title and
   blockers as `repository#number`. No body, no author, no date.
 - Rows read `repository#number title`, the title cut at 60 characters with `…`.
-- Progress counts what GitHub counts: an epic's sub-issue summary (`sub_issues_summary`) and a milestone's open and
-  closed issues. A closed Kairos version is history and leaves the table; a closed HERMES phase stays, at 100 %.
-  `Backlog` and any unordered milestone are not progress.
+- Progress counts an epic's sub-issue summary (`sub_issues_summary`), and the issues of a milestone one by one, pull
+  requests left out: never the counters of the milestone (§ Decisions). A closed Kairos version is history and leaves
+  the table; a closed HERMES phase stays, at 100 %. `Backlog` and any unordered milestone are not progress.
 
 ### Errors and edge cases
 
@@ -108,7 +108,7 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
 - R6, R7: the generated Markdown holds the expected sections, rows, decision highlight, version markers and tables (`tools/test_make_gantt.py::test_render_markdown`); an empty snapshot gives a sentence (`tools/test_make_gantt.py::test_empty_snapshot`); 61 waves exit with status 1 (`tools/test_make_gantt.py::test_too_many_waves`).
 - R8: a cycle exits with status 1 and names its issues (`tools/test_make_gantt.py::test_cycle_is_reported`).
 - R9: `--check` passes on a fresh chart and fails when it is stale (`tools/test_make_gantt.py::test_check_detects_stale_chart`), and the committed one is fresh (`tools/test_make_gantt.py::test_repository_chart_is_fresh`).
-- R10: progress is fetched from the epics and the ordered milestones, closed Kairos versions left out (`tools/test_make_gantt.py::test_progress_is_fetched`); bars, rounding and empty parts (`tools/test_make_gantt.py::test_progress_table`).
+- R10: progress is fetched from the epics and the issues of the ordered milestones, whatever the counters of these say, closed Kairos versions left out (`tools/test_make_gantt.py::test_progress_is_fetched`); bars, rounding and empty parts (`tools/test_make_gantt.py::test_progress_table`).
 - R12: the workflow is scheduled daily and on demand, and commits only on change (`tools/test_make_gantt.py::test_refresh_workflow`).
 
 ### Out of scope / deferred
@@ -128,9 +128,10 @@ running a command (owner's request of 2026-12-05). Since 2026-12-06, that place 
 
 `tools/make_gantt.py`, one module:
 
-- `fetch()` calls `gh api` for `repos/SKOHscripts/<repo>/issues?state=open` (paged with `per_page=100&page=N`) and
-  `repos/SKOHscripts/<repo>/issues/<n>/dependencies/blocked_by`, and returns the snapshot; `fetch_progress()` adds
-  `progress` from `repos/SKOHscripts/wip/issues?labels=epic&state=all` and `repos/SKOHscripts/<repo>/milestones`.
+- `fetch()` calls `gh api` for `repos/SKOHscripts/<repo>/issues?state=open` (`issues_of`, paged with
+  `per_page=100&page=N`) and `repos/SKOHscripts/<repo>/issues/<n>/dependencies/blocked_by`, and returns the snapshot;
+  `fetch_progress()` adds `progress` from `repos/SKOHscripts/wip/issues?labels=epic&state=all`,
+  `repos/SKOHscripts/<repo>/milestones` and the issues of each milestone (`issues_of`, `milestone=<n>&state=all`).
 - `schedule(snapshot)` builds the blocking graph (links, then the milestone order of R3 through `milestone_order`),
   sets aside epics and deferred issues, and computes waves by a depth-first search; it raises `CycleError` with the
   cycle's issues.
@@ -166,7 +167,7 @@ marker is a zero-length `milestone` task at the end of its last wave.
 | R2, R3, R4, R5, R8 | `tools/make_gantt.py::schedule`, `milestone_order` | `tools/test_make_gantt.py::test_waves_follow_blockers`, `test_milestones_are_ordered`, `test_epics_are_not_rows`, `test_deferred_issues_have_no_wave`, `test_cycle_is_reported` |
 | R6, R7 | `tools/make_gantt.py::render`, `group_of`, `chart_text` | `tools/test_make_gantt.py::test_render_markdown`, `test_empty_snapshot`, `test_too_many_waves` |
 | R9 | `tools/make_gantt.py::main`, `.github/workflows/checks.yml` | `tools/test_make_gantt.py::test_check_detects_stale_chart`, `test_repository_chart_is_fresh` |
-| R10 | `tools/make_gantt.py::fetch_progress`, `render_progress`, `bar` | `tools/test_make_gantt.py::test_progress_is_fetched`, `test_progress_table` |
+| R10 | `tools/make_gantt.py::fetch_progress`, `issues_of`, `render_progress`, `bar` | `tools/test_make_gantt.py::test_progress_is_fetched`, `test_progress_table` |
 | R12 | `.github/workflows/gantt.yml` | `tools/test_make_gantt.py::test_refresh_workflow` |
 
 ### Decisions and pitfalls
@@ -199,6 +200,10 @@ marker is a zero-length `milestone` task at the end of its last wave.
   Rejected then: keeping the table on the README as well, a second copy for the same readers.
 - **No refresh date in the chart** (2026-12-05): a date would change every day and make the workflow commit daily
   even when nothing moved; the commit history dates each change.
+- **The issues are counted, the counters of a milestone are not read** (2026-12-27,
+  [#82](https://github.com/SKOHscripts/wip/issues/82)): `open_issues` and `closed_issues` go wrong when an issue moves
+  to another milestone or closes, and stay wrong. That day, five milestones were wrong: HERMES phase 2 read 0 of 1 and
+  held nothing, phase 4 read 1 of 2 with both closed. The summary of an epic was right for the five epics, and is kept.
 - **Percentages rounded down** (2026-12-05): 100 % only when everything is closed. GitHub rounds its own sub-issue
   percentage, so 3 of 14 reads 21 % in both.
 - **Pitfall**: Mermaid reads `:` in a task name as the separator of its data, `;` as a line end and `#` as the start

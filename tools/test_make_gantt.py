@@ -29,12 +29,17 @@ def files(tmp, snap):
     return dict(snapshot_path=paths[0], chart_path=paths[1])
 
 
-def fake_api(issues_by_repo, blockers, epics=(), milestones=None):
-    """A stand-in for `gh api`: pages of issues per repository, blockers per `repo#number`, epics and milestones."""
+def fake_api(issues_by_repo, blockers, epics=(), milestones=None, members=None):
+    """A stand-in for `gh api`: pages of issues per repository, blockers per `repo#number`, epics, milestones and the
+    issues of each milestone, `repo/number`."""
 
     def api(path):
         parts = path.split("?")[0].split("/")
         repo = parts[2]
+        if "milestone=" in path:
+            query = dict(part.split("=") for part in path.split("?")[1].split("&"))
+            page, size = int(query["page"]), int(query["per_page"])
+            return (members or {}).get(f"{repo}/{query['milestone']}", [])[(page - 1) * size:page * size]
         if "labels=epic" in path:
             return list(epics)
         if parts[-1] == "milestones":
@@ -78,22 +83,24 @@ class FetchTest(unittest.TestCase):
 
 
     def test_progress_is_fetched(self):
-        """gantt R10: steps from the epics' sub-issues, HERMES phases in any state, open Kairos versions only."""
+        """gantt R10: steps from the epics' sub-issues, HERMES phases in any state, open Kairos versions only; the issues of
+        a milestone are counted, pull requests left out and page after page, whatever its counters say."""
         epic = {"number": 2, "labels": [{"name": "epic"}, {"name": "suite: 1 foundations"}],
                 "sub_issues_summary": {"completed": 3, "total": 14}}
         stray = {"number": 9, "labels": [{"name": "epic"}], "sub_issues_summary": {"completed": 0, "total": 1}}
-        milestone = lambda n, title, state, closed, opened: {"number": n, "title": title, "state": state,
-                                                            "closed_issues": closed, "open_issues": opened}
+        milestone = lambda n, title, state: {"number": n, "title": title, "state": state,
+                                             "closed_issues": 1, "open_issues": 1}
+        closed, opened, pull = {"state": "closed"}, {"state": "open"}, {"state": "open", "pull_request": {}}
         api = fake_api({}, {}, epics=[epic, stray], milestones={
-            "hermes": [milestone(2, "Phase 1 - Inventory", "open", 0, 16),
-                       milestone(1, "Phase 0 - Framing", "closed", 7, 0)],
-            "Kairos": [milestone(17, "4.7.0", "open", 1, 1), milestone(15, "4.6.0", "closed", 6, 0),
-                       milestone(3, "Backlog", "open", 5, 13)]})
+            "hermes": [milestone(2, "Phase 1 - Inventory", "open"), milestone(1, "Phase 0 - Framing", "closed")],
+            "Kairos": [milestone(17, "4.7.0", "open"), milestone(15, "4.6.0", "closed"),
+                       milestone(3, "Backlog", "open")]}, members={
+            "hermes/1": [closed] * 7, "hermes/2": [opened] * 101 + [pull], "Kairos/17": [closed, opened, opened]})
         progress = make_gantt.fetch(api)["progress"]
         self.assertEqual(progress["steps"], [{"step": 1, "name": "foundations", "number": 2, "done": 3, "total": 14}])
         self.assertEqual([(m["repo"], m["title"], m["done"], m["total"]) for m in progress["milestones"]],
-                         [("hermes", "Phase 0 - Framing", 7, 7), ("hermes", "Phase 1 - Inventory", 0, 16),
-                          ("Kairos", "4.7.0", 1, 2)])
+                         [("hermes", "Phase 0 - Framing", 7, 7), ("hermes", "Phase 1 - Inventory", 0, 101),
+                          ("Kairos", "4.7.0", 1, 3)])
 
 
 class ScheduleTest(unittest.TestCase):

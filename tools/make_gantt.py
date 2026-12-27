@@ -57,31 +57,34 @@ def gh_api(path):
     return json.loads(out)
 
 
+def issues_of(api, repo, query):
+    """The issues of a repository that a query keeps, page after page, pull requests excluded."""
+    page = 1
+    while True:
+        batch = api(f"repos/{OWNER}/{repo}/issues?{query}&per_page={PAGE}&page={page}")
+        yield from (item for item in batch if "pull_request" not in item)
+        if len(batch) < PAGE:
+            return
+        page += 1
+
+
 def fetch(api=gh_api):
     """R1: the open issues of the three repositories, pull requests excluded, with their open blockers, sorted."""
     issues = []
     for repo in REPOSITORIES:
-        page = 1
-        while True:
-            batch = api(f"repos/{OWNER}/{repo}/issues?state=open&per_page={PAGE}&page={page}")
-            for item in batch:
-                if "pull_request" in item:
-                    continue
-                blockers = api(f"repos/{OWNER}/{repo}/issues/{item['number']}/dependencies/blocked_by?per_page={PAGE}")
-                issues.append({
-                    "repo": repo,
-                    "number": item["number"],
-                    "title": item["title"],
-                    "labels": sorted(label["name"] for label in item["labels"]),
-                    "milestone": (item.get("milestone") or {}).get("title"),
-                    "blocked_by": sorted(
-                        (f"{b['repository_url'].rsplit('/', 1)[-1]}#{b['number']}"
-                         for b in blockers if b.get("state") == "open"),
-                        key=sort_key),
-                })
-            if len(batch) < PAGE:
-                break
-            page += 1
+        for item in issues_of(api, repo, "state=open"):
+            blockers = api(f"repos/{OWNER}/{repo}/issues/{item['number']}/dependencies/blocked_by?per_page={PAGE}")
+            issues.append({
+                "repo": repo,
+                "number": item["number"],
+                "title": item["title"],
+                "labels": sorted(label["name"] for label in item["labels"]),
+                "milestone": (item.get("milestone") or {}).get("title"),
+                "blocked_by": sorted(
+                    (f"{b['repository_url'].rsplit('/', 1)[-1]}#{b['number']}"
+                     for b in blockers if b.get("state") == "open"),
+                    key=sort_key),
+            })
     issues.sort(key=lambda i: (REPOSITORIES.index(i["repo"]), i["number"]))
     return {"repositories": list(REPOSITORIES), "issues": issues, "progress": fetch_progress(api)}
 
@@ -101,8 +104,10 @@ def fetch_progress(api=gh_api):
         for item in api(f"repos/{OWNER}/{repo}/milestones?state=all&per_page={PAGE}"):
             if milestone_order(item["title"]) is None or item["state"] not in states:
                 continue
+            # The counters of a milestone stay wrong after an issue has moved: its issues are counted.
+            counted = [i["state"] for i in issues_of(api, repo, f"milestone={item['number']}&state=all")]
             milestones.append({"repo": repo, "number": item["number"], "title": item["title"],
-                               "done": item["closed_issues"], "total": item["closed_issues"] + item["open_issues"]})
+                               "done": counted.count("closed"), "total": len(counted)})
     steps.sort(key=lambda s: (s["step"], s["number"]))
     milestones.sort(key=lambda m: (REPOSITORIES.index(m["repo"]), milestone_order(m["title"])))
     return {"steps": steps, "milestones": milestones}
