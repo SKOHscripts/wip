@@ -5,6 +5,23 @@ per release, newest first. From 1.7.0, Release Please writes each section from t
 request: this file is never edited by hand. A new major starts with "BREAKING CHANGES": what HERMES and Kairos must
 change to move their `wip` pin to it.
 
+## [1.10.0](https://github.com/SKOHscripts/wip/compare/v1.9.0...v1.10.0) (2026-12-27)
+
+
+### Features
+
+* **contract:** read and write packs and reports in one module [[#25](https://github.com/SKOHscripts/wip/issues/25)] ([2ff738b](https://github.com/SKOHscripts/wip/commit/2ff738b16a9fad3a189c98d5e9f0fcf5b25e4d53))
+* **forecast:** add the random generator by identity [[#81](https://github.com/SKOHscripts/wip/issues/81)] ([fa204c4](https://github.com/SKOHscripts/wip/commit/fa204c4d7108504181cba4859ba7ee550517a606))
+* **forecast:** add the shared module, with the percentile rank [[#81](https://github.com/SKOHscripts/wip/issues/81)] ([bbad62f](https://github.com/SKOHscripts/wip/commit/bbad62f7052492e580d5b02860e3ef348deda9ff))
+* **forecast:** add the SplitMix64 mix and its constant [[#81](https://github.com/SKOHscripts/wip/issues/81)] ([5329c9a](https://github.com/SKOHscripts/wip/commit/5329c9ab9d166269d9135f44210cdd074f343920))
+* **forecast:** add the weighted percentile [[#81](https://github.com/SKOHscripts/wip/issues/81)] ([676a17e](https://github.com/SKOHscripts/wip/commit/676a17ebd69e15aa3c8796c0af585fbfa693f22f))
+* **forecast:** add the weighted survival curve [[#81](https://github.com/SKOHscripts/wip/issues/81)] ([c65de61](https://github.com/SKOHscripts/wip/commit/c65de6156c409f3db121cee4f9748ae1db593b0a))
+
+
+### Bug fixes
+
+* **plan:** count the issues of a phase or a version one by one [[#82](https://github.com/SKOHscripts/wip/issues/82)] ([e40ba9a](https://github.com/SKOHscripts/wip/commit/e40ba9af3087f3cac55dd5e356324dde17f471e8))
+
 ## [1.9.0](https://github.com/SKOHscripts/wip/compare/v1.8.0...v1.9.0) (2026-12-26)
 
 
