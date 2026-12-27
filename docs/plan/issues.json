@@ -21,15 +21,12 @@
       "number": 25,
       "title": "Exchange contract module: packs and reports",
       "labels": [
-        "deferred",
         "enhancement",
         "needs-spec",
         "suite: 5 shared code"
       ],
       "milestone": "1.10.0",
-      "blocked_by": [
-        "hermes#28"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "wip",
@@ -47,20 +44,8 @@
       "number": 81,
       "title": "Shared module forecast: generator by identity, weighted survival curve, weighted percentile",
       "labels": [
-        "deferred",
         "enhancement",
-        "needs-spec",
         "suite: 5 shared code"
-      ],
-      "milestone": "1.10.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "wip",
-      "number": 82,
-      "title": "Progress page: phases that are done show open issues that do not exist",
-      "labels": [
-        "bug"
       ],
       "milestone": "1.10.0",
       "blocked_by": []
@@ -108,18 +93,10 @@
         "needs-spec"
       ],
       "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 172,
-      "title": "Exported documents and copied lists take the colours of the theme",
-      "labels": [
-        "enhancement",
-        "suite: 4 theme"
-      ],
-      "milestone": "Phase 6 - Cutover",
-      "blocked_by": []
+      "blocked_by": [
+        "hermes#257",
+        "hermes#264"
+      ]
     },
     {
       "repo": "hermes",
@@ -268,9 +245,7 @@
         "enhancement"
       ],
       "milestone": "Phase 7 - Second provider",
-      "blocked_by": [
-        "hermes#46"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -401,6 +376,16 @@
         "needs-spec"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 324,
+      "title": "CI: Maven Central refuses a library after the plugins were resolved, and the job fails",
+      "labels": [
+        "infrastructure"
+      ],
+      "milestone": "Phase 7 - Second provider",
       "blocked_by": []
     },
     {
@@ -564,7 +549,7 @@
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 33,
+        "done": 34,
         "total": 35
       },
       {
@@ -572,7 +557,7 @@
         "number": 8,
         "title": "Phase 7 - Second provider",
         "done": 0,
-        "total": 9
+        "total": 10
       },
       {
         "repo": "hermes",
