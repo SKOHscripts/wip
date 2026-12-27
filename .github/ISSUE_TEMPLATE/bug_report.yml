@@ -51,7 +51,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Shown in the "About" screen, or the commit when you build from source.
+      description: At the foot of every page in HERMES, in the "About" screen in Kairos, or the commit when you build from source.
     validations:
       required: true
   - type: input
