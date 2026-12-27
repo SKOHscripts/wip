@@ -1,6 +1,12 @@
 {
   "hermes": [
     {
+      "version": "1.0.0",
+      "pin": "87eea4672841248c9deb652326d2de25cd483f96",
+      "wip": "1.9.0",
+      "compatible": "*"
+    },
+    {
       "version": "0.8.0",
       "pin": "87eea4672841248c9deb652326d2de25cd483f96",
       "wip": "1.9.0",
