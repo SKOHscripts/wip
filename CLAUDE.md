@@ -18,8 +18,8 @@ bar and search, the documentation tooling, the exchange contract, shared forecas
 days, and the planning of the suite. Code moves here when a second tool needs it, not before. Today the repository
 holds decisions, the plan, the common labels, the portal, the suite theme, the suite bar and search, the shared Claude
 Code files and GitHub templates, the code map generator, the documentation-site generator, the version checks, the
-build of the shared Kotlin modules, and two of them: the public holidays and working days, and the calculations under
-the forecasts.
+build of the shared Kotlin modules, and three of them: the public holidays and working days, the calculations under
+the forecasts, and the exchange contract.
 
 - `docs/decisions/`: one file per decision, `NNNN-title.md`, starting with
   `Status: <proposed | accepted | rejected | superseded by NNNN> on YYYY-MM-DD.` A recorded decision is never
@@ -63,8 +63,10 @@ the forecasts.
   Android, wasmJs and linuxX64, at the versions of Kairos; HERMES and Kairos include it from their `wip` submodule as a
   Gradle included build ([decision 0006](docs/decisions/0006-shared-kotlin-build.md),
   [spec](docs/spec/shared-kotlin.md)). Its modules today: `holidays`, the public holidays of 13 countries and the
-  working-day arithmetic, whose table `tools/make_holidays.py` generates ([spec](docs/spec/holidays.md)), and
-  `forecast`, the small calculations under the forecasts of both tools ([spec](docs/spec/shared-forecast.md)).
+  working-day arithmetic, whose table `tools/make_holidays.py` generates ([spec](docs/spec/holidays.md)),
+  `forecast`, the small calculations under the forecasts of both tools ([spec](docs/spec/shared-forecast.md)), and
+  `contract`, the files that HERMES and Kairos exchange, with their example files
+  ([spec](docs/spec/exchange-contract.md)).
 
 ## Releases
 
