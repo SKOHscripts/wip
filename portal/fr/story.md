@@ -11,9 +11,10 @@ IA générative, ni cloud. Toute l’histoire est sur [le site de Kairos](https:
 ## HERMES : d’un outil en production à un logiciel libre
 
 HERMES est d’abord une application web en Python qui pilote des produits informatiques en production : backlog
-synchronisé entre outils de tickets, priorités partagées, dépendances, prévisions probabilistes. Il est reconstruit au
-grand jour, en Kotlin Multiplatform : son comportement est inventorié, spécifié, puis réécrit domaine par domaine, sans
-jamais être copié. Son [site de documentation](https://skohscripts.github.io/hermes/) (en anglais) suit le travail.
+synchronisé entre outils de tickets, priorités partagées, dépendances, prévisions probabilistes. Il a été reconstruit au
+grand jour, en Kotlin Multiplatform : son comportement a été inventorié, spécifié, puis réécrit domaine par domaine, sans
+jamais être copié. La version 1.0.0 a pris le relais le 27 décembre 2026. Son
+[site de documentation](https://skohscripts.github.io/hermes/) (en anglais) suit le travail.
 
 ## Pourquoi une suite
 

@@ -10,8 +10,8 @@ a nod to software development.
 Steers a team's IT products from its issue trackers: one backlog kept in sync across trackers, prioritisation shared
 between stakeholders, dependencies between tickets, delivery dates forecast as probabilities.
 
-Linux, from one archive that holds everything it needs. Rebuilt in Kotlin Multiplatform, specification first; version
-1.0.0 will replace the tool it is rebuilt from.
+Linux, from one archive that holds everything it needs. Rebuilt in Kotlin Multiplatform, specification first; since
+version 1.0.0, it replaces the tool it was rebuilt from.
 
 [Install HERMES](https://skohscripts.github.io/hermes/about/use/)
 

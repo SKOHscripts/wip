@@ -12,7 +12,7 @@ outils, une priorisation partagée entre parties prenantes, les dépendances ent
 prévues en probabilités.
 
 Linux, à partir d’une archive qui contient tout le nécessaire. Réécrit en Kotlin Multiplatform, spécification
-d’abord ; la version 1.0.0 remplacera l’outil dont il est la réécriture.
+d’abord ; depuis la version 1.0.0, il remplace l’outil dont il est la réécriture.
 
 [Installer HERMES (en anglais)](https://skohscripts.github.io/hermes/about/use/)
 

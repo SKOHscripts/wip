@@ -11,9 +11,9 @@ story is on [Kairos's site](https://skohscripts.github.io/Kairos/en/story/).
 ## HERMES: from a tool in production to free software
 
 HERMES started as a Python web application that steers IT products in production: backlog synchronised across issue
-trackers, shared priorities, dependencies, probabilistic forecasts. It is being rebuilt in the open, in Kotlin
-Multiplatform: its behaviour is inventoried, specified, then rewritten domain by domain, and never copied. Its
-[documentation site](https://skohscripts.github.io/hermes/) follows the work.
+trackers, shared priorities, dependencies, probabilistic forecasts. It was rebuilt in the open, in Kotlin Multiplatform:
+its behaviour was inventoried, specified, then rewritten domain by domain, and never copied. Version 1.0.0 took over on
+27 December 2026. Its [documentation site](https://skohscripts.github.io/hermes/) follows the work.
 
 ## Why a suite
 
