@@ -180,7 +180,8 @@ None.
   the common dependencies of `kmp/core` and one common file reading `SUITE_NAME`: `:core:compileKotlinJvm`,
   `:core:compileAndroidMain` and `:core:compileKotlinWasmJs` succeed, the included build's tasks run as
   `:kotlin:skeleton:…`, and the compiled JVM class holds `"[wip]"`. Kairos's tests, its F-Droid build and HERMES were
-  not run. The second probe, of the `holidays` module on 2026-12-18, is in `holidays.md` ("Decisions and pitfalls").
+  not run. The second probe, of the `holidays` module on 2026-12-18, is in `holidays.md` ("Decisions and pitfalls"), and
+  those of the `forecast` module, in both tools on 2026-12-27, are in `shared-forecast.md`.
 - **Pitfall: the included build takes its folder's name** (2026-12-17): `:kotlin:<module>` in the tool's build, not
   `:wip:…` (decision 0006, Pitfalls).
 

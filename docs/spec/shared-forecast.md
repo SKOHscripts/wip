@@ -10,7 +10,7 @@ module, `forecast`, with the same bits on every target. Files covered: `kotlin/f
 `kotlin/forecast/src/commonTest/kotlin/com/skohscripts/wip/forecast/SurvivalTest.kt`,
 `kotlin/forecast/src/commonTest/kotlin/com/skohscripts/wip/forecast/HermesTrialsTest.kt`._
 
-Status: specified on 2026-12-27, not implemented. Ticket: [#81](https://github.com/SKOHscripts/wip/issues/81).
+Status: implemented on 2026-12-27. Ticket: [#81](https://github.com/SKOHscripts/wip/issues/81).
 
 ## 1. Business need
 
@@ -221,7 +221,7 @@ Each tool does this in its own pull request; nothing here changes them. No figur
 4. team/forecast/Percentiles.kt: `rank` calls the module; `nearestRank` and `atLeast` stay.
 5. forecast/Survival.kt walks the curve twice, in `survival` and in `lingerDays`. Both read `Survival.curve` instead:
    the share after some days is the one of the last step up to that age, 1 before the first; the learned age is the one
-   of the first step whose share is `LINGER_OPEN` or less.
+   of the first step whose share is `LINGER_OPEN` or less, and its floor stays.
 6. engine/model/ModelEstimator.kt: `weightedQuantile` calls `Percentiles.weighted` with the neighbours **sorted by
    ascending `order` first**. They come in descending order, and equal durations are added in the order given (R5).
 7. Its French specs change by a reference, in place (decision 0004, point 6): `equipe-simulation.md` (§ Moteur),
@@ -269,6 +269,12 @@ Each tool does this in its own pull request; nothing here changes them. No figur
   built it. Rejected: skipping it, which hides a defect behind a plausible date.
 - **This spec is `shared-forecast.md`** (2026-12-27): HERMES has a `forecast.md` of its own, with other requirements
   under the same numbers. It compiles these sources, whose comments cite this spec, and decision 0007 names that file.
+- **Consumer probes** (2026-12-27): the steps of "Adoption by the tools" that touch code, applied to a copy of each tool
+  with this module in its `wip` folder; no expected value of a test changed. Kairos at `c7d4dc26`: the 1,052 JVM tests
+  of its core pass (`:core:jvmTest`), and its core compiles for Android and the browser (`:core:compileAndroidMain`,
+  `:core:compileKotlinWasmJs`). HERMES at `ea66475`: the tests of its core pass, 205 on the JVM and 201 on linuxX64
+  (`:core:jvmTest`, `:core:linuxX64Test`), and so does the replay of its fixtures (`:conformance:jvmTest`). Not run:
+  Kairos's wasm tests in Chrome, its F-Droid build, the other modules of both tools.
 - **Pitfall: Kotlin's seeded generator may change** (2026-12-27): Kotlin documents that a future version may draw
   another sequence from the same seed. `ForecastRandomTest.kt` and `HermesTrialsTest.kt` would then fail: such an
   upgrade moves the figures of both tools and is decided there, before the shared build moves.
