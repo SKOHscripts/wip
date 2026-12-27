@@ -37,7 +37,7 @@ issue cannot start (`needs-decision`, `needs-spec`, `deferred`), and the step. T
 | 2. Shared tooling | One code-map generator and one documentation-site generator, in wip | The HERMES and Kairos copies are gone | [#3](https://github.com/SKOHscripts/wip/issues/3) |
 | 3. Portal | `skohscripts.github.io/wip/` in English and French; suite bar and search across the three sites | Portal online; both tools' sites show the suite bar and take part in the search | [#4](https://github.com/SKOHscripts/wip/issues/4) |
 | 4. Theme | The suite's own identity, then its adoption by the portal and both tools | The three use the theme generated from the wip tokens | [#5](https://github.com/SKOHscripts/wip/issues/5) |
-| 5. Shared code | Kotlin Multiplatform modules used by both tools: holidays and working days, exchange contract, forecasting | Each module used by both tools; each tool still builds and works alone, F-Droid included | [#6](https://github.com/SKOHscripts/wip/issues/6) |
+| 5. Shared code | Kotlin Multiplatform modules used by both tools: holidays and working days, exchange contract, forecasting (the three exist; the last two wait for their use in the tools) | Each module used by both tools; each tool still builds and works alone, F-Droid included | [#6](https://github.com/SKOHscripts/wip/issues/6) |
 
 Steps overlap: a step's issues start as soon as nothing blocks them. The theme comes after the portal because it is
 designed on real screens; until then the portal uses a provisional theme.
