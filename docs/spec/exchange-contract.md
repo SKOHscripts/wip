@@ -438,9 +438,7 @@ every report without asking.
   (`TeamExchangeCodecTest.anUnknownStatusReadsAsTodo`), and nothing is lost: the question is whether the task is done.
 - **What a released Kairos can write and the contract refuses** (2026-12-27): a title over 10,000 characters, which
   Kairos accepted until 4.0; a name, a type or a description over its limit, for which Kairos has none; a file over
-  4,194,304 characters or 5,000 tasks. None is the work of one person written by hand. A title that long already does
-  harm: received by Kairos 4.11, it makes the person's own export unreadable (checked), and the web version, which reads
-  its data back as an export at each launch, no longer opens (read in its code).
+  4,194,304 characters or 5,000 tasks. None is the work of one person written by hand.
 - **The limits** (2026-12-27). 500 for a note, 10,000 for a title and 600,000 minutes are Kairos's own. 1,048,576 for a
   description is the most that GitLab accepts, so HERMES copies any description. 4,194,304 characters hold four such
   descriptions, or 5,000 tasks of 800 characters each. 200,000 values: the fields of this version make 120,000 at most,
