@@ -21,7 +21,7 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | ██████████ 100 % | 2 / 2 |
 | [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████████ 100 % | 20 / 20 |
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █████████░ 97 % | 34 / 35 |
-| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ████████░░ 86 % | 26 / 30 |
+| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | █████████░ 96 % | 29 / 30 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ██░░░░░░░░ 28 % | 6 / 21 |
 | [HERMES · Phase 9 - Sharing](https://github.com/SKOHscripts/hermes/milestone/11) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.13.0](https://github.com/SKOHscripts/Kairos/milestone/23) | ███░░░░░░░ 33 % | 3 / 9 |
@@ -38,22 +38,19 @@ gantt
     section HERMES · Phase 6 - Cutover
     hermes№28 Cutover - import the reference data and retire the Python ve… :hermes_28, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 7 - Second provider
-    hermes№246 Decide - a home page of the morning, a page for a version, t… :hermes_246, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№264 GitHub writes in a sandbox repository, and runs of autonomo… :hermes_264, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№339 Tips - name a feature when the data shows that it would serve :hermes_339, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     section HERMES · Phase 8 - Kairos integration and ML forecasting
-    hermes№200 Exchange contract with Kairos - HERMES side :hermes_200, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№255 Steer one product over several trackers :hermes_255, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№256 Show what the steering person does not see, with figures an… :hermes_256, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№258 Product of several trackers, lot 2 - common scale, linked su… :hermes_258, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№282 What waits for another tracker - which item to link, and whe… :hermes_282, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№341 Prove WALL-E behind a proxy and a company authority :hermes_341, 2000-01-01 00:00:04, 2000-01-01 00:00:05
-    hermes№220 Learned forecasts - remaining time, release end, lateness, p… :hermes_220, 2000-01-01 00:00:05, 2000-01-01 00:00:06
-    hermes№222 Proposals from the texts - criteria, similar items, links, b… :hermes_222, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№223 Load by person, behind a right of its own (ML12) :hermes_223, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№259 Product of several trackers, lot 3 - estimates that use the… :hermes_259, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№221 Learned flow and suggested order - stuck items, effort, scop… :hermes_221, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№200 Exchange contract with Kairos - HERMES side :hermes_200, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№255 Steer one product over several trackers :hermes_255, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№256 Show what the steering person does not see, with figures an… :hermes_256, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№258 Product of several trackers, lot 2 - common scale, linked su… :hermes_258, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№282 What waits for another tracker - which item to link, and whe… :hermes_282, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№341 Prove WALL-E behind a proxy and a company authority :hermes_341, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№220 Learned forecasts - remaining time, release end, lateness, p… :hermes_220, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    hermes№222 Proposals from the texts - criteria, similar items, links, b… :hermes_222, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№223 Load by person, behind a right of its own (ML12) :hermes_223, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№259 Product of several trackers, lot 3 - estimates that use the… :hermes_259, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    hermes№221 Learned flow and suggested order - stuck items, effort, scop… :hermes_221, 2000-01-01 00:00:06, 2000-01-01 00:00:07
     section Kairos · 4.13.0
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№394 Linux menu entry missing when the path of a portable copy h… :Kairos_394, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -78,19 +75,11 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#246](https://github.com/SKOHscripts/hermes/issues/246) | Decide: a home page of the morning, a page for a version, the words of the navigation | HERMES · Phase 7 - Second provider | — |
-| [hermes#264](https://github.com/SKOHscripts/hermes/issues/264) | GitHub writes in a sandbox repository, and runs of autonomous agents within bounds | HERMES · Phase 7 - Second provider | — |
 | [hermes#339](https://github.com/SKOHscripts/hermes/issues/339) | Tips: name a feature when the data shows that it would serve | HERMES · Phase 7 - Second provider | — |
 | [Kairos#318](https://github.com/SKOHscripts/Kairos/issues/318) | Exchange contract with HERMES: Kairos side | Kairos · 4.13.0 | wip#25 |
 | [Kairos#393](https://github.com/SKOHscripts/Kairos/issues/393) | Take the shared forecast module: rank, mix, generators, survival curve, weighted percentile | Kairos · 4.13.0 | wip#81 |
 
 ## Wave 3
-
-| Issue | Title | Group | Blocked by |
-|---|---|---|---|
-| [hermes#46](https://github.com/SKOHscripts/hermes/issues/46) | Second provider: steer wip, HERMES and Kairos from HERMES (GitHub Issues profile) | HERMES · Phase 7 - Second provider | hermes#264 |
-
-## Wave 4
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
@@ -101,13 +90,13 @@ gantt
 | [hermes#282](https://github.com/SKOHscripts/hermes/issues/282) | What waits for another tracker: which item to link, and when a blocked one becomes workable | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 | [hermes#341](https://github.com/SKOHscripts/hermes/issues/341) | Prove WALL-E behind a proxy and a company authority | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 
-## Wave 5
+## Wave 4
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#220](https://github.com/SKOHscripts/hermes/issues/220) | Learned forecasts: remaining time, release end, lateness, progress, drift (ML1, ML2, ML3, ML7, ML17) | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#258 |
 
-## Wave 6
+## Wave 5
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
@@ -115,7 +104,7 @@ gantt
 | [hermes#223](https://github.com/SKOHscripts/hermes/issues/223) | Load by person, behind a right of its own (ML12) | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#220 |
 | [hermes#259](https://github.com/SKOHscripts/hermes/issues/259) | Product of several trackers, lot 3: estimates that use the whole product without losing precision | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#220, hermes#258 |
 
-## Wave 7
+## Wave 6
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|

@@ -85,20 +85,6 @@
     },
     {
       "repo": "hermes",
-      "number": 46,
-      "title": "Second provider: steer wip, HERMES and Kairos from HERMES (GitHub Issues profile)",
-      "labels": [
-        "domain: providers",
-        "enhancement",
-        "needs-spec"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": [
-        "hermes#264"
-      ]
-    },
-    {
-      "repo": "hermes",
       "number": 200,
       "title": "Exchange contract with Kairos: HERMES side",
       "labels": [
@@ -167,16 +153,6 @@
     },
     {
       "repo": "hermes",
-      "number": 246,
-      "title": "Decide: a home page of the morning, a page for a version, the words of the navigation",
-      "labels": [
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 255,
       "title": "Steer one product over several trackers",
       "labels": [
@@ -237,17 +213,6 @@
       "blocked_by": [
         "hermes#259"
       ]
-    },
-    {
-      "repo": "hermes",
-      "number": 264,
-      "title": "GitHub writes in a sandbox repository, and runs of autonomous agents within bounds",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -480,7 +445,7 @@
         "repo": "hermes",
         "number": 8,
         "title": "Phase 7 - Second provider",
-        "done": 26,
+        "done": 29,
         "total": 30
       },
       {
