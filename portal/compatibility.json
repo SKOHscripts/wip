@@ -1,6 +1,12 @@
 {
   "hermes": [
     {
+      "version": "1.2.0",
+      "pin": "240ef8c6a7f01cf994ef861406d3e3bf92c80b50",
+      "wip": "1.10.0",
+      "compatible": "*"
+    },
+    {
       "version": "1.1.0",
       "pin": "240ef8c6a7f01cf994ef861406d3e3bf92c80b50",
       "wip": "1.10.0",
@@ -68,6 +74,12 @@
     }
   ],
   "kairos": [
+    {
+      "version": "4.13.0",
+      "pin": "240ef8c6a7f01cf994ef861406d3e3bf92c80b50",
+      "wip": "1.10.0",
+      "compatible": "*"
+    },
     {
       "version": "4.12.0",
       "pin": "240ef8c6a7f01cf994ef861406d3e3bf92c80b50",
