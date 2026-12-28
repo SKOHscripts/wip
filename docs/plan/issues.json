@@ -94,27 +94,14 @@
       ],
       "milestone": "Phase 7 - Second provider",
       "blocked_by": [
-        "hermes#257",
         "hermes#264"
       ]
-    },
-    {
-      "repo": "hermes",
-      "number": 198,
-      "title": "\"To do\" page: a plan read from top to bottom, near-finished and unblocked work included",
-      "labels": [
-        "domain: work queues",
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
     },
     {
       "repo": "hermes",
       "number": 200,
       "title": "Exchange contract with Kairos: HERMES side",
       "labels": [
-        "deferred",
         "domain: kairos integration",
         "enhancement",
         "needs-spec",
@@ -180,34 +167,10 @@
     },
     {
       "repo": "hermes",
-      "number": 224,
-      "title": "Close a work item from HERMES",
-      "labels": [
-        "enhancement",
-        "needs-spec"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 238,
-      "title": "Show the progress of a reading of the history",
-      "labels": [
-        "deferred",
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 246,
       "title": "Decide: a home page of the morning, a page for a version, the words of the navigation",
       "labels": [
-        "decision",
-        "deferred"
+        "enhancement"
       ],
       "milestone": "Phase 7 - Second provider",
       "blocked_by": []
@@ -232,19 +195,6 @@
         "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#257"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 257,
-      "title": "Product of several trackers, lot 1: one profile, its trackers and the links between them",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
       "blocked_by": []
     },
     {
@@ -256,9 +206,7 @@
         "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#257"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -295,41 +243,11 @@
       "number": 264,
       "title": "GitHub writes in a sandbox repository, and runs of autonomous agents within bounds",
       "labels": [
-        "deferred",
         "domain: providers",
-        "enhancement",
-        "needs-spec"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 273,
-      "title": "Point out the facts that the links and the plan already hold",
-      "labels": [
-        "domain: forecasting",
         "enhancement"
       ],
       "milestone": "Phase 7 - Second provider",
-      "blocked_by": [
-        "hermes#257"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 277,
-      "title": "Take the forecast module of wip",
-      "labels": [
-        "deferred",
-        "domain: forecasting",
-        "enhancement",
-        "suite: 5 shared code"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "wip#81"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -341,28 +259,6 @@
         "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 284,
-      "title": "Choose, for each tracker, the parts of the steering it takes part in",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 288,
-      "title": "Let the request-tracker connector declare the pattern of its links",
-      "labels": [
-        "domain: dependencies",
-        "enhancement"
-      ],
-      "milestone": "Phase 7 - Second provider",
       "blocked_by": []
     },
     {
@@ -380,12 +276,48 @@
     },
     {
       "repo": "hermes",
-      "number": 324,
-      "title": "CI: Maven Central refuses a library after the plugins were resolved, and the job fails",
+      "number": 339,
+      "title": "Tips: name a feature when the data shows that it would serve",
       "labels": [
-        "infrastructure"
+        "enhancement"
       ],
       "milestone": "Phase 7 - Second provider",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 341,
+      "title": "Prove WALL-E behind a proxy and a company authority",
+      "labels": [
+        "domain: ci robot",
+        "enhancement",
+        "infrastructure"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 354,
+      "title": "Choose the words of the profile among the labels of the project",
+      "labels": [
+        "domain: settings and roles",
+        "enhancement",
+        "needs-spec"
+      ],
+      "milestone": "Phase 7 - Second provider",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 386,
+      "title": "Promotional videos for GitHub and the Microsoft Store, after Phase 8",
+      "labels": [
+        "deferred",
+        "enhancement",
+        "needs-decision"
+      ],
+      "milestone": null,
       "blocked_by": []
     },
     {
@@ -397,7 +329,7 @@
         "enhancement",
         "needs-decision"
       ],
-      "milestone": "4.12.0",
+      "milestone": "4.13.0",
       "blocked_by": []
     },
     {
@@ -405,13 +337,12 @@
       "number": 318,
       "title": "Exchange contract with HERMES: Kairos side",
       "labels": [
-        "deferred",
         "enhancement",
         "needs-spec",
         "suite: 5 shared code",
         "team"
       ],
-      "milestone": "4.12.0",
+      "milestone": "4.13.0",
       "blocked_by": [
         "wip#25"
       ]
@@ -425,17 +356,7 @@
         "deferred",
         "i18n"
       ],
-      "milestone": "4.12.0",
-      "blocked_by": []
-    },
-    {
-      "repo": "Kairos",
-      "number": 388,
-      "title": "CI: the workflows name actions that target Node.js 20",
-      "labels": [
-        "infrastructure"
-      ],
-      "milestone": "4.12.0",
+      "milestone": "4.13.0",
       "blocked_by": []
     },
     {
@@ -447,7 +368,7 @@
         "enhancement",
         "suite: 5 shared code"
       ],
-      "milestone": "4.12.0",
+      "milestone": "4.13.0",
       "blocked_by": [
         "wip#81"
       ]
@@ -460,7 +381,19 @@
         "bug",
         "distribution"
       ],
-      "milestone": "4.12.0",
+      "milestone": "4.13.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 404,
+      "title": "Promotional videos for F-Droid, the Microsoft Store and GitHub",
+      "labels": [
+        "distribution",
+        "enhancement",
+        "needs-decision"
+      ],
+      "milestone": "4.13.0",
       "blocked_by": []
     }
   ],
@@ -498,7 +431,7 @@
         "step": 5,
         "name": "shared code",
         "number": 6,
-        "done": 5,
+        "done": 6,
         "total": 11
       }
     ],
@@ -556,22 +489,22 @@
         "repo": "hermes",
         "number": 8,
         "title": "Phase 7 - Second provider",
-        "done": 0,
-        "total": 10
+        "done": 25,
+        "total": 30
       },
       {
         "repo": "hermes",
         "number": 9,
         "title": "Phase 8 - Kairos integration and ML forecasting",
-        "done": 3,
-        "total": 19
+        "done": 6,
+        "total": 21
       },
       {
         "repo": "Kairos",
-        "number": 22,
-        "title": "4.12.0",
-        "done": 1,
-        "total": 7
+        "number": 23,
+        "title": "4.13.0",
+        "done": 3,
+        "total": 9
       }
     ]
   }
