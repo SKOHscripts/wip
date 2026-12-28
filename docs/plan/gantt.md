@@ -21,8 +21,9 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 4 - Walking skeleton](https://github.com/SKOHscripts/hermes/milestone/5) | ██████████ 100 % | 2 / 2 |
 | [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████████ 100 % | 20 / 20 |
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | █████████░ 97 % | 34 / 35 |
-| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ████████░░ 83 % | 25 / 30 |
+| [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | ████████░░ 86 % | 26 / 30 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ██░░░░░░░░ 28 % | 6 / 21 |
+| [HERMES · Phase 9 - Sharing](https://github.com/SKOHscripts/hermes/milestone/11) | ░░░░░░░░░░ 0 % | 0 / 1 |
 | [Kairos · 4.13.0](https://github.com/SKOHscripts/Kairos/milestone/23) | ███░░░░░░░ 33 % | 3 / 9 |
 
 ```mermaid
@@ -40,7 +41,6 @@ gantt
     hermes№246 Decide - a home page of the morning, a page for a version, t… :hermes_246, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№264 GitHub writes in a sandbox repository, and runs of autonomo… :hermes_264, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№339 Tips - name a feature when the data shows that it would serve :hermes_339, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№354 Choose the words of the profile among the labels of the pro… :hermes_354, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№46 Second provider - steer wip, HERMES and Kairos from HERMES (… :hermes_46, 2000-01-01 00:00:03, 2000-01-01 00:00:04
     section HERMES · Phase 8 - Kairos integration and ML forecasting
     hermes№200 Exchange contract with Kairos - HERMES side :hermes_200, 2000-01-01 00:00:04, 2000-01-01 00:00:05
@@ -59,6 +59,7 @@ gantt
     Kairos№394 Linux menu entry missing when the path of a portable copy h… :Kairos_394, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№404 Promotional videos for F-Droid, the Microsoft Store and Git… :Kairos_404, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    Kairos№393 Take the shared forecast module - rank, mix, generators, sur… :Kairos_393, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos 4.13.0 :milestone, release_4_13_0, 2000-01-01 00:00:03, 0s
 ```
 
@@ -80,8 +81,8 @@ gantt
 | [hermes#246](https://github.com/SKOHscripts/hermes/issues/246) | Decide: a home page of the morning, a page for a version, the words of the navigation | HERMES · Phase 7 - Second provider | — |
 | [hermes#264](https://github.com/SKOHscripts/hermes/issues/264) | GitHub writes in a sandbox repository, and runs of autonomous agents within bounds | HERMES · Phase 7 - Second provider | — |
 | [hermes#339](https://github.com/SKOHscripts/hermes/issues/339) | Tips: name a feature when the data shows that it would serve | HERMES · Phase 7 - Second provider | — |
-| [hermes#354](https://github.com/SKOHscripts/hermes/issues/354) | Choose the words of the profile among the labels of the project | HERMES · Phase 7 - Second provider | — |
 | [Kairos#318](https://github.com/SKOHscripts/Kairos/issues/318) | Exchange contract with HERMES: Kairos side | Kairos · 4.13.0 | wip#25 |
+| [Kairos#393](https://github.com/SKOHscripts/Kairos/issues/393) | Take the shared forecast module: rank, mix, generators, survival curve, weighted percentile | Kairos · 4.13.0 | wip#81 |
 
 ## Wave 3
 
@@ -128,6 +129,5 @@ gantt
 | [hermes#30](https://github.com/SKOHscripts/hermes/issues/30) | Proposal: machine-learning forecasts for large ticket bases | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
 | [hermes#260](https://github.com/SKOHscripts/hermes/issues/260) | Jira connector, and Redmine as a delivery tracker | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
 | [hermes#305](https://github.com/SKOHscripts/hermes/issues/305) | Release HERMES for macOS and Windows | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
-| [hermes#386](https://github.com/SKOHscripts/hermes/issues/386) | Promotional videos for GitHub and the Microsoft Store, after Phase 8 | HERMES · no milestone | deferred |
+| [hermes#386](https://github.com/SKOHscripts/hermes/issues/386) | Promotional videos for GitHub and the Microsoft Store, after Phase 8 | HERMES · Phase 9 - Sharing | deferred |
 | [Kairos#384](https://github.com/SKOHscripts/Kairos/issues/384) | Web version: look again at an emoji font on demand with Compose 1.13 | Kairos · 4.13.0 | deferred |
-| [Kairos#393](https://github.com/SKOHscripts/Kairos/issues/393) | Take the shared forecast module: rank, mix, generators, survival curve, weighted percentile | Kairos · 4.13.0 | deferred |

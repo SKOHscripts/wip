@@ -13,7 +13,7 @@
         "epic",
         "suite: 5 shared code"
       ],
-      "milestone": "1.10.0",
+      "milestone": "1.11.0",
       "blocked_by": []
     },
     {
@@ -25,7 +25,7 @@
         "needs-spec",
         "suite: 5 shared code"
       ],
-      "milestone": "1.10.0",
+      "milestone": "1.11.0",
       "blocked_by": []
     },
     {
@@ -36,7 +36,7 @@
         "deferred",
         "enhancement"
       ],
-      "milestone": "1.10.0",
+      "milestone": "1.11.0",
       "blocked_by": []
     },
     {
@@ -47,7 +47,7 @@
         "enhancement",
         "suite: 5 shared code"
       ],
-      "milestone": "1.10.0",
+      "milestone": "1.11.0",
       "blocked_by": []
     },
     {
@@ -298,18 +298,6 @@
     },
     {
       "repo": "hermes",
-      "number": 354,
-      "title": "Choose the words of the profile among the labels of the project",
-      "labels": [
-        "domain: settings and roles",
-        "enhancement",
-        "needs-spec"
-      ],
-      "milestone": "Phase 7 - Second provider",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 386,
       "title": "Promotional videos for GitHub and the Microsoft Store, after Phase 8",
       "labels": [
@@ -317,8 +305,10 @@
         "enhancement",
         "needs-decision"
       ],
-      "milestone": null,
-      "blocked_by": []
+      "milestone": "Phase 9 - Sharing",
+      "blocked_by": [
+        "hermes#30"
+      ]
     },
     {
       "repo": "Kairos",
@@ -364,9 +354,10 @@
       "number": 393,
       "title": "Take the shared forecast module: rank, mix, generators, survival curve, weighted percentile",
       "labels": [
-        "deferred",
         "enhancement",
-        "suite: 5 shared code"
+        "planning",
+        "suite: 5 shared code",
+        "team"
       ],
       "milestone": "4.13.0",
       "blocked_by": [
@@ -489,7 +480,7 @@
         "repo": "hermes",
         "number": 8,
         "title": "Phase 7 - Second provider",
-        "done": 25,
+        "done": 26,
         "total": 30
       },
       {
@@ -498,6 +489,13 @@
         "title": "Phase 8 - Kairos integration and ML forecasting",
         "done": 6,
         "total": 21
+      },
+      {
+        "repo": "hermes",
+        "number": 11,
+        "title": "Phase 9 - Sharing",
+        "done": 0,
+        "total": 1
       },
       {
         "repo": "Kairos",
