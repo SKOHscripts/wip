@@ -62,16 +62,6 @@
     },
     {
       "repo": "hermes",
-      "number": 28,
-      "title": "Cutover: import the reference data and retire the Python version",
-      "labels": [
-        "infrastructure"
-      ],
-      "milestone": "Phase 6 - Cutover",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 30,
       "title": "Proposal: machine-learning forecasts for large ticket bases",
       "labels": [
@@ -108,9 +98,7 @@
         "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#258"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "hermes",
@@ -284,7 +272,7 @@
         "enhancement",
         "needs-decision"
       ],
-      "milestone": "4.13.0",
+      "milestone": "4.14.0",
       "blocked_by": []
     },
     {
@@ -297,7 +285,7 @@
         "suite: 5 shared code",
         "team"
       ],
-      "milestone": "4.13.0",
+      "milestone": "4.14.0",
       "blocked_by": [
         "wip#25"
       ]
@@ -311,7 +299,7 @@
         "deferred",
         "i18n"
       ],
-      "milestone": "4.13.0",
+      "milestone": "4.14.0",
       "blocked_by": []
     },
     {
@@ -324,7 +312,7 @@
         "suite: 5 shared code",
         "team"
       ],
-      "milestone": "4.13.0",
+      "milestone": "4.14.0",
       "blocked_by": [
         "wip#81"
       ]
@@ -337,7 +325,7 @@
         "bug",
         "distribution"
       ],
-      "milestone": "4.13.0",
+      "milestone": "4.14.0",
       "blocked_by": []
     },
     {
@@ -349,7 +337,7 @@
         "enhancement",
         "needs-decision"
       ],
-      "milestone": "4.13.0",
+      "milestone": "4.14.0",
       "blocked_by": []
     }
   ],
@@ -438,7 +426,7 @@
         "repo": "hermes",
         "number": 7,
         "title": "Phase 6 - Cutover",
-        "done": 34,
+        "done": 35,
         "total": 35
       },
       {
@@ -464,10 +452,10 @@
       },
       {
         "repo": "Kairos",
-        "number": 23,
-        "title": "4.13.0",
-        "done": 3,
-        "total": 9
+        "number": 24,
+        "title": "4.14.0",
+        "done": 0,
+        "total": 6
       }
     ]
   }
