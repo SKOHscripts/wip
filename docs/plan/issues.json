@@ -40,17 +40,6 @@
       "blocked_by": []
     },
     {
-      "repo": "wip",
-      "number": 81,
-      "title": "Shared module forecast: generator by identity, weighted survival curve, weighted percentile",
-      "labels": [
-        "enhancement",
-        "suite: 5 shared code"
-      ],
-      "milestone": "1.11.0",
-      "blocked_by": []
-    },
-    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -90,31 +79,6 @@
     },
     {
       "repo": "hermes",
-      "number": 220,
-      "title": "Learned forecasts: remaining time, release end, lateness, progress, drift (ML1, ML2, ML3, ML7, ML17)",
-      "labels": [
-        "domain: forecasting",
-        "domain: ml forecasting",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 221,
-      "title": "Learned flow and suggested order: stuck items, effort, scope growth, unusual items (ML4, ML5, ML6, ML10, ML16)",
-      "labels": [
-        "domain: ml forecasting",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#222"
-      ]
-    },
-    {
-      "repo": "hermes",
       "number": 222,
       "title": "Proposals from the texts: criteria, similar items, links, blockers, priority, finished items (ML8, ML9, ML11, ML13 to ML15)",
       "labels": [
@@ -122,70 +86,7 @@
         "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#220"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 223,
-      "title": "Load by person, behind a right of its own (ML12)",
-      "labels": [
-        "domain: ml forecasting",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#220"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 255,
-      "title": "Steer one product over several trackers",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 256,
-      "title": "Show what the steering person does not see, with figures and a suggestion",
-      "labels": [
-        "domain: forecasting",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 258,
-      "title": "Product of several trackers, lot 2: common scale, linked subjects, releases and people",
-      "labels": [
-        "domain: providers",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
-      "number": 259,
-      "title": "Product of several trackers, lot 3: estimates that use the whole product without losing precision",
-      "labels": [
-        "domain: forecasting",
-        "domain: ml forecasting",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#220",
-        "hermes#258"
-      ]
     },
     {
       "repo": "hermes",
@@ -196,20 +97,6 @@
         "domain: providers",
         "enhancement",
         "needs-spec"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": [
-        "hermes#259"
-      ]
-    },
-    {
-      "repo": "hermes",
-      "number": 282,
-      "title": "What waits for another tracker: which item to link, and when a blocked one becomes workable",
-      "labels": [
-        "domain: links",
-        "domain: ml forecasting",
-        "enhancement"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
@@ -264,6 +151,30 @@
       ]
     },
     {
+      "repo": "hermes",
+      "number": 461,
+      "title": "Add a tracker from the settings, and choose what HERMES does with each",
+      "labels": [
+        "domain: providers",
+        "domain: settings and roles",
+        "enhancement"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 147,
+      "title": "Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…)",
+      "labels": [
+        "enhancement",
+        "i18n",
+        "needs-decision"
+      ],
+      "milestone": "4.14.0",
+      "blocked_by": []
+    },
+    {
       "repo": "Kairos",
       "number": 217,
       "title": "Visibility: directories, link previews and announcements (tracking)",
@@ -313,9 +224,7 @@
         "team"
       ],
       "milestone": "4.14.0",
-      "blocked_by": [
-        "wip#81"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "Kairos",
@@ -338,6 +247,28 @@
         "needs-decision"
       ],
       "milestone": "4.14.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 407,
+      "title": "[Feature Request] Add ability to bring back a task into Notes",
+      "labels": [
+        "enhancement",
+        "feedback"
+      ],
+      "milestone": null,
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 408,
+      "title": "[Feature Request] Add ability to set a time for a deadline or a scheduled date",
+      "labels": [
+        "enhancement",
+        "feedback"
+      ],
+      "milestone": null,
       "blocked_by": []
     }
   ],
@@ -375,7 +306,7 @@
         "step": 5,
         "name": "shared code",
         "number": 6,
-        "done": 6,
+        "done": 7,
         "total": 11
       }
     ],
@@ -440,8 +371,8 @@
         "repo": "hermes",
         "number": 9,
         "title": "Phase 8 - Kairos integration and ML forecasting",
-        "done": 6,
-        "total": 21
+        "done": 14,
+        "total": 22
       },
       {
         "repo": "hermes",
@@ -455,7 +386,7 @@
         "number": 24,
         "title": "4.14.0",
         "done": 0,
-        "total": 6
+        "total": 7
       }
     ]
   }
