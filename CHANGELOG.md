@@ -5,6 +5,19 @@ per release, newest first. From 1.7.0, Release Please writes each section from t
 request: this file is never edited by hand. A new major starts with "BREAKING CHANGES": what HERMES and Kairos must
 change to move their `wip` pin to it.
 
+## [1.11.0](https://github.com/SKOHscripts/wip/compare/v1.10.0...v1.11.0) (2026-12-31)
+
+
+### Features
+
+* **site:** show the images and videos that a page names [[#87](https://github.com/SKOHscripts/wip/issues/87)] ([df8cf32](https://github.com/SKOHscripts/wip/commit/df8cf328e6ee2086392bf52ebf6e05dbb680acd0))
+
+
+### Bug fixes
+
+* **templates:** name no tool in the version field of the bug form ([fc5b48a](https://github.com/SKOHscripts/wip/commit/fc5b48a8cd6c3d0caaa9bd9855bbca36a9b99584))
+* **templates:** say where to read the version in HERMES ([74f85fd](https://github.com/SKOHscripts/wip/commit/74f85fddfd7de0cd9f9fad03a4735b382d5c81cb))
+
 ## [1.10.0](https://github.com/SKOHscripts/wip/compare/v1.9.0...v1.10.0) (2026-12-27)
 
 
