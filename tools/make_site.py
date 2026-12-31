@@ -23,6 +23,7 @@ import pathlib
 import posixpath
 import re
 import sys
+import urllib.parse
 from dataclasses import dataclass, field
 
 # The code map generator, its sibling: one source for what a citation is (docs/spec/code-map.md).
@@ -140,6 +141,7 @@ class Site:
     files: dict = field(default_factory=dict)  # repository source files: path -> pathlib.Path
     names: dict = field(default_factory=dict)  # path -> {name: line}
     readme_anchors: set = field(default_factory=set)  # every heading of the README, for its links (R22)
+    media: dict = field(default_factory=dict)  # the images and videos the pages show (R26): site path -> pathlib.Path
 
     @property
     def repo(self) -> str:
@@ -481,6 +483,34 @@ class Renderer:
         kind = "tree" if file.is_dir() else "blob"
         return f"{self.site.repo}/{kind}/{self.site.ref}/{target_path}" + (f"#{anchor}" if anchor else "")
 
+    def media(self, doc: Doc, src: str, line: int | None) -> str | None:
+        """R26: a file of the repository that the page shows, served under `media/` at its own path; None when missing."""
+        base = posixpath.dirname(doc.source) if doc.kind != "home" else ""
+        path = posixpath.normpath(posixpath.join(base, urllib.parse.unquote(src)))
+        if path.startswith("..") or not (self.site.root / path).is_file():
+            self.site.error(doc, line, f"image {src}: {path} does not exist")
+            return None
+        self.site.media[f"media/{path}"] = self.site.root / path
+        return urllib.parse.quote(rel(doc.url, f"media/{path}"))
+
+    def picture(self, doc: Doc, token: Token, line: int | None) -> Token:
+        """R26: an image of the repository, or a video when its address ends in `.mp4`."""
+        src = token.attrGet("src") or ""
+        if FOREIGN_RE.match(src):
+            self.site.error(doc, line, f"image from another origin: {src}")
+            return token
+        address = self.media(doc, src, line)
+        if not src.lower().endswith(".mp4"):
+            token.attrSet("src", address or src)
+            return token
+        text = token.content.strip()
+        if not text:
+            self.site.error(doc, line, f"video {src}: no text says what it shows")
+        poster = self.media(doc, src[:-len(".mp4")] + ".jpg", line)
+        return html_token(f'<video controls playsinline preload="none" poster="{esc(poster or "")}" aria-label="{esc(text)}">'
+                          f'<source src="{esc(address or src)}" type="video/mp4">'
+                          f'<a href="{esc(address or src)}">{esc(text)}</a></video>')
+
     # -- passes
 
     def references(self, doc: Doc, content: str, line: int | None, after_spec: str | None) -> list[Token]:
@@ -536,9 +566,8 @@ class Renderer:
             elif child.type == "link_close":
                 depth -= 1
                 out.append(child)
-            elif child.type == "image" and FOREIGN_RE.match(child.attrGet("src") or ""):
-                self.site.error(doc, line, f"image from another origin: {child.attrGet('src')}")
-                out.append(child)
+            elif child.type == "image":
+                out.append(self.picture(doc, child, line))
             elif child.type == "text" and depth == 0:
                 out += self.references(doc, child.content, line, after_spec)
             elif child.type == "code_inline" and depth == 0:
@@ -1103,6 +1132,7 @@ def build(root: pathlib.Path, stamp: str | None = None, date: str | None = None)
             out["logo.svg"] = (root / logo).read_bytes()
         else:
             site.errors.append(f"{CONFIG}:1: logo {logo} does not exist")
+    out.update({path: file.read_bytes() for path, file in site.media.items()})  # R26
     return dict(sorted(out.items())), site
 
 

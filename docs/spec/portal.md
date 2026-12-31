@@ -91,8 +91,8 @@ suite theme ([theme spec](theme.md)).
   last one, a link alone, is the card's one action.
 - **R14.** The portal's pages are rendered by the suite's documentation-site generator
   ([docs-site spec](docs-site.md)), as the pages of the tools' documentation sites are: its Markdown (CommonMark and
-  tables), its heading anchors (docs-site R8), its rewriting of links and its issue links (docs-site R11), and its
-  errors on links (docs-site R16). The portal's own are its list of pages in two languages (R2, R3), its header (R10),
+  tables), its heading anchors (docs-site R8), its rewriting of links and its issue links (docs-site R11), its
+  errors on links (docs-site R16), and its images and videos (docs-site R26). The portal's own are its list of pages in two languages (R2, R3), its header (R10),
   its generated blocks (R2, R4, R7, R12, R13) and its search index (R11). `--fetch` (R8) runs without the generator
   and its dependencies.
 
@@ -204,7 +204,8 @@ suite theme ([theme spec](theme.md)).
 - R14: a page renders CommonMark as the documentation sites do (bold around a link, nested lists, a table in the
   theme's card, code, a quote), with the generator's anchors, links and issue links; a decision keeps its status line
   and a `{{…}}` as text; no page carries a heading link, a badge or the sidebar of the documentation site
-  (`tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`);
+  (`tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`); an image that a page names
+  is copied (`tools/test_make_portal.py::PortalTest.test_images_are_copied`);
   `make_portal.py` loads without the generator's dependencies, as `--fetch` needs
   (`tools/test_make_portal.py::PortalTest.test_fetch_needs_no_site_dependency`).
 
@@ -299,7 +300,7 @@ One-time setting by the owner: Settings → Pages → Source: "GitHub Actions".
 | R11 | `tools/make_portal.py::search_entries`, `tools/make_portal.py::plain`, `tools/make_portal.py::section_of`, `tools/make_portal.py::build` | `tools/test_make_portal.py::PortalTest.test_search_index` |
 | R12 | `tools/make_portal.py::summary_html`, `tools/make_portal.py::parts` | `tools/test_make_portal.py::PortalTest.test_summary_html` |
 | R13 | `tools/make_portal.py::cards`, `tools/make_portal.py::CARD`, `tools/make_portal.py::build`, `portal/en/index.md`, `portal/fr/index.md` | `tools/test_make_portal.py::PortalTest.test_home_cards` |
-| R14 | `tools/make_portal.py::build`, `tools/make_site.py::markdown`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.rewrite`, `.github/workflows/portal.yml` | `tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`, `tools/test_make_portal.py::PortalTest.test_fetch_needs_no_site_dependency` |
+| R14 | `tools/make_portal.py::build`, `tools/make_site.py::markdown`, `tools/make_site.py::parse`, `tools/make_site.py::Renderer.rewrite`, `.github/workflows/portal.yml` | `tools/test_make_portal.py::PortalTest.test_pages_are_rendered_by_the_shared_generator`, `tools/test_make_portal.py::PortalTest.test_fetch_needs_no_site_dependency`, `tools/test_make_portal.py::PortalTest.test_images_are_copied` |
 
 ### Decisions and pitfalls
 

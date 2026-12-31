@@ -13,7 +13,8 @@ Status: implemented on 2026-12-17; amended and implemented on 2026-12-17 by [#42
 (R18 and R19 amended, R23 to R25 added) and by [#49](https://github.com/SKOHscripts/wip/issues/49) (R19
 amended: a `site` with a sub-site); amended on 2026-12-18 by [#1](https://github.com/SKOHscripts/wip/issues/1) (R19
 amended, the suite theme); amended on 2026-12-19 by [#57](https://github.com/SKOHscripts/wip/issues/57) (the portal
-renders its pages with the generator's passes: § Interfaces, no requirement changed). Ticket:
+renders its pages with the generator's passes: § Interfaces, no requirement changed); amended on 2026-12-31 by
+[#87](https://github.com/SKOHscripts/wip/issues/87) (R26 added, the images and the videos). Ticket:
 [#18](https://github.com/SKOHscripts/wip/issues/18).
 Moved from the HERMES generator and its spec (HERMES `docs/spec/docs-site.md`, implemented on 2026-12-04), whose
 requirements keep their numbers; what was HERMES's own became configuration.
@@ -217,6 +218,13 @@ The site is public and read-only. Nobody needs a permission.
   module in the code map, exists only when the "Code map" section is listed (R3, R7); otherwise the citation has the
   link to the file alone, and no page of the site links to `code/`. There is no setting to point those links at a
   code map built elsewhere (§ Decisions).
+- **R26.** An image that a page names, by an address relative to its document, is copied into the site under `media/`,
+  at its path in the repository, and shown there, as wide as the text at most. Nothing else is copied. When the address
+  ends in `.mp4`, the page shows a video instead, as wide as the text, in a frame of 16 by 9: the controls of the
+  browser, the picture of the same name in `.jpg` until the person presses play, and the text of the image as its name
+  and as the link that a browser without video shows. It never plays by itself, and the file is not asked for before
+  play. The build fails, as in R16, when the image, the video or its picture is not a file of the repository, or when a
+  video has no text.
 
 ### Business rules and data
 
@@ -333,6 +341,8 @@ The site is public and read-only. Nobody needs a permission.
   placement is plain DOM measurement, which the unit tests cannot run).
 - R23: `tools/test_make_site.py::SiteTest.test_page_language`.
 - R25: `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section`.
+- R26: `tools/test_make_site.py::SiteTest.test_images_of_the_repository_are_served`,
+  `tools/test_make_site.py::SiteTest.test_video_of_the_repository`.
 - Non-functional, third party: `tools/test_make_site.py::SiteTest.test_no_third_party_resource`.
 - Parity with HERMES, the proof for SKOHscripts/hermes#35: the HERMES site built by its own generator and by this one
   with the HERMES configuration, same commit and `--stamp`, compared with `diff -r` (manual check, results in the pull
@@ -362,6 +372,7 @@ The site is public and read-only. Nobody needs a permission.
 - Translations of the generator's own words ("On this page", the section names, the badges…): they stay English,
   marked as such (R23); see § Decisions.
 - A setting to point the code map links at a code map built elsewhere: see § Decisions (R25).
+- Subtitles, several sizes or formats of a video, and frames other than 16 by 9 (R26): no document needs them.
 - Making coverage gaps fail the build (feature without requirement, requirement without test). The matrix shows them;
   turning them into errors, domain by domain, is SKOHscripts/hermes#26.
 - API documentation generated from KDoc (Dokka): reconsidered once there is Kotlin code to document.
@@ -456,6 +467,7 @@ citation stays plain code.
 | R23 | `tools/make_site.py::lang_attr`, `tools/make_site.py::doc_lang`, `tools/make_site.py::page`, `tools/make_site.py::sidebar`, `tools/make_site.py::toc`, `tools/make_site.py::badge`, `tools/make_site.py::home`, `tools/make_site.py::load_config`, `tools/site/page.html` | `tools/test_make_site.py::SiteTest.test_page_language` |
 | R24 | `tools/make_site.py::fit_index`, `tools/make_site.py::build` | `tools/test_make_site.py::SiteTest.test_index_is_cut_to_the_budget`, `tools/test_make_site.py::SiteTest.test_index_cut_keeps_a_floor` |
 | R25 | `tools/make_site.py::Renderer.citation` | `tools/test_make_site.py::SiteTest.test_code_map_links_need_the_section` |
+| R26 | `tools/make_site.py::Renderer.picture`, `tools/make_site.py::Renderer.media`, `tools/make_site.py::build`, `tools/site/style.css` | `tools/test_make_site.py::SiteTest.test_images_of_the_repository_are_served`, `tools/test_make_site.py::SiteTest.test_video_of_the_repository` |
 | Third party | `tools/make_site.py::build` (fonts served by the site, `tools/suite_bar.py::fonts`) | `tools/test_make_site.py::SiteTest.test_no_third_party_resource` |
 
 ### Decisions and pitfalls
@@ -468,6 +480,13 @@ citation stays plain code.
 - **Plan, inventory and decisions versioned in the repository** (2026-12-04, owner's choice for HERMES). Issues cannot
   be checked by CI or linked one-to-one with specs; files can.
 - **Search index loaded on first focus**: pages stay light, and the index is fetched once.
+- **A video is written as an image** (2026-12-31, #87): `![what it shows](film.mp4)`. The generator renders no HTML
+  (R21), and GitHub shows the text as a link. Rejected: HTML allowed in the documents, for one element; a player of our
+  own, when the browser's is reached with the keyboard and speaks the person's language.
+- **The picture of a video is found by its name** (2026-12-31, #87), so that it cannot be forgotten: without it, a
+  browser shows an empty frame, since nothing of the file is loaded before play.
+- **Before #87, an image of the repository was a broken one**: its address was left as it was written, nothing was
+  copied, and the build said nothing.
 - **IBM Plex served by the site** (2026-12-04, owner's choice for HERMES; **superseded on 2026-12-18** by the suite
   theme, [#1](https://github.com/SKOHscripts/wip/issues/1): the system font and JetBrains Mono, served under
   `suite/fonts/`). The charter's typefaces, with no third
