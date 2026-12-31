@@ -40,6 +40,16 @@
       "blocked_by": []
     },
     {
+      "repo": "wip",
+      "number": 87,
+      "title": "Documentation site: show the images and the videos that a page names",
+      "labels": [
+        "enhancement"
+      ],
+      "milestone": "1.11.0",
+      "blocked_by": []
+    },
+    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -79,17 +89,6 @@
     },
     {
       "repo": "hermes",
-      "number": 222,
-      "title": "Proposals from the texts: criteria, similar items, links, blockers, priority, finished items (ML8, ML9, ML11, ML13 to ML15)",
-      "labels": [
-        "domain: ml forecasting",
-        "enhancement"
-      ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 260,
       "title": "Jira connector, and Redmine as a delivery tracker",
       "labels": [
@@ -111,7 +110,7 @@
         "enhancement",
         "needs-spec"
       ],
-      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "milestone": "Phase 9 - Sharing",
       "blocked_by": []
     },
     {
@@ -139,28 +138,95 @@
     {
       "repo": "hermes",
       "number": 386,
-      "title": "Promotional videos for GitHub and the Microsoft Store, after Phase 8",
+      "title": "Promotional film of HERMES, in English, for GitHub and the site",
       "labels": [
-        "deferred",
-        "enhancement",
-        "needs-decision"
+        "enhancement"
       ],
       "milestone": "Phase 9 - Sharing",
       "blocked_by": [
-        "hermes#30"
+        "hermes#490"
       ]
     },
     {
       "repo": "hermes",
-      "number": 461,
-      "title": "Add a tracker from the settings, and choose what HERMES does with each",
+      "number": 482,
+      "title": "Kairos link: the spec, the values and the identities that never change",
       "labels": [
-        "domain: providers",
-        "domain: settings and roles",
-        "enhancement"
+        "domain: kairos integration",
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code"
       ],
       "milestone": "Phase 8 - Kairos integration and ML forecasting",
       "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 483,
+      "title": "Kairos link: give a person their work as a pack",
+      "labels": [
+        "domain: kairos integration",
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#482",
+        "Kairos#409"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 484,
+      "title": "Kairos link: read a progress report beside the tracker",
+      "labels": [
+        "domain: kairos integration",
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#483"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 485,
+      "title": "Kairos link: take what a person adds, with texts made harmless",
+      "labels": [
+        "domain: kairos integration",
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code"
+      ],
+      "milestone": "Phase 8 - Kairos integration and ML forecasting",
+      "blocked_by": [
+        "hermes#484"
+      ]
+    },
+    {
+      "repo": "hermes",
+      "number": 490,
+      "title": "A demo that shows the forecasts and the insights, whatever the day",
+      "labels": [
+        "enhancement"
+      ],
+      "milestone": "Phase 9 - Sharing",
+      "blocked_by": []
+    },
+    {
+      "repo": "hermes",
+      "number": 491,
+      "title": "A new HERMES opens on the invented project",
+      "labels": [
+        "enhancement"
+      ],
+      "milestone": "Phase 9 - Sharing",
+      "blocked_by": [
+        "hermes#490"
+      ]
     },
     {
       "repo": "Kairos",
@@ -270,6 +336,47 @@
       ],
       "milestone": null,
       "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 409,
+      "title": "Share the time spent, or not, for each sender of a pack",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code",
+        "team"
+      ],
+      "milestone": "4.14.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 410,
+      "title": "Read and write packs and reports with the shared contract module",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code",
+        "team"
+      ],
+      "milestone": "4.14.0",
+      "blocked_by": []
+    },
+    {
+      "repo": "Kairos",
+      "number": 411,
+      "title": "Show the work item of a received task, and what a file tells before it leaves",
+      "labels": [
+        "enhancement",
+        "needs-spec",
+        "suite: 5 shared code",
+        "team"
+      ],
+      "milestone": "4.14.0",
+      "blocked_by": [
+        "Kairos#410"
+      ]
     }
   ],
   "progress": {
@@ -371,22 +478,22 @@
         "repo": "hermes",
         "number": 9,
         "title": "Phase 8 - Kairos integration and ML forecasting",
-        "done": 14,
-        "total": 22
+        "done": 17,
+        "total": 26
       },
       {
         "repo": "hermes",
         "number": 11,
         "title": "Phase 9 - Sharing",
         "done": 0,
-        "total": 1
+        "total": 4
       },
       {
         "repo": "Kairos",
         "number": 24,
         "title": "4.14.0",
         "done": 0,
-        "total": 7
+        "total": 10
       }
     ]
   }

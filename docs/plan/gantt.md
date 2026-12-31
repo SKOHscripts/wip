@@ -22,9 +22,9 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 5 - Vertical slices](https://github.com/SKOHscripts/hermes/milestone/6) | ██████████ 100 % | 20 / 20 |
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ██████████ 100 % | 35 / 35 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | █████████░ 96 % | 29 / 30 |
-| [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ██████░░░░ 63 % | 14 / 22 |
-| [HERMES · Phase 9 - Sharing](https://github.com/SKOHscripts/hermes/milestone/11) | ░░░░░░░░░░ 0 % | 0 / 1 |
-| [Kairos · 4.14.0](https://github.com/SKOHscripts/Kairos/milestone/24) | ░░░░░░░░░░ 0 % | 0 / 7 |
+| [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ██████░░░░ 65 % | 17 / 26 |
+| [HERMES · Phase 9 - Sharing](https://github.com/SKOHscripts/hermes/milestone/11) | ░░░░░░░░░░ 0 % | 0 / 4 |
+| [Kairos · 4.14.0](https://github.com/SKOHscripts/Kairos/milestone/24) | ░░░░░░░░░░ 0 % | 0 / 10 |
 
 ```mermaid
 gantt
@@ -34,20 +34,31 @@ gantt
     tickInterval 1second
     section wip · step 5 shared code
     wip№25 Exchange contract module - packs and reports :wip_25, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    section wip · outside the steps
+    wip№87 Documentation site - show the images and the videos that a p… :wip_87, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 7 - Second provider
     hermes№339 Tips - name a feature when the data shows that it would serve :hermes_339, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 8 - Kairos integration and ML forecasting
     hermes№200 Exchange contract with Kairos - HERMES side :hermes_200, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№222 Proposals from the texts - criteria, similar items, links, b… :hermes_222, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     hermes№341 Prove WALL-E behind a proxy and a company authority :hermes_341, 2000-01-01 00:00:02, 2000-01-01 00:00:03
-    hermes№461 Add a tracker from the settings, and choose what HERMES doe… :hermes_461, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    hermes№482 Kairos link - the spec, the values and the identities that n… :hermes_482, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    hermes№483 Kairos link - give a person their work as a pack :hermes_483, 2000-01-01 00:00:03, 2000-01-01 00:00:04
+    hermes№484 Kairos link - read a progress report beside the tracker :hermes_484, 2000-01-01 00:00:04, 2000-01-01 00:00:05
+    hermes№485 Kairos link - take what a person adds, with texts made harml… :hermes_485, 2000-01-01 00:00:05, 2000-01-01 00:00:06
+    section HERMES · Phase 9 - Sharing
+    hermes№490 A demo that shows the forecasts and the insights, whatever… :hermes_490, 2000-01-01 00:00:06, 2000-01-01 00:00:07
+    hermes№386 Promotional film of HERMES, in English, for GitHub and the… :hermes_386, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№491 A new HERMES opens on the invented project :hermes_491, 2000-01-01 00:00:07, 2000-01-01 00:00:08
     section Kairos · 4.14.0
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№393 Take the shared forecast module - rank, mix, generators, sur… :Kairos_393, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№394 Linux menu entry missing when the path of a portable copy h… :Kairos_394, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№404 Promotional videos for F-Droid, the Microsoft Store and Git… :Kairos_404, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№409 Share the time spent, or not, for each sender of a pack :Kairos_409, 2000-01-01 00:00:01, 2000-01-01 00:00:02
+    Kairos№410 Read and write packs and reports with the shared contract m… :Kairos_410, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№318 Exchange contract with HERMES - Kairos side :Kairos_318, 2000-01-01 00:00:02, 2000-01-01 00:00:03
+    Kairos№411 Show the work item of a received task, and what a file tell… :Kairos_411, 2000-01-01 00:00:02, 2000-01-01 00:00:03
     Kairos 4.14.0 :milestone, release_4_14_0, 2000-01-01 00:00:03, 0s
     section Kairos · no milestone
     Kairos№407 [Feature Request] Add ability to bring back a task into Not… :Kairos_407, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -59,6 +70,7 @@ gantt
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [wip#25](https://github.com/SKOHscripts/wip/issues/25) | Exchange contract module: packs and reports | wip · step 5 shared code | — |
+| [wip#87](https://github.com/SKOHscripts/wip/issues/87) | Documentation site: show the images and the videos that a page names | wip · outside the steps | — |
 | [hermes#339](https://github.com/SKOHscripts/hermes/issues/339) | Tips: name a feature when the data shows that it would serve | HERMES · Phase 7 - Second provider | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · 4.14.0 | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · 4.14.0 | — |
@@ -67,16 +79,49 @@ gantt
 | [Kairos#404](https://github.com/SKOHscripts/Kairos/issues/404) | Promotional videos for F-Droid, the Microsoft Store and GitHub | Kairos · 4.14.0 | — |
 | [Kairos#407](https://github.com/SKOHscripts/Kairos/issues/407) | [Feature Request] Add ability to bring back a task into Notes | Kairos · no milestone | — |
 | [Kairos#408](https://github.com/SKOHscripts/Kairos/issues/408) | [Feature Request] Add ability to set a time for a deadline or a scheduled date | Kairos · no milestone | — |
+| [Kairos#409](https://github.com/SKOHscripts/Kairos/issues/409) | Share the time spent, or not, for each sender of a pack | Kairos · 4.14.0 | — |
+| [Kairos#410](https://github.com/SKOHscripts/Kairos/issues/410) | Read and write packs and reports with the shared contract module | Kairos · 4.14.0 | — |
 
 ## Wave 2
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [hermes#200](https://github.com/SKOHscripts/hermes/issues/200) | Exchange contract with Kairos: HERMES side | HERMES · Phase 8 - Kairos integration and ML forecasting | wip#25 |
-| [hermes#222](https://github.com/SKOHscripts/hermes/issues/222) | Proposals from the texts: criteria, similar items, links, blockers, priority, finished items (ML8, ML9, ML11, ML13 to ML15) | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 | [hermes#341](https://github.com/SKOHscripts/hermes/issues/341) | Prove WALL-E behind a proxy and a company authority | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
-| [hermes#461](https://github.com/SKOHscripts/hermes/issues/461) | Add a tracker from the settings, and choose what HERMES does with each | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
+| [hermes#482](https://github.com/SKOHscripts/hermes/issues/482) | Kairos link: the spec, the values and the identities that never change | HERMES · Phase 8 - Kairos integration and ML forecasting | — |
 | [Kairos#318](https://github.com/SKOHscripts/Kairos/issues/318) | Exchange contract with HERMES: Kairos side | Kairos · 4.14.0 | wip#25 |
+| [Kairos#411](https://github.com/SKOHscripts/Kairos/issues/411) | Show the work item of a received task, and what a file tells before it leaves | Kairos · 4.14.0 | Kairos#410 |
+
+## Wave 3
+
+| Issue | Title | Group | Blocked by |
+|---|---|---|---|
+| [hermes#483](https://github.com/SKOHscripts/hermes/issues/483) | Kairos link: give a person their work as a pack | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#482, Kairos#409 |
+
+## Wave 4
+
+| Issue | Title | Group | Blocked by |
+|---|---|---|---|
+| [hermes#484](https://github.com/SKOHscripts/hermes/issues/484) | Kairos link: read a progress report beside the tracker | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#483 |
+
+## Wave 5
+
+| Issue | Title | Group | Blocked by |
+|---|---|---|---|
+| [hermes#485](https://github.com/SKOHscripts/hermes/issues/485) | Kairos link: take what a person adds, with texts made harmless | HERMES · Phase 8 - Kairos integration and ML forecasting | hermes#484 |
+
+## Wave 6
+
+| Issue | Title | Group | Blocked by |
+|---|---|---|---|
+| [hermes#490](https://github.com/SKOHscripts/hermes/issues/490) | A demo that shows the forecasts and the insights, whatever the day | HERMES · Phase 9 - Sharing | — |
+
+## Wave 7
+
+| Issue | Title | Group | Blocked by |
+|---|---|---|---|
+| [hermes#386](https://github.com/SKOHscripts/hermes/issues/386) | Promotional film of HERMES, in English, for GitHub and the site | HERMES · Phase 9 - Sharing | hermes#490 |
+| [hermes#491](https://github.com/SKOHscripts/hermes/issues/491) | A new HERMES opens on the invented project | HERMES · Phase 9 - Sharing | hermes#490 |
 
 ## Deferred
 
@@ -85,6 +130,5 @@ gantt
 | [wip#71](https://github.com/SKOHscripts/wip/issues/71) | Theme: take the application's components when a second site needs them | wip · outside the steps | deferred |
 | [hermes#30](https://github.com/SKOHscripts/hermes/issues/30) | Proposal: machine-learning forecasts for large ticket bases | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
 | [hermes#260](https://github.com/SKOHscripts/hermes/issues/260) | Jira connector, and Redmine as a delivery tracker | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
-| [hermes#305](https://github.com/SKOHscripts/hermes/issues/305) | Release HERMES for macOS and Windows | HERMES · Phase 8 - Kairos integration and ML forecasting | deferred |
-| [hermes#386](https://github.com/SKOHscripts/hermes/issues/386) | Promotional videos for GitHub and the Microsoft Store, after Phase 8 | HERMES · Phase 9 - Sharing | deferred |
+| [hermes#305](https://github.com/SKOHscripts/hermes/issues/305) | Release HERMES for macOS and Windows | HERMES · Phase 9 - Sharing | deferred |
 | [Kairos#384](https://github.com/SKOHscripts/Kairos/issues/384) | Web version: look again at an emoji font on demand with Compose 1.13 | Kairos · 4.14.0 | deferred |
