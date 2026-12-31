@@ -493,6 +493,8 @@ def build(root=ROOT, snapshot=None):
         entries.extend(search_entries(doc.url, language, plain(heading), body))
     files["search-index.json"] = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
+    files.update({path: file.read_bytes() for path, file in site.media.items()})  # portal R14, docs-site R26
+
     if errors or site.errors:
         raise BuildError(errors + site.errors)
     return files

@@ -92,6 +92,9 @@ a.cite code { color: var(--accent); background: none; padding: 0; }  /* the acce
 a.map { font-size: var(--type-label-m); line-height: var(--line-label-m); font-weight: var(--weight-medium); color: var(--text-2);
   box-shadow: inset 0 0 0 var(--line-width) var(--outline); border-radius: var(--radius-pill); padding: 0 var(--space-2);
   vertical-align: middle; }
+.doc :is(img, video) { max-width: 100%; height: auto; }
+/* The room of a video is kept before its picture is there. */
+.doc video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--sunken); border-radius: var(--radius-card); }
 .task-list-item { list-style: none; }
 .task-list-item-checkbox { margin: 0 var(--space-2) 0 calc(-1 * var(--space-5)); }
 

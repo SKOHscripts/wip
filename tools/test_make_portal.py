@@ -255,6 +255,21 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
                          files["search-index.json"])
 
+    def test_images_are_copied(self):
+        """portal R14: an image that a page names is copied into the portal, and a missing one fails the build."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture(tmp)
+            story = root / "portal" / "en" / "story.md"
+            (root / "portal" / "en" / "view.png").write_bytes(b"png")
+            story.write_text("# Story\n\n![A page](view.png)\n", encoding="utf-8")
+            files = make_portal.build(root, SNAPSHOT)
+            self.assertIn('<img src="../media/portal/en/view.png" alt="A page" />', files["story/index.html"])
+            self.assertEqual(b"png", files["media/portal/en/view.png"])
+            story.write_text("# Story\n\n![A page](gone.png)\n", encoding="utf-8")
+            with self.assertRaises(make_portal.BuildError) as caught:
+                make_portal.build(root, SNAPSHOT)
+        self.assertEqual(["portal/en/story.md:3: image gone.png: portal/en/gone.png does not exist"], caught.exception.errors)
+
     def test_pages_are_rendered_by_the_shared_generator(self):
         """portal R14: a page is rendered by the documentation-site generator: CommonMark and tables, its anchors, its
         links and its issue links; without the documentation site's heading links, and a decision's status in text."""

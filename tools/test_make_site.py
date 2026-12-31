@@ -481,7 +481,7 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn("&lt;", home)
         self.assertNotIn("<p></p>", home)
         self.assertIn("HERMES steers IT products.", home)
-        self.assertIn('<img src="assets/logo.svg" alt="Logo" />', home)
+        self.assertIn('<img src="media/assets/logo.svg" alt="Logo" />', home)
 
     def test_readme_link_to_heading_below_the_description(self):
         """docs-site R22: a README link to one of its headings below the description goes to the README on the
@@ -505,6 +505,44 @@ class SiteTest(unittest.TestCase):
         errors = self.build()[1].errors
         self.assertEqual(1, len(errors), errors)
         self.assertRegex(errors[0], r"^docs/spec/next\.md:\d+: image from another origin: https://img\.example\.org/b\.svg$")
+
+    def test_images_of_the_repository_are_served(self):
+        """docs-site R26: an image of the repository is copied and shown at every depth; a missing one fails the build."""
+        self.write("docs/about/a view.png", "png")
+        self.write("docs/about/story.md", "# Story\n\n![A page](a%20view.png) and ![](../../assets/logo.svg)\n")
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        page = files["about/story/index.html"]
+        self.assertIn('<img src="../../media/docs/about/a%20view.png" alt="A page" />', page)
+        self.assertIn('<img src="../../media/assets/logo.svg" alt="" />', page)
+        self.assertEqual("png", files["media/docs/about/a view.png"])
+        # Only what a page shows is copied.
+        self.assertEqual(["media/assets/logo.svg", "media/docs/about/a view.png"], [f for f in files if f.startswith("media/")])
+        self.write("docs/about/story.md", "# Story\n\n![A page](gone.png)\n\n![Outside](../../../secret.png)\n")
+        self.assertEqual(["docs/about/story.md:3: image gone.png: docs/about/gone.png does not exist",
+                          "docs/about/story.md:5: image ../../../secret.png: ../secret.png does not exist"], self.build()[1].errors)
+
+    def test_video_of_the_repository(self):
+        """docs-site R26: an image whose address ends in .mp4 is a video with its controls and its picture, which loads
+        and plays nothing by itself; without its text, its picture or its file, it fails the build."""
+        self.write("docs/about/film.mp4", "mp4")
+        self.write("docs/about/film.jpg", "jpg")
+        self.write("docs/about/story.md", '# Story\n\n![The film, "one" minute](film.mp4)\n')
+        files, site = self.build()
+        self.assertEqual([], site.errors)
+        page = files["about/story/index.html"]
+        video = re.search(r"<video.*?</video>", page).group(0)
+        self.assertEqual('<video controls playsinline preload="none" poster="../../media/docs/about/film.jpg" '
+                         'aria-label="The film, &quot;one&quot; minute">'
+                         '<source src="../../media/docs/about/film.mp4" type="video/mp4">'
+                         '<a href="../../media/docs/about/film.mp4">The film, &quot;one&quot; minute</a></video>', video)
+        self.assertNotIn("autoplay", page)
+        self.assertEqual(("mp4", "jpg"), (files["media/docs/about/film.mp4"], files["media/docs/about/film.jpg"]))
+        self.assertRegex(files["style.css"], r"\.doc video \{[^}]*aspect-ratio: 16 / 9")
+        (self.root / "docs/about/film.jpg").unlink()
+        self.write("docs/about/story.md", "# Story\n\n![](film.mp4)\n")
+        self.assertEqual(["docs/about/story.md:3: video film.mp4: no text says what it shows",
+                          "docs/about/story.md:3: image film.jpg: docs/about/film.jpg does not exist"], self.build()[1].errors)
 
     def test_configuration(self):
         """docs-site R18: name, logo, sections, About pages and decision issue come from docs-site.json, the repository
