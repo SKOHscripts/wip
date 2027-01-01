@@ -40,16 +40,6 @@
       "blocked_by": []
     },
     {
-      "repo": "wip",
-      "number": 87,
-      "title": "Documentation site: show the images and the videos that a page names",
-      "labels": [
-        "enhancement"
-      ],
-      "milestone": "1.11.0",
-      "blocked_by": []
-    },
-    {
       "repo": "hermes",
       "number": 1,
       "title": "Rewrite HERMES as a configurable steering application in Kotlin Multiplatform",
@@ -137,18 +127,6 @@
     },
     {
       "repo": "hermes",
-      "number": 386,
-      "title": "Promotional film of HERMES, in English, for GitHub and the site",
-      "labels": [
-        "enhancement"
-      ],
-      "milestone": "Phase 9 - Sharing",
-      "blocked_by": [
-        "hermes#490"
-      ]
-    },
-    {
-      "repo": "hermes",
       "number": 482,
       "title": "Kairos link: the spec, the values and the identities that never change",
       "labels": [
@@ -208,25 +186,13 @@
     },
     {
       "repo": "hermes",
-      "number": 490,
-      "title": "A demo that shows the forecasts and the insights, whatever the day",
-      "labels": [
-        "enhancement"
-      ],
-      "milestone": "Phase 9 - Sharing",
-      "blocked_by": []
-    },
-    {
-      "repo": "hermes",
       "number": 491,
       "title": "A new HERMES opens on the invented project",
       "labels": [
         "enhancement"
       ],
       "milestone": "Phase 9 - Sharing",
-      "blocked_by": [
-        "hermes#490"
-      ]
+      "blocked_by": []
     },
     {
       "repo": "Kairos",
@@ -309,8 +275,7 @@
       "title": "Promotional videos for F-Droid, the Microsoft Store and GitHub",
       "labels": [
         "distribution",
-        "enhancement",
-        "needs-decision"
+        "enhancement"
       ],
       "milestone": "4.14.0",
       "blocked_by": []
@@ -485,7 +450,7 @@
         "repo": "hermes",
         "number": 11,
         "title": "Phase 9 - Sharing",
-        "done": 0,
+        "done": 2,
         "total": 4
       },
       {

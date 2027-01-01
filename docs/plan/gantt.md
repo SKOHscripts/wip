@@ -23,7 +23,7 @@ How it is built: [`docs/spec/gantt.md`](../spec/gantt.md). Refresh after a plann
 | [HERMES · Phase 6 - Cutover](https://github.com/SKOHscripts/hermes/milestone/7) | ██████████ 100 % | 35 / 35 |
 | [HERMES · Phase 7 - Second provider](https://github.com/SKOHscripts/hermes/milestone/8) | █████████░ 96 % | 29 / 30 |
 | [HERMES · Phase 8 - Kairos integration and ML forecasting](https://github.com/SKOHscripts/hermes/milestone/9) | ██████░░░░ 65 % | 17 / 26 |
-| [HERMES · Phase 9 - Sharing](https://github.com/SKOHscripts/hermes/milestone/11) | ░░░░░░░░░░ 0 % | 0 / 4 |
+| [HERMES · Phase 9 - Sharing](https://github.com/SKOHscripts/hermes/milestone/11) | █████░░░░░ 50 % | 2 / 4 |
 | [Kairos · 4.14.0](https://github.com/SKOHscripts/Kairos/milestone/24) | ░░░░░░░░░░ 0 % | 0 / 10 |
 
 ```mermaid
@@ -34,8 +34,6 @@ gantt
     tickInterval 1second
     section wip · step 5 shared code
     wip№25 Exchange contract module - packs and reports :wip_25, 2000-01-01 00:00:01, 2000-01-01 00:00:02
-    section wip · outside the steps
-    wip№87 Documentation site - show the images and the videos that a p… :wip_87, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 7 - Second provider
     hermes№339 Tips - name a feature when the data shows that it would serve :hermes_339, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     section HERMES · Phase 8 - Kairos integration and ML forecasting
@@ -46,9 +44,7 @@ gantt
     hermes№484 Kairos link - read a progress report beside the tracker :hermes_484, 2000-01-01 00:00:04, 2000-01-01 00:00:05
     hermes№485 Kairos link - take what a person adds, with texts made harml… :hermes_485, 2000-01-01 00:00:05, 2000-01-01 00:00:06
     section HERMES · Phase 9 - Sharing
-    hermes№490 A demo that shows the forecasts and the insights, whatever… :hermes_490, 2000-01-01 00:00:06, 2000-01-01 00:00:07
-    hermes№386 Promotional film of HERMES, in English, for GitHub and the… :hermes_386, 2000-01-01 00:00:07, 2000-01-01 00:00:08
-    hermes№491 A new HERMES opens on the invented project :hermes_491, 2000-01-01 00:00:07, 2000-01-01 00:00:08
+    hermes№491 A new HERMES opens on the invented project :hermes_491, 2000-01-01 00:00:06, 2000-01-01 00:00:07
     section Kairos · 4.14.0
     Kairos№147 Languages the bundled font cannot display (CJK, Arabic, Heb… :Kairos_147, 2000-01-01 00:00:01, 2000-01-01 00:00:02
     Kairos№217 Visibility - directories, link previews and announcements (t… :Kairos_217, 2000-01-01 00:00:01, 2000-01-01 00:00:02
@@ -70,7 +66,6 @@ gantt
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
 | [wip#25](https://github.com/SKOHscripts/wip/issues/25) | Exchange contract module: packs and reports | wip · step 5 shared code | — |
-| [wip#87](https://github.com/SKOHscripts/wip/issues/87) | Documentation site: show the images and the videos that a page names | wip · outside the steps | — |
 | [hermes#339](https://github.com/SKOHscripts/hermes/issues/339) | Tips: name a feature when the data shows that it would serve | HERMES · Phase 7 - Second provider | — |
 | [Kairos#147](https://github.com/SKOHscripts/Kairos/issues/147) | Languages the bundled font cannot display (CJK, Arabic, Hebrew, Indic scripts…) | Kairos · 4.14.0 | — |
 | [Kairos#217](https://github.com/SKOHscripts/Kairos/issues/217) | Visibility: directories, link previews and announcements (tracking) | Kairos · 4.14.0 | — |
@@ -114,14 +109,7 @@ gantt
 
 | Issue | Title | Group | Blocked by |
 |---|---|---|---|
-| [hermes#490](https://github.com/SKOHscripts/hermes/issues/490) | A demo that shows the forecasts and the insights, whatever the day | HERMES · Phase 9 - Sharing | — |
-
-## Wave 7
-
-| Issue | Title | Group | Blocked by |
-|---|---|---|---|
-| [hermes#386](https://github.com/SKOHscripts/hermes/issues/386) | Promotional film of HERMES, in English, for GitHub and the site | HERMES · Phase 9 - Sharing | hermes#490 |
-| [hermes#491](https://github.com/SKOHscripts/hermes/issues/491) | A new HERMES opens on the invented project | HERMES · Phase 9 - Sharing | hermes#490 |
+| [hermes#491](https://github.com/SKOHscripts/hermes/issues/491) | A new HERMES opens on the invented project | HERMES · Phase 9 - Sharing | — |
 
 ## Deferred
 
